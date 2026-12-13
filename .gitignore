@@ -1,0 +1,23 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+*.tmp
+~$*
+
+# Claude Code — cấu hình cá nhân, không commit
+.claude/settings.local.json
+.claude/state/
+CLAUDE.local.md
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Node (nếu sau này cài skill có engine)
+node_modules/
+
+# Bản export sinh tự động (sinh lại được)
+docs/exports/
