@@ -63,7 +63,7 @@ Nội dung chung:
 
 ## 3. Hai cách chạy
 
-| | Gọi lẻ (`/diagram-activity …`) | Chạy chuỗi (skill khác gọi, vd tầng sơ đồ tổng của `/srs`, sơ đồ luồng của `/frd`) |
+| | Gọi lẻ (`/diagram-activity …`) | Chạy chuỗi (skill khác gọi, vd `/srs` tự gọi sơ đồ tổng, sơ đồ luồng của `/frd`) |
 |---|---|---|
 | Hỏi làm rõ | Có — tối đa 5 câu / vòng, bằng từ nghiệp vụ, chưa rõ thì ghi `Q-xx` | Không hỏi lại điều đã có trong tài liệu nguồn; thiếu thì ghi `Q-xx` |
 | Xin duyệt trước khi ghi | Mô tả các mục sẽ thêm / sửa → chờ `Y` | Skill gọi gộp mọi file của cả chuỗi vào **1 bảng** → chờ `Y` một lần |
