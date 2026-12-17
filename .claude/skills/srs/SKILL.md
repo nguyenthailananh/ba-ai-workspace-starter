@@ -23,7 +23,7 @@ Theo IEEE 29148, SRS chỉ cần sơ đồ **tổng**: bối cảnh sản phẩm
 | `docs/_product/product-scope.md` | Phạm vi, module, luồng tổng |
 | `docs/_product/feature-list.md` | Chức năng `F`, ưu tiên MoSCoW, cột tiến độ "SRS" |
 | `docs/*/discovery/*-discovery.md` | Luồng, BR, kiểm tra dữ liệu & giới hạn, thông báo MSG, ngoại lệ, chỉ số thành công, DEC, Q |
-| `docs/_product/diagrams/`, `docs/*/diagrams/*-erd.md`, `*-userflow.md` | Sơ đồ tổng và user flow đã có — chỉ trỏ tới, không vẽ lại |
+| `docs/_product/diagrams/`, `docs/*/diagrams/*-userflow.md` | Sơ đồ tổng và user flow đã có — chỉ trỏ tới, không vẽ lại |
 | `docs/_shared/glossary.md` | Thuật ngữ, bảng mã |
 | `docs/_product/srs/{product}-srs.md` (nếu đã có) | Chế độ cập nhật |
 

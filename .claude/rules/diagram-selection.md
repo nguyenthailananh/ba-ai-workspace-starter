@@ -31,7 +31,7 @@ Trả lời theo thứ tự, dừng ở câu "có" đầu tiên:
 | 4 | Thứ tự trao đổi theo thời gian giữa app và dịch vụ ngoài (chờ, hết giờ, lỗi) | Sequence | `/diagram-sequence` | Mermaid `sequenceDiagram` | `docs/{feature}/diagrams/{feature}-flows.md` |
 | 5 | Quy trình ≥ 3 vai trò, hoặc chuyển qua lại giữa các vai trò nhiều lần | Activity swimlane | `/diagram-swimlane` | PlantUML activity | `docs/{feature}/diagrams/{feature}-flows.md` |
 | 6 | Quy trình 1–2 vai trò, có rẽ nhánh / lặp | Activity | `/diagram-activity` | Mermaid `flowchart TD` | `docs/{feature}/diagrams/{feature}-flows.md` |
-| 7 | Các nhóm thông tin được lưu và liên quan nhau (1 – nhiều) | Data model nghiệp vụ | `/diagram-erd` | Mermaid `erDiagram` | `docs/{feature}/diagrams/{feature}-erd.md` |
+| 7 | Các nhóm thông tin được lưu và liên quan nhau (1 – nhiều) | Data model nghiệp vụ (cả sản phẩm) | `/diagram-erd` | Mermaid `erDiagram` | `docs/_product/diagrams/{product}-erd.md` |
 | 8 | Màn hình nào dẫn sang màn hình nào, chia flow cho wireframe | User flow | `/diagram-userflow` | Mermaid `flowchart TD` | `docs/{feature}/diagrams/{feature}-userflow.md` |
 
 BPMN (`/diagram-bpmn`) dùng cho quy trình **tổng** cấp sản phẩm, đặt trong SRS. Quy trình **chi tiết** nhiều vai trò của 1 chức năng → `/diagram-swimlane`, đặt trong FRD.
@@ -71,10 +71,10 @@ SRS **không** trỏ tới sơ đồ luồng / trạng thái / sequence; FRD tr�
 
 | Phạm vi | Ở SRS (sơ đồ tổng) | Trước wireframe | Ở FRD (sơ đồ luồng) |
 |---|---|---|---|
-| Cả sản phẩm | `/diagram-context` · `/diagram-usecase` · `/diagram-bpmn` | — | — |
-| Feature gọi dịch vụ ngoài (vd dịch vụ AI, thanh toán) | `/diagram-erd` nếu lưu thông tin | `/diagram-userflow` | `/diagram-activity` hoặc `/diagram-swimlane` cho luồng chính · `/diagram-sequence` cho lần gọi dịch vụ ngoài · `/diagram-state` nếu có |
-| Feature nhập liệu (tạo / sửa / xoá bản ghi) | `/diagram-erd` | `/diagram-userflow` | `/diagram-activity` cho luồng có rẽ nhánh · `/diagram-state` cho đối tượng có ≥ 3 trạng thái (vd đơn hàng) |
-| Feature báo cáo | `/diagram-erd` nếu có nhóm thông tin riêng | `/diagram-userflow` | `/diagram-activity` nếu có rẽ nhánh; thường không cần state |
+| Cả sản phẩm | `/diagram-context` · `/diagram-usecase` · `/diagram-bpmn` · `/diagram-erd` (1 ERD chung) | — | — |
+| Feature gọi dịch vụ ngoài (vd dịch vụ AI, thanh toán) | — (nhóm thông tin vào ERD chung) | `/diagram-userflow` | `/diagram-activity` hoặc `/diagram-swimlane` cho luồng chính · `/diagram-sequence` cho lần gọi dịch vụ ngoài · `/diagram-state` nếu có |
+| Feature nhập liệu (tạo / sửa / xoá bản ghi) | — (nhóm thông tin vào ERD chung; danh sách trường chi tiết ở FRD) | `/diagram-userflow` | `/diagram-activity` cho luồng có rẽ nhánh · `/diagram-state` cho đối tượng có ≥ 3 trạng thái (vd đơn hàng) |
+| Feature báo cáo | — (nhóm thông tin vào ERD chung) | `/diagram-userflow` | `/diagram-activity` nếu có rẽ nhánh; thường không cần state |
 
 ## 6. Vai trò dùng thống nhất (lane / participant)
 

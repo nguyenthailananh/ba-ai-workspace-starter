@@ -544,24 +544,66 @@ function layoutBpmn(g) {
     n.cy = L.y + sub[n.id] * ROWH + ROWH / 2;
     n.col = col[n.id];
   });
+  // Mũi tên: mỗi đường dọc đổi làn có rãnh riêng; nhãn đặt sát điểm xuất phát, không nằm giữa đường
+  const slot = {};
+  const take = function (key) { const s = slot[key] || 0; slot[key] = s + 1; return s; };
+  const lw = function (s) { return Math.max(24, Math.round(s.length * 6.5)); };
+  g.nodes.forEach(function (n) { n.up = false; n.down = false; });
   g.flows.forEach(function (f) {
     const a = g.nodeMap[f.from], z = g.nodeMap[f.to];
-    if (!a || !z) { f.wp = []; return; }
+    f.wp = []; f.label = null;
+    if (!a || !z) return;
     const ar = a.cx + a.t.w / 2, zl = z.cx - z.t.w / 2;
+    const at = a.cy - a.t.h / 2, ab = a.cy + a.t.h / 2, zb = z.cy + z.t.h / 2;
     if (!back[f.id] && z.col > a.col) {
-      if (a.cy === z.cy) f.wp = [[ar, a.cy], [zl, z.cy]];
-      else if (a.t.gw) f.wp = [[a.cx, a.cy + (z.cy > a.cy ? 1 : -1) * a.t.h / 2], [a.cx, z.cy], [zl, z.cy]];
-      else { const mx = zl - 25; f.wp = [[ar, a.cy], [mx, a.cy], [mx, z.cy], [zl, z.cy]]; }
+      const blocked = a.cy === z.cy && g.nodes.some(function (m) { return m.cy === a.cy && m.col > a.col && m.col < z.col; });
+      if (a.cy === z.cy && !blocked) {
+        f.wp = [[ar, a.cy], [zl, z.cy]];
+        if (f.name) f.label = [ar + 6, a.cy - 18, lw(f.name), 14];
+      } else if (blocked) {
+        // Cùng hàng nhưng có bước ở giữa → vòng xuống dưới hàng, không cắt qua ô
+        const yb = a.cy + ROWH / 2 - 10 - 8 * take('r' + a.cy);
+        a.down = true; z.down = true;
+        f.wp = [[a.cx, ab], [a.cx, yb], [z.cx, yb], [z.cx, zb]];
+        if (f.name) f.label = [a.cx + 6, yb - 16, lw(f.name), 14];
+      } else if (a.t.gw) {
+        const dn = z.cy > a.cy;
+        if (dn) a.down = true; else a.up = true;
+        f.wp = [[a.cx, dn ? ab : at], [a.cx, z.cy], [zl, z.cy]];
+        // Nhãn đặt ở đầu mũi tên (sát bước đích) để các nhánh cùng hướng không đè nhau
+        if (f.name) f.label = [zl - lw(f.name) - 6, z.cy - 18, lw(f.name), 14];
+      } else {
+        let mx = zl - 16 - 14 * take('c' + z.col);
+        if (mx < ar + 10) mx = Math.round((ar + zl) / 2);
+        f.wp = [[ar, a.cy], [mx, a.cy], [mx, z.cy], [zl, z.cy]];
+        if (f.name) f.label = [mx + 6, Math.round((a.cy + z.cy) / 2) - 7, lw(f.name), 14];
+      }
     } else {
-      const yb = Math.max(a.cy + a.t.h / 2, z.cy + z.t.h / 2) + 22;
-      f.wp = [[a.cx, a.cy + a.t.h / 2], [a.cx, yb], [z.cx, yb], [z.cx, z.cy + z.t.h / 2]];
+      const yb = Math.max(ab, zb) + 18 + 10 * take('b');
+      a.down = true; z.down = true;
+      f.wp = [[a.cx, ab], [a.cx, yb], [z.cx, yb], [z.cx, zb]];
+      if (f.name) f.label = [Math.min(a.cx, z.cx) + 8, yb - 16, lw(f.name), 14];
     }
+  });
+  // Tên cổng / sự kiện: tránh phía có mũi tên dọc
+  g.nodes.forEach(function (n) {
+    const top = n.cy - n.t.h / 2, bot = n.cy + n.t.h / 2, W = 120, H = 28;
+    if (!n.name || !(n.t.gw || n.t.ev)) { n.label = null; return; }
+    if (n.t.ev) n.label = n.down ? [n.cx - W / 2, top - H - 4, W, H] : [n.cx - W / 2, bot + 4, W, H];
+    else if (!n.up) n.label = [n.cx - W / 2, top - H - 4, W, H];
+    else if (!n.down) n.label = [n.cx - W / 2, bot + 4, W, H];
+    else n.label = [n.cx + 8, top - H - 2, W, H];
   });
   g.width = width; g.height = height;
   return g;
 }
 
 function xmlEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+function bpmnLabel(b) {
+  if (!b) return '';
+  return '<bpmndi:BPMNLabel><dc:Bounds x="' + Math.round(b[0]) + '" y="' + Math.round(b[1]) + '" width="' + Math.round(b[2]) + '" height="' + Math.round(b[3]) + '" /></bpmndi:BPMNLabel>';
+}
 
 function bpmnXml(g) {
   layoutBpmn(g);
@@ -595,11 +637,11 @@ function bpmnXml(g) {
   });
   g.nodes.forEach(function (n) {
     const x = Math.round(n.cx - n.t.w / 2), y = Math.round(n.cy - n.t.h / 2);
-    P.push('    <bpmndi:BPMNShape id="' + n.id + '_di" bpmnElement="' + n.id + '"' + (n.type === 'xor' ? ' isMarkerVisible="true"' : '') + '><dc:Bounds x="' + x + '" y="' + y + '" width="' + n.t.w + '" height="' + n.t.h + '" /></bpmndi:BPMNShape>');
+    P.push('    <bpmndi:BPMNShape id="' + n.id + '_di" bpmnElement="' + n.id + '"' + (n.type === 'xor' ? ' isMarkerVisible="true"' : '') + '><dc:Bounds x="' + x + '" y="' + y + '" width="' + n.t.w + '" height="' + n.t.h + '" />' + bpmnLabel(n.label) + '</bpmndi:BPMNShape>');
   });
   g.flows.forEach(function (f) {
     if (!f.wp.length) return;
-    P.push('    <bpmndi:BPMNEdge id="' + f.id + '_di" bpmnElement="' + f.id + '">' + f.wp.map(function (p) { return '<di:waypoint x="' + Math.round(p[0]) + '" y="' + Math.round(p[1]) + '" />'; }).join('') + '</bpmndi:BPMNEdge>');
+    P.push('    <bpmndi:BPMNEdge id="' + f.id + '_di" bpmnElement="' + f.id + '">' + f.wp.map(function (p) { return '<di:waypoint x="' + Math.round(p[0]) + '" y="' + Math.round(p[1]) + '" />'; }).join('') + bpmnLabel(f.label) + '</bpmndi:BPMNEdge>');
   });
   P.push('  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>');
   P.push('</bpmn:definitions>');
@@ -609,8 +651,8 @@ function bpmnXml(g) {
 // ---------- Sinh HTML ----------
 
 const UI = {
-  vi: { src: 'Nguồn', status: 'Trạng thái', updated: 'Cập nhật', code: 'Mã nguồn sơ đồ', open: 'Mở / sửa trên plantuml.com', other: 'English', err: 'Sơ đồ bị lỗi cú pháp', offline: 'Không tải được thư viện Mermaid — cần kết nối Internet.', note: 'Tự sinh từ file .md — không sửa tay. Sinh lại: node _scripts/render-diagrams.js', puml: 'Ảnh PlantUML lấy từ plantuml.com — cần Internet. Nếu ảnh có chữ "Syntax Error" là mã sai.', bpmn: 'BPMN 2.0 — kéo để di chuyển, cuộn để phóng to. Cần Internet để tải thư viện xem.', dl: 'Tải file .bpmn (mở bằng Camunda Modeler / Bizagi / bpmn.io)', bpmnOff: 'Không tải được thư viện xem BPMN — cần kết nối Internet.' },
-  en: { src: 'Source', status: 'Status', updated: 'Updated', code: 'Diagram source', open: 'Open / edit on plantuml.com', other: 'Tiếng Việt', err: 'Diagram syntax error', offline: 'Could not load the Mermaid library — an Internet connection is needed.', note: 'Generated from the .md file — do not edit by hand. Regenerate: node _scripts/render-diagrams.js', puml: 'PlantUML image comes from plantuml.com — needs Internet. "Syntax Error" in the image means the source is wrong.', bpmn: 'BPMN 2.0 — drag to move, scroll to zoom. Needs Internet to load the viewer.', dl: 'Download .bpmn file (open in Camunda Modeler / Bizagi / bpmn.io)', bpmnOff: 'Could not load the BPMN viewer — an Internet connection is needed.' }
+  vi: { src: 'Nguồn', status: 'Trạng thái', updated: 'Cập nhật', code: 'Mã nguồn sơ đồ', open: 'Mở / sửa trên plantuml.com', other: 'English', err: 'Sơ đồ bị lỗi cú pháp', offline: 'Không tải được thư viện Mermaid — cần kết nối Internet.', note: 'Tự sinh từ file .md — không sửa tay. Sinh lại: node _scripts/render-diagrams.js', puml: 'Ảnh PlantUML lấy từ plantuml.com — cần Internet. Nếu ảnh có chữ "Syntax Error" là mã sai.', bpmn: 'BPMN 2.0 — kéo thả từng bước / mũi tên để sắp lại, kéo nền để di chuyển, Ctrl + cuộn để phóng to. Chỉnh ở đây không lưu vào file .md — muốn giữ hình đã sắp thì tải file .bpmn. Cần Internet để tải thư viện.', dl: 'Tải file .bpmn (hình đang hiện, mở bằng Camunda Modeler / Bizagi / bpmn.io)', bpmnOff: 'Không tải được thư viện BPMN — cần kết nối Internet.' },
+  en: { src: 'Source', status: 'Status', updated: 'Updated', code: 'Diagram source', open: 'Open / edit on plantuml.com', other: 'Tiếng Việt', err: 'Diagram syntax error', offline: 'Could not load the Mermaid library — an Internet connection is needed.', note: 'Generated from the .md file — do not edit by hand. Regenerate: node _scripts/render-diagrams.js', puml: 'PlantUML image comes from plantuml.com — needs Internet. "Syntax Error" in the image means the source is wrong.', bpmn: 'BPMN 2.0 — drag steps / arrows to rearrange, drag the background to move, Ctrl + scroll to zoom. Changes here are not saved to the .md file — download the .bpmn file to keep your layout. Needs Internet to load the library.', dl: 'Download .bpmn file (as shown, open in Camunda Modeler / Bizagi / bpmn.io)', bpmnOff: 'Could not load the BPMN library — an Internet connection is needed.' }
 };
 
 function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -637,7 +679,7 @@ function buildHtml(file, doc, isEn) {
       const fname = base.replace(/\.md$/i, '') + '-' + (i + 1) + '.bpmn';
       body = '<div class="bpmn-c" data-i="' + i + '" style="height:' + Math.min(820, g.height + 60) + 'px"></div>' +
         '<textarea class="bpmn-xml" data-i="' + i + '" hidden>' + esc(xml) + '</textarea>' +
-        '<p class="hint">' + esc(t.bpmn) + ' · <a download="' + esc(fname) + '" href="data:application/xml;charset=utf-8,' + encodeURIComponent(xml) + '">' + esc(t.dl) + '</a></p>';
+        '<p class="hint">' + esc(t.bpmn) + '</p><p><button type="button" class="bpmn-dl" data-i="' + i + '" data-name="' + esc(fname) + '">' + esc(t.dl) + '</button></p>';
     } else {
       const encd = plantumlEncode(b.code);
       body = '<div class="diagram"><img alt="' + esc(b.heading || 'PlantUML') + '" src="' + PLANTUML_SERVER + '/svg/' + encd + '"></div>' +
@@ -658,8 +700,8 @@ function buildHtml(file, doc, isEn) {
     '.mermaid-src{white-space:pre;font-family:monospace;color:#999;text-align:left}\n' +
     '.error{color:#cf222e;background:#ffebe9;border:1px solid #ff8182;border-radius:6px;padding:10px;text-align:left;white-space:pre-wrap;font-family:monospace}\n' +
     '.hint{font-size:12px;color:#57606a}\ndetails{margin-top:12px;font-size:13px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}\n' +
-    'footer{font-size:12px;color:#8c959f;padding:0 32px 24px}\n.bpmn-c{border:1px solid #eaeef2;border-radius:6px;background:#fff}\n</style>\n' +
-    (doc.blocks.some(function (b) { return b.lang === 'bpmn'; }) ? '<link rel="stylesheet" href="' + BPMN_CDN + '/assets/diagram-js.css">\n<link rel="stylesheet" href="' + BPMN_CDN + '/assets/bpmn-js.css">\n' : '') +
+    'footer{font-size:12px;color:#8c959f;padding:0 32px 24px}\n.bpmn-c{border:1px solid #eaeef2;border-radius:6px;background:#fff;position:relative}\n.bpmn-dl{font-size:13px;padding:6px 12px;border:1px solid #d0d7de;border-radius:6px;background:#f6f8fa;cursor:pointer}\n</style>\n' +
+    (doc.blocks.some(function (b) { return b.lang === 'bpmn'; }) ? '<link rel="stylesheet" href="' + BPMN_CDN + '/assets/diagram-js.css">\n<link rel="stylesheet" href="' + BPMN_CDN + '/assets/bpmn-js.css">\n<link rel="stylesheet" href="' + BPMN_CDN + '/assets/bpmn-font/css/bpmn-embedded.css">\n' : '') +
     '</head>\n<body>\n' +
     '<header><h1>' + esc(title) + '</h1><div class="meta">' + meta.map(function (m) { return '<span>' + m + '</span>'; }).join('') + '</div></header>\n' +
     '<main>\n' + sections + '\n</main>\n<footer>' + esc(t.note) + '</footer>\n' +
@@ -680,12 +722,15 @@ function buildHtml(file, doc, isEn) {
     '}\n' +
     'const bs = document.querySelectorAll(".bpmn-c");\n' +
     'if (bs.length) {\n' +
-    '  const loaded = await new Promise(ok => { const s = document.createElement("script"); s.src = "' + BPMN_CDN + '/bpmn-navigated-viewer.production.min.js"; s.onload = () => ok(true); s.onerror = () => ok(false); document.head.appendChild(s); });\n' +
+    '  const loaded = await new Promise(ok => { const s = document.createElement("script"); s.src = "' + BPMN_CDN + '/bpmn-modeler.production.min.js"; s.onload = () => ok(true); s.onerror = () => ok(false); document.head.appendChild(s); });\n' +
     '  for (const el of bs) {\n' +
     '    if (!loaded || !window.BpmnJS) { el.className = "error"; el.textContent = ' + JSON.stringify(t.bpmnOff) + '; continue; }\n' +
     '    const xml = document.querySelector(\'.bpmn-xml[data-i="\' + el.dataset.i + \'"]\').value;\n' +
-    '    const v = new BpmnJS({ container: el });\n' +
-    '    try { await v.importXML(xml); const c = v.get("canvas"); const vb = c.viewbox().inner; const sc = Math.max(0.75, Math.min(1, (el.clientWidth - 24) / vb.width)); el.style.height = Math.ceil(vb.height * sc + 80) + "px"; c.resized(); c.viewbox({ x: vb.x - 12, y: vb.y - 30, width: el.clientWidth / sc, height: el.clientHeight / sc }); el.classList.add("bpmn-ok"); }\n' +
+    '    const v = new BpmnJS({ container: el, keyboard: { bindTo: document } });\n' +
+    '    try { await v.importXML(xml); const c = v.get("canvas"); const vb = c.viewbox().inner; const sc = Math.max(0.75, Math.min(1, (el.clientWidth - 24) / vb.width)); el.style.height = Math.ceil(vb.height * sc + 80) + "px"; c.resized(); c.viewbox({ x: vb.x - 110 / sc, y: vb.y - 30, width: el.clientWidth / sc, height: el.clientHeight / sc }); el.classList.add("bpmn-ok");\n' +
+    '      const btn = document.querySelector(\'.bpmn-dl[data-i="\' + el.dataset.i + \'"]\');\n' +
+    '      if (btn) btn.onclick = async () => { const r = await v.saveXML({ format: true }); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([r.xml], { type: "application/xml" })); a.download = btn.dataset.name; a.click(); };\n' +
+    '    }\n' +
     '    catch (e) { el.className = "error"; el.textContent = ' + JSON.stringify(t.err) + ' + ":\\n" + (e && e.message ? e.message : e); }\n' +
     '  }\n' +
     '}\n</script>\n</body>\n</html>\n';

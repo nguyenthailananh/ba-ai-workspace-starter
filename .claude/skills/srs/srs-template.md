@@ -112,7 +112,7 @@ Nhóm dùng: Hiệu năng · Khả dụng · Bảo mật & riêng tư · Dữ li
 |---|---|---|---|
 | {Nhóm thông tin, vd Đơn hàng} | {thông tin chính, vd mã, ngày, tổng tiền, trạng thái} | {BR-xx} | F1 |
 
-Sơ đồ dữ liệu: {[{feature}-erd.md](…)} · {chưa có}
+Sơ đồ dữ liệu (cả sản phẩm): {[{product}-erd.md](../diagrams/{product}-erd.md)} · {chưa có}
 
 ## 6. Dịch vụ bên ngoài
 

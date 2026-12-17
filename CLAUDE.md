@@ -57,7 +57,7 @@ Frontmatter mọi tài liệu: `type`, `feature`, `status` (`draft → in-review
 | `/diagram-swimlane` | FRD | `docs/{feature}/diagrams/{feature}-flows.md` | Hoàn thiện |
 | `/diagram-sequence` | FRD | `docs/{feature}/diagrams/{feature}-flows.md` | Hoàn thiện |
 | `/diagram-state` | FRD | `docs/{feature}/diagrams/{feature}-states.md` | Hoàn thiện |
-| `/diagram-erd` | Sơ đồ tổng | `docs/{feature}/diagrams/{feature}-erd.md` | Hoàn thiện |
+| `/diagram-erd` | Sơ đồ tổng | `docs/_product/diagrams/{product}-erd.md` | Hoàn thiện |
 | `/diagram-userflow` | User flow | `docs/{feature}/diagrams/{feature}-userflow.md` | Hoàn thiện |
 | `/srs` | SRS | `docs/_product/srs/` | Hoàn thiện |
 | `/wireframe` | Wireframe | `docs/{feature}/wireframes/` | Khung |
