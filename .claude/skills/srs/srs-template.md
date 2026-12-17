@@ -67,6 +67,8 @@ Xem [glossary.md](../../_shared/glossary.md). Thuật ngữ riêng của SRS: {�
 
 ## 3. Yêu cầu chức năng
 
+Ai làm được việc gì (cả sản phẩm): [{product}-usecase.md](../diagrams/{product}-usecase.md) (nếu có).
+
 ### 3.1 F1 {Module} — {Chi tiết | Tổng quan}
 
 #### Yêu cầu
@@ -86,11 +88,6 @@ Xem [glossary.md](../../_shared/glossary.md). Thuật ngữ riêng của SRS: {�
 | # | Tình huống | Điều kiện | Hệ thống xử lý | Thông báo | FR |
 |---|---|---|---|---|---|
 | 1 | {Số tiền không hợp lệ} | {…} | {Giữ form, báo lỗi tại ô} | MSG-01 | FR-01 |
-
-#### Sơ đồ liên quan
-
-- Màn hình: {[{feature}-userflow.md](../../{feature}/diagrams/{feature}-userflow.md)} · {chưa có}
-- Luồng chi tiết từng chức năng: ở FRD của feature, không đưa vào SRS.
 
 ### 3.2 F2 {Module} — Tổng quan `[chi tiết hoá sau]`
 
@@ -134,9 +131,9 @@ Sơ đồ dữ liệu (cả sản phẩm): {[{product}-erd.md](../diagrams/{prod
 
 ## 9. Ma trận truy vết
 
-| Chức năng | FR | BR | MSG | Sơ đồ |
-|---|---|---|---|---|
-| F1.01 | FR-01, FR-02 | BR-02, BR-03 | MSG-01, MSG-10 | {flows mục 1} |
+| Chức năng | FR | BR | MSG |
+|---|---|---|---|
+| F1.01 | FR-01, FR-02 | BR-02, BR-03 | MSG-01, MSG-10 |
 
 ## 10. Câu hỏi mở
 

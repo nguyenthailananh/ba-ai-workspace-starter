@@ -56,7 +56,7 @@ SRS mô tả sản phẩm **ở mức tổng** (IEEE 29148: bối cảnh sản p
 |---|---|---|
 | `/feature-discovery`, `/product-scope`, `/feature-list` | **ASCII** trong tài liệu, BA sửa tối đa 3 lần ngay trong chat | Luồng còn đổi nhiều; ASCII sửa nhanh, đọc được ngay trong chat |
 | Sơ đồ tổng — trước / cùng `/srs` | `/diagram-context` · `/diagram-usecase` · `/diagram-bpmn` · `/diagram-erd` — gọi lẻ, hoặc tầng 2 của `/srs` gọi **chuỗi** | Đúng các phần sơ đồ SRS cần: bối cảnh, ai làm gì, quy trình tổng, nhóm thông tin được lưu |
-| Sau SRS, trước `/wireframe` | `/diagram-userflow` — tầng 3 của `/srs` hoặc gọi lẻ | Biết flow gồm màn nào mới vẽ wireframe đúng phạm vi |
+| Sau SRS, trước `/wireframe` | `/diagram-userflow` — gọi lẻ cho từng feature (không thuộc SRS) | Biết flow gồm màn nào mới vẽ wireframe đúng phạm vi |
 | `/frd` | `/diagram-activity` · `/diagram-swimlane` · `/diagram-sequence` · `/diagram-state` cho từng chức năng cần hình | Luồng rẽ nhánh, trao đổi với dịch vụ ngoài, vòng đời trạng thái là mức đặc tả chức năng |
 | Sửa một sơ đồ đã có | Gọi **lẻ** skill của loại đó | Sửa tài liệu nguồn không tự vẽ lại sơ đồ |
 
