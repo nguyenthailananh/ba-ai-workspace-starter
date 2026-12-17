@@ -13,7 +13,7 @@ argument-hint: "<feature>"
 
 ## Vị trí trong quy trình
 
-`/user-story` → **`/frd`** → `/test-cases`
+`/user-story` → **`/frd`** (+ sơ đồ luồng) → `/test-cases`
 
 ## Đầu vào
 
@@ -21,6 +21,7 @@ argument-hint: "<feature>"
 - `docs/{feature}/wireframes/`
 - `docs/_product/srs/{product}-srs.md`
 - BR, MSG trong Discovery Note
+- `docs/{feature}/diagrams/{feature}-flows.md`, `{feature}-states.md` (nếu đã có — dùng lại, không vẽ lại)
 
 ## Đầu ra
 
@@ -32,7 +33,7 @@ argument-hint: "<feature>"
 
 ## Sơ đồ
 
-Chức năng cần hình riêng → gọi lẻ `/diagram-activity`, `/diagram-swimlane`, `/diagram-sequence` hoặc `/diagram-state` (chọn theo `.claude/rules/diagram-selection.md`); trong FRD chỉ trỏ tới mục sơ đồ, không chép lại. Ngoại lệ: activity được nhúng thẳng khi chức năng có ≥ 3 điểm rẽ nhánh.
+FRD là nơi có sơ đồ luồng chi tiết (SRS chỉ có sơ đồ tổng — `.claude/rules/diagram-selection.md` mục 3). Chức năng cần hình riêng → gọi `/diagram-activity`, `/diagram-swimlane`, `/diagram-sequence` hoặc `/diagram-state` (chọn theo `.claude/rules/diagram-selection.md`); trong FRD chỉ trỏ tới mục sơ đồ, không chép lại. Ngoại lệ: activity được nhúng thẳng khi chức năng có ≥ 3 điểm rẽ nhánh.
 
 ## Các bước
 

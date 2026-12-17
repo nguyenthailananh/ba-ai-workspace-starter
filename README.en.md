@@ -9,16 +9,18 @@ Real-world example: [Personal Finance Assistant](https://github.com/nguyenthaila
 ## 1. BA workflow & skills
 
 ```
- /feature-discovery ──► /product-scope ──► /feature-list ──► [diagram]  ──► /srs
-   (per feature)          (whole product)    (whole product)  (product +      (whole product)
-                                                               per feature)       │
-       ┌───────────────────────────────────────────────────────────────────────────┘
+ /feature-discovery ──► /product-scope ──► /feature-list ──► [overview diagrams] ──► /srs
+   (per feature)          (whole product)    (whole product)  (whole product)         │
+       ┌──────────────────────────────────────────────────────────────────────────────┘
        ▼
- /wireframe ──► /user-story ──► /frd ──► /test-cases ──► CR ──► History / Versions
- (per feature)
+ /diagram-userflow ──► /wireframe ──► /user-story ──► /frd + [flow diagrams] ──► /test-cases
+ (per feature)                                         (per function)             │
+       ┌──────────────────────────────────────────────────────────────────────────┘
+       ▼
+ CR ──► History / Versions
 ```
 
-`[diagram]` = call the diagram skills needed (4a–4h in the table below), chosen via [diagram-selection.md](.claude/rules/diagram-selection.md).
+`[overview diagrams]` = 4a context, 4b use case, 4g ERD — the product-level diagrams the SRS needs (IEEE 29148), run on their own or via tier 2 of `/srs`. `4h` user flow is drawn after the SRS, before wireframes. `[flow diagrams]` = 4c–4f, drawn per function while writing the FRD. Chosen via [diagram-selection.md](.claude/rules/diagram-selection.md).
 
 Each step is a skill; each skill reads the previous steps' output as its source. `BR / MSG / Q / DEC / F / FR / NFR / SCR` codes stay unchanged throughout for traceability.
 
@@ -35,10 +37,10 @@ Each step is a skill; each skill reads the previous steps' output as its source.
 | 4f | [/diagram-state](.claude/skills/diagram-state/SKILL.md) | `/diagram-state <feature>` | State lifecycle of one object (Mermaid) | `docs/{feature}/diagrams/{feature}-states.md` | Complete |
 | 4g | [/diagram-erd](.claude/skills/diagram-erd/SKILL.md) | `/diagram-erd <feature>` | Stored information groups and relationships (Mermaid) | `docs/{feature}/diagrams/{feature}-erd.md` | Complete |
 | 4h | [/diagram-userflow](.claude/skills/diagram-userflow/SKILL.md) | `/diagram-userflow <feature>` | Screens, transitions, flow split for wireframes (Mermaid) | `docs/{feature}/diagrams/{feature}-userflow.md` | Complete |
-| 5 | [/srs](.claude/skills/srs/SKILL.md) | `/srs [module]` | Shared requirements specification for the whole product (IEEE 29148): FRs in "When / If" form, measurable NFRs, errors & exceptions, traceability. Choose once how far to run (spec · + diagrams · + user flow) and which modules are detailed | `docs/_product/srs/` | Complete |
+| 5 | [/srs](.claude/skills/srs/SKILL.md) | `/srs [module]` | Shared requirements specification for the whole product (IEEE 29148): FRs in "When / If" form, measurable NFRs, errors & exceptions, traceability. Choose once how far to run (spec · + overview diagrams · + user flow) and which modules are detailed | `docs/_product/srs/` | Complete |
 | 6 | [/wireframe](.claude/skills/wireframe/SKILL.md) | `/wireframe <feature>` | Screen list, screen flow, wireframe per screen | `docs/{feature}/wireframes/` | Skeleton |
 | 7 | [/user-story](.claude/skills/user-story/SKILL.md) | `/user-story <feature>` | User stories + acceptance criteria (Given/When/Then) | `docs/{feature}/userstories/` | Skeleton |
-| 8 | [/frd](.claude/skills/frd/SKILL.md) | `/frd <feature>` | Detailed spec per function: fields, validation, messages, processing | `docs/{feature}/frd/` | Skeleton |
+| 8 | [/frd](.claude/skills/frd/SKILL.md) | `/frd <feature>` | Detailed spec per function: fields, validation, messages, processing; flow / state / sequence diagrams (4c–4f) | `docs/{feature}/frd/` | Skeleton |
 | 9 | [/test-cases](.claude/skills/test-cases/SKILL.md) | `/test-cases <feature>` | Test cases + FR → US → TC traceability matrix | `docs/{feature}/test/testcases/` | Skeleton |
 
 **Skeleton**: inputs, outputs and codes are defined; core content is in progress. When called, a skeleton skill tells the BA and does not write documents.

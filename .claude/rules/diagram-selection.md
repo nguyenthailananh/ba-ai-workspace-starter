@@ -13,7 +13,7 @@ paths:
 
 # Diagram Selection — chọn loại sơ đồ và skill vẽ
 
-Áp dụng ở bước Diagrams của workflow, khi chạy `/srs`, `/wireframe`, `/frd`, hoặc khi BA hỏi "vẽ sơ đồ cho X". Mỗi loại sơ đồ có **một skill riêng**; file này chỉ giúp chọn đúng skill. Cách viết và cách kiểm tra: `diagram-correctness.md`.
+Áp dụng khi vẽ sơ đồ tổng (trước / cùng `/srs`), user flow (trước `/wireframe`), sơ đồ luồng (khi viết `/frd`), hoặc khi BA hỏi "vẽ sơ đồ cho X". Mỗi loại sơ đồ có **một skill riêng**; file này chỉ giúp chọn đúng skill. Cách viết và cách kiểm tra: `diagram-correctness.md`.
 
 Nguyên tắc: **sơ đồ để người đọc hiểu nhanh hơn chữ**. Không vẽ cho đủ bộ.
 
@@ -47,13 +47,17 @@ Mặc định **không dùng BPMN** → dùng `/diagram-swimlane`. Chỉ cần B
 
 ## 3. Giai đoạn nào vẽ gì
 
-| Giai đoạn | Cách vẽ | Lý do |
+SRS mô tả sản phẩm **ở mức tổng** (IEEE 29148: bối cảnh sản phẩm, tóm tắt chức năng, dữ liệu logic) — không đi vào luồng từng chức năng. Luồng chi tiết thuộc FRD.
+
+| Giai đoạn | Sơ đồ | Lý do |
 |---|---|---|
 | `/feature-discovery`, `/product-scope`, `/feature-list` | **ASCII** trong tài liệu, BA sửa tối đa 3 lần ngay trong chat | Luồng còn đổi nhiều; ASCII sửa nhanh, đọc được ngay trong chat |
-| Bước Diagrams | BA gọi lẻ từng skill theo bộ sơ đồ ở mục 5, hoặc chọn tầng 2 của `/srs` để gọi **chuỗi**: ghi bản đầu → kiểm tra bằng script → BA xem HTML | Nội dung đã chốt ở các bước trước, chỉ cần chuyển thành sơ đồ chuẩn |
-| `/wireframe` | Cần `{feature}-userflow.md` từ `/diagram-userflow` trước | Biết flow gồm màn nào mới vẽ wireframe đúng phạm vi |
-| `/frd` | Gọi lẻ `/diagram-activity`, `/diagram-sequence`, `/diagram-state` khi một chức năng cần hình riêng | |
+| Sơ đồ tổng — trước / cùng `/srs` | `/diagram-context` · `/diagram-usecase` · `/diagram-erd` — gọi lẻ, hoặc tầng 2 của `/srs` gọi **chuỗi** | Đúng các phần sơ đồ SRS cần: bối cảnh, ai làm gì, nhóm thông tin được lưu |
+| Sau SRS, trước `/wireframe` | `/diagram-userflow` — tầng 3 của `/srs` hoặc gọi lẻ | Biết flow gồm màn nào mới vẽ wireframe đúng phạm vi |
+| `/frd` | `/diagram-activity` · `/diagram-swimlane` · `/diagram-sequence` · `/diagram-state` cho từng chức năng cần hình | Luồng rẽ nhánh, trao đổi với dịch vụ ngoài, vòng đời trạng thái là mức đặc tả chức năng |
 | Sửa một sơ đồ đã có | Gọi **lẻ** skill của loại đó | Sửa tài liệu nguồn không tự vẽ lại sơ đồ |
+
+SRS **không** trỏ tới sơ đồ luồng / trạng thái / sequence; FRD trỏ tới chúng.
 
 ## 4. Mức trừu tượng — không trộn
 
@@ -62,13 +66,12 @@ Mặc định **không dùng BPMN** → dùng `/diagram-swimlane`. Chỉ cần B
 
 ## 5. Bộ sơ đồ thường cần
 
-| Phạm vi | Bộ sơ đồ |
-|---|---|
-| Cả sản phẩm | `/diagram-context` · `/diagram-usecase` |
-| Feature gọi dịch vụ ngoài (vd dịch vụ AI, thanh toán) | `/diagram-activity` hoặc `/diagram-swimlane` cho luồng chính · `/diagram-sequence` cho lần gọi dịch vụ ngoài · `/diagram-state` nếu có |
-| Feature nhập liệu (tạo / sửa / xoá bản ghi) | `/diagram-activity` cho luồng có rẽ nhánh · `/diagram-state` cho đối tượng có ≥ 3 trạng thái (vd đơn hàng) · `/diagram-erd` |
-| Feature báo cáo | `/diagram-activity` nếu có rẽ nhánh; thường không cần state |
-| Trước wireframe của mọi feature | `/diagram-userflow` |
+| Phạm vi | Ở SRS (sơ đồ tổng) | Trước wireframe | Ở FRD (sơ đồ luồng) |
+|---|---|---|---|
+| Cả sản phẩm | `/diagram-context` · `/diagram-usecase` | — | — |
+| Feature gọi dịch vụ ngoài (vd dịch vụ AI, thanh toán) | `/diagram-erd` nếu lưu thông tin | `/diagram-userflow` | `/diagram-activity` hoặc `/diagram-swimlane` cho luồng chính · `/diagram-sequence` cho lần gọi dịch vụ ngoài · `/diagram-state` nếu có |
+| Feature nhập liệu (tạo / sửa / xoá bản ghi) | `/diagram-erd` | `/diagram-userflow` | `/diagram-activity` cho luồng có rẽ nhánh · `/diagram-state` cho đối tượng có ≥ 3 trạng thái (vd đơn hàng) |
+| Feature báo cáo | `/diagram-erd` nếu có nhóm thông tin riêng | `/diagram-userflow` | `/diagram-activity` nếu có rẽ nhánh; thường không cần state |
 
 ## 6. Vai trò dùng thống nhất (lane / participant)
 

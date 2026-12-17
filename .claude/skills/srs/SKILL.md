@@ -1,6 +1,6 @@
 ---
 name: srs
-description: Viết hoặc cập nhật SRS (Software Requirements Specification) chung cho cả sản phẩm theo khung IEEE 29148 — yêu cầu chức năng (FR) viết theo mẫu "Khi… / Nếu… thì…", yêu cầu phi chức năng (NFR) đo được, quy tắc, lỗi & ngoại lệ, thông báo, ma trận truy vết. Hỏi 1 lần chạy tới tầng nào (spec · + sơ đồ · + user flow) và module nào viết chi tiết. AI đọc nguồn dựng nháp trước, chỉ hỏi chỗ thiếu. Dùng `/srs [module]`.
+description: Viết hoặc cập nhật SRS (Software Requirements Specification) chung cho cả sản phẩm theo khung IEEE 29148 — yêu cầu chức năng (FR) viết theo mẫu "Khi… / Nếu… thì…", yêu cầu phi chức năng (NFR) đo được, quy tắc, lỗi & ngoại lệ, thông báo, ma trận truy vết. Hỏi 1 lần chạy tới tầng nào (spec · + sơ đồ tổng · + user flow) và module nào viết chi tiết. AI đọc nguồn dựng nháp trước, chỉ hỏi chỗ thiếu. Dùng `/srs [module]`.
 user-invocable: true
 argument-hint: "[module | ghi chú thay đổi, tuỳ chọn]"
 ---
@@ -11,7 +11,9 @@ Biến Discovery Note + Feature List thành **một bản đặc tả yêu cầu
 
 ## Vị trí trong quy trình
 
-`/feature-list` → Diagrams (các skill `diagram-*`) → **`/srs`** → `/wireframe` → …
+`/feature-list` → sơ đồ tổng (`/diagram-context`, `/diagram-usecase`, `/diagram-erd`) → **`/srs`** → `/diagram-userflow` → `/wireframe` → `/user-story` → `/frd` (+ sơ đồ luồng) → …
+
+Theo IEEE 29148, SRS chỉ cần sơ đồ **tổng**: bối cảnh sản phẩm, ai làm gì, dữ liệu logic. Sơ đồ luồng / trạng thái / sequence của từng chức năng thuộc `/frd` — SRS không vẽ, không trỏ tới.
 
 ## Đầu vào
 
@@ -21,7 +23,7 @@ Biến Discovery Note + Feature List thành **một bản đặc tả yêu cầu
 | `docs/_product/product-scope.md` | Phạm vi, module, luồng tổng |
 | `docs/_product/feature-list.md` | Chức năng `F`, ưu tiên MoSCoW, cột tiến độ "SRS" |
 | `docs/*/discovery/*-discovery.md` | Luồng, BR, kiểm tra dữ liệu & giới hạn, thông báo MSG, ngoại lệ, chỉ số thành công, DEC, Q |
-| `docs/_product/diagrams/`, `docs/*/diagrams/` | Sơ đồ đã có — chỉ trỏ tới, không vẽ lại |
+| `docs/_product/diagrams/`, `docs/*/diagrams/*-erd.md`, `*-userflow.md` | Sơ đồ tổng và user flow đã có — chỉ trỏ tới, không vẽ lại |
 | `docs/_shared/glossary.md` | Thuật ngữ, bảng mã |
 | `docs/_product/srs/{product}-srs.md` (nếu đã có) | Chế độ cập nhật |
 
@@ -47,7 +49,7 @@ Mã đã cấp **không đánh lại**; yêu cầu bỏ → giữ dòng, ghi "Đ
 ```
 Chạy /srs tới đâu?
   [1] Spec        — FR, NFR, quy tắc, lỗi & ngoại lệ, thông báo, tiêu chí thành công, truy vết
-  [2] + Sơ đồ     — gọi chuỗi các skill diagram-* cho phần còn thiếu sơ đồ
+  [2] + Sơ đồ tổng — gọi chuỗi /diagram-context, /diagram-usecase, /diagram-erd cho phần còn thiếu
   [3] + User flow — gọi /diagram-userflow cho module viết chi tiết (nguồn cho /wireframe)
 Module nào viết CHI TIẾT, module nào viết TỔNG QUAN?
   Đề xuất: module có Discovery Note → chi tiết; chưa có → tổng quan.
@@ -76,7 +78,7 @@ Module nào viết CHI TIẾT, module nào viết TỔNG QUAN?
 | 2 | **Yêu cầu phi chức năng** | Đề xuất NFR bằng **kết quả nghiệp vụ**: người dùng chờ tối đa mấy giây · app cần dùng được vào giờ nào · dữ liệu nào nhạy cảm, ai được xem, giữ bao lâu · mất mạng / dịch vụ ngoài lỗi thì sao. Chưa chốt → `[CẦN LÀM RÕ: …]`, không tự đặt số |
 | 3 | **Quy tắc, lỗi & tiêu chí thành công** | Bảng lỗi & ngoại lệ (mỗi FR có thể thất bại có ≥ 1 dòng); quy tắc mới phát sinh; tiêu chí thành công đo được; ràng buộc, phụ thuộc, giả định |
 
-Chọn tầng 2 → hỏi thêm trong vòng 3: luồng / đối tượng nào cần sơ đồ mà chưa có (đề xuất theo `.claude/rules/diagram-selection.md` mục 5). Chọn tầng 3 → đề xuất danh sách màn hình + cách chia flow để BA chốt luôn (`/diagram-userflow` không hỏi lại).
+Chọn tầng 2 → hỏi thêm trong vòng 3: sơ đồ tổng nào còn thiếu (đề xuất theo `.claude/rules/diagram-selection.md` mục 5, cột "Ở SRS"). Chọn tầng 3 → đề xuất danh sách màn hình + cách chia flow để BA chốt luôn (`/diagram-userflow` không hỏi lại).
 
 ### Bước 3 — Tự kiểm rồi xin ghi tầng 1
 
@@ -88,9 +90,9 @@ Chọn tầng 2 → hỏi thêm trong vòng 3: luồng / đối tượng nào c�
 
 **Xin duyệt** bằng lời văn ngắn: tạo / sửa 2 file nào; số FR / NFR / BR / dòng lỗi theo module; số `[CẦN LÀM RÕ]` và `Q-xx` mới. Chờ `Y`. Ghi VI + EN cùng lượt.
 
-### Bước 4 — Tầng 2: Sơ đồ (nếu chọn)
+### Bước 4 — Tầng 2: Sơ đồ tổng (nếu chọn)
 
-Gọi chuỗi các skill `diagram-*` theo cột "Chạy chuỗi" ở `.claude/rules/diagram-correctness.md` mục 3: gộp mọi file sơ đồ vào **1 bảng duyệt** → `Y` → mỗi skill ghi bản đầu + kiểm bằng script. Thứ tự: `/diagram-context` → `/diagram-usecase` → `/diagram-activity` / `/diagram-swimlane` / `/diagram-sequence` → `/diagram-state` → `/diagram-erd`. Sau đó cập nhật mục "Sơ đồ liên quan" và cột "Sơ đồ" của ma trận truy vết trong SRS.
+Gọi chuỗi các skill `diagram-*` theo cột "Chạy chuỗi" ở `.claude/rules/diagram-correctness.md` mục 3: gộp mọi file sơ đồ vào **1 bảng duyệt** → `Y` → mỗi skill ghi bản đầu + kiểm bằng script. Thứ tự: `/diagram-context` → `/diagram-usecase` → `/diagram-erd`. Không gọi `/diagram-activity`, `/diagram-swimlane`, `/diagram-sequence`, `/diagram-state` — các skill đó thuộc `/frd`. Sau đó cập nhật mục "Sơ đồ liên quan" và cột "Sơ đồ" của ma trận truy vết trong SRS.
 
 ### Bước 5 — Tầng 3: User flow (nếu chọn)
 
@@ -151,7 +153,7 @@ Dùng mẫu câu ở chỗ mô tả **hành vi** và **lỗi** (dịch thẳng t
 - **Không chép lại** nội dung dài của Discovery Note: FR trích ý + trỏ mã (`BR-03`, `MSG-05`, Discovery mục 5.1).
 - **Mơ hồ nhỏ** không chặn cả phần → ghi `[CẦN LÀM RÕ: câu hỏi cụ thể]` ngay tại dòng, không tự chọn một phương án rồi viết như đã chốt. **Thiếu lớn** (không dựng nổi một phần) → không ghi phần đó, gom câu hỏi hỏi BA 1 lần.
 - **Mâu thuẫn** giữa các nguồn, hoặc với SRS cũ → dừng, nêu 2 phía, chờ BA chốt, ghi `DEC-xx`.
-- Sơ đồ trong SRS chỉ **trỏ tới** file của các skill `diagram-*`; use case trong SRS viết bằng chữ (`.claude/rules/diagram-selection.md` mục 4).
+- Sơ đồ trong SRS chỉ **trỏ tới** sơ đồ tổng (context, use case, ERD) và user flow — không trỏ tới sơ đồ luồng / trạng thái / sequence (thuộc FRD); use case trong SRS viết bằng chữ (`.claude/rules/diagram-selection.md` mục 4).
 - Bản EN: câu thông báo giữ tiếng Việt + cột bản dịch (bilingual-docs quy tắc 4).
 
 ## Sau khi ghi

@@ -87,7 +87,8 @@ Xem [glossary.md](../../_shared/glossary.md). Thuật ngữ riêng của SRS: {�
 
 #### Sơ đồ liên quan
 
-- {[{feature}-flows.md](../../{feature}/diagrams/{feature}-flows.md) — mục 1} · {chưa có}
+- Màn hình: {[{feature}-userflow.md](../../{feature}/diagrams/{feature}-userflow.md)} · {chưa có}
+- Luồng chi tiết từng chức năng: ở FRD của feature, không đưa vào SRS.
 
 ### 3.2 F2 {Module} — Tổng quan `[chi tiết hoá sau]`
 
