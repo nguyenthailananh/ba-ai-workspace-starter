@@ -498,7 +498,7 @@ function lintBpmn(b) {
 }
 
 function layoutBpmn(g) {
-  const COLW = 170, ROWH = 120, X0 = 90, Y0 = 0;
+  const COLW = 150, ROWH = 120, X0 = 90, Y0 = 0;
   // Bỏ mũi tên quay lui (vòng lặp) khi xếp cột
   const state = {}, back = {};
   function dfs(n) {
@@ -685,7 +685,7 @@ function buildHtml(file, doc, isEn) {
     '    if (!loaded || !window.BpmnJS) { el.className = "error"; el.textContent = ' + JSON.stringify(t.bpmnOff) + '; continue; }\n' +
     '    const xml = document.querySelector(\'.bpmn-xml[data-i="\' + el.dataset.i + \'"]\').value;\n' +
     '    const v = new BpmnJS({ container: el });\n' +
-    '    try { await v.importXML(xml); const c = v.get("canvas"); c.zoom("fit-viewport"); const vb = c.viewbox().inner; const sc = Math.min(1, (el.clientWidth - 24) / vb.width); el.style.height = Math.ceil(vb.height * sc + 80) + "px"; c.resized(); c.zoom("fit-viewport", "auto"); el.classList.add("bpmn-ok"); }\n' +
+    '    try { await v.importXML(xml); const c = v.get("canvas"); const vb = c.viewbox().inner; const sc = Math.max(0.75, Math.min(1, (el.clientWidth - 24) / vb.width)); el.style.height = Math.ceil(vb.height * sc + 80) + "px"; c.resized(); c.viewbox({ x: vb.x - 12, y: vb.y - 30, width: el.clientWidth / sc, height: el.clientHeight / sc }); el.classList.add("bpmn-ok"); }\n' +
     '    catch (e) { el.className = "error"; el.textContent = ' + JSON.stringify(t.err) + ' + ":\\n" + (e && e.message ? e.message : e); }\n' +
     '  }\n' +
     '}\n</script>\n</body>\n</html>\n';
