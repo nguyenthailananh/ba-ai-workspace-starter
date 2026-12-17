@@ -15,7 +15,7 @@ Cho thấy **công việc chạy qua các vai trò thế nào** ở mức sản 
 
 | Dùng | Không dùng → thay bằng |
 |---|---|
-| Quy trình đầu – cuối cấp sản phẩm, đi qua ≥ 2 vai trò (vd Người dùng → App → Dịch vụ AI) | Luồng chi tiết của 1 chức năng → `/diagram-activity` / `/diagram-swimlane` (FRD) |
+| Quy trình đầu – cuối cấp sản phẩm, đi qua ≥ 2 vai trò (vd Người dùng → App → Dịch vụ thanh toán) | Luồng chi tiết của 1 chức năng → `/diagram-activity` / `/diagram-swimlane` (FRD) |
 | Quy trình tự chạy theo lịch (vd nhắc hằng ngày) cần thấy ai khởi động | Thứ tự gọi dịch vụ ngoài, chờ, hết giờ → `/diagram-sequence` (FRD) |
 | Cần đưa quy trình vào công cụ quản lý quy trình (Camunda, Bizagi) | Chỉ 1 vai trò, luồng thẳng → danh sách bước |
 
@@ -41,15 +41,15 @@ Không viết XML tay — viết cú pháp gọn dưới đây; `node _scripts/r
 pool "{Tên sản phẩm}"
 lane U "Người dùng"
 lane A "App"
-lane AI "Dịch vụ AI"
+lane PAY "Dịch vụ thanh toán"
 
-U: start S "Có khoản chi"
-U: user T1 "Nhập giao dịch"
-A: service T2 "Xin đề xuất danh mục"
-AI: service T3 "Đề xuất danh mục"
-A: xor G1 "Hợp lệ?"
-A: task T4 "Lưu giao dịch"
-A: end E1 "Đã lưu"
+U: start S "Muốn mua hàng"
+U: user T1 "Đặt hàng"
+A: service T2 "Gửi yêu cầu thanh toán"
+PAY: service T3 "Xử lý thanh toán"
+A: xor G1 "Thanh toán thành công?"
+A: task T4 "Xác nhận đơn hàng"
+A: end E1 "Đơn đã xác nhận"
 
 S -> T1
 T1 -> T2
@@ -74,13 +74,13 @@ T4 -> E1
 | `start-timer` · `timer` | Bắt đầu theo giờ / chờ tới giờ | Lịch tự động (vd 8:00 hằng ngày) |
 | `start-message` · `message` | Bắt đầu / chờ khi nhận tin | Nhận thông báo từ dịch vụ ngoài |
 | `user` | Bước người dùng làm trên app | Nhập, chọn, xác nhận |
-| `service` | Bước hệ thống / dịch vụ tự làm | App xử lý, dịch vụ AI trả lời |
+| `service` | Bước hệ thống / dịch vụ tự làm | App xử lý, dịch vụ ngoài trả lời |
 | `send` | Gửi thông báo / tin | Thông báo đẩy |
 | `task` | Bước chung | Khi không rõ loại |
 | `xor` | Cổng chọn 1 nhánh | Câu hỏi có / không |
 | `and` | Cổng chạy song song / gộp song song | Nhiều việc cùng lúc |
 
-Mã (`S`, `T1`, `G1`, `U`…) chỉ chữ, số, `_`, không dấu. Mã bước giữ nguyên giữa bản VI và EN; chỉ dịch tên.
+Mã (`S`, `T1`, `G1`, `PAY`…) chỉ chữ, số, `_`, không dấu. Mã bước giữ nguyên giữa bản VI và EN; chỉ dịch tên.
 
 ## Quy tắc riêng — ĐÚNG / SAI
 
@@ -90,10 +90,10 @@ Mã (`S`, `T1`, `G1`, `U`…) chỉ chữ, số, `_`, không dấu. Mã bước 
 | Ngõ cụt | Mọi bước có mũi tên vào và ra (script bắt) | Bước đứng riêng |
 | Cổng | `xor` tách có ≥ 2 nhánh, mỗi nhánh có nhãn (script bắt); tên cổng là câu hỏi `"Hợp lệ?"` | Cổng 1 vào 1 ra; nhánh không nhãn |
 | Làn | Mỗi vai trò 1 làn, tên theo `diagram-selection.md` mục 6; ≤ 5 làn (script cảnh báo) | Tách "App" thành màn hình / máy chủ |
-| Mức tổng | ≤ 20 bước (script cảnh báo); bước = việc nghiệp vụ, gắn mã `F` khi có: `"Nhập giao dịch (F1.01)"` | Liệt kê từng ô nhập, từng thông báo lỗi |
-| Nhánh lỗi | Chỉ vẽ nhánh lỗi làm **đổi hướng quy trình** (vd dịch vụ AI không trả lời → vẫn lưu); lỗi nhập liệu để ở FRD | Vẽ đủ MSG-01…09 |
+| Mức tổng | ≤ 20 bước (script cảnh báo); bước = việc nghiệp vụ, gắn mã `F` khi có: `"Đặt hàng (F1.01)"` | Liệt kê từng ô nhập, từng thông báo lỗi |
+| Nhánh lỗi | Chỉ vẽ nhánh lỗi làm **đổi hướng quy trình** (vd thanh toán thất bại → huỷ đơn); lỗi nhập liệu để ở FRD | Vẽ đủ MSG-01…09 |
 | Tên | Động từ + đối tượng, ≤ 40 ký tự (script cảnh báo); không dùng ký tự `" < > &` | Danh từ chung chung |
-| Dịch vụ ngoài | Làn riêng: `lane AI "Dịch vụ AI"` | Gộp vào làn App |
+| Dịch vụ ngoài | Làn riêng: `lane PAY "Dịch vụ thanh toán"` | Gộp vào làn App |
 
 ## Các bước
 
