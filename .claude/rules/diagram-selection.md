@@ -60,7 +60,7 @@ SRS mô tả sản phẩm **ở mức tổng** (IEEE 29148: bối cảnh sản p
 | `/frd` | `/diagram-activity` · `/diagram-swimlane` · `/diagram-sequence` · `/diagram-state` cho từng chức năng cần hình | Luồng rẽ nhánh, trao đổi với dịch vụ ngoài, vòng đời trạng thái là mức đặc tả chức năng |
 | Sửa một sơ đồ đã có | Gọi **lẻ** skill của loại đó | Sửa tài liệu nguồn không tự vẽ lại sơ đồ |
 
-SRS **không** trỏ tới sơ đồ luồng / trạng thái / sequence; FRD trỏ tới chúng.
+SRS nhúng **bản ASCII tóm tắt + link HTML** của 4 sơ đồ tổng (xem `/srs` SKILL "Nhúng bản ASCII + link HTML"); **không** trỏ tới sơ đồ luồng / trạng thái / sequence — FRD trỏ tới chúng.
 
 ## 4. Mức trừu tượng — không trộn
 

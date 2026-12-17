@@ -34,6 +34,27 @@ Theo IEEE 29148, SRS mô tả sản phẩm ở mức tổng. SRS chỉ trỏ t�
 
 Vì vậy mỗi module trong SRS **không** có mục "Sơ đồ liên quan", ma trận truy vết **không** có cột "Sơ đồ".
 
+### Nhúng bản ASCII + link HTML
+
+Người đọc SRS (kể cả trên GitHub, trong file Word xuất ra) phải thấy được hình tổng ngay trong tài liệu. Vì vậy mỗi sơ đồ tổng đã có được đặt vào SRS theo 3 dòng:
+
+1. Dòng tiêu đề: `**{Tên sơ đồ}** (nguồn: [{product}-xxx.md](../diagrams/{product}-xxx.md))`.
+2. Khối ```` ``` ```` chứa **bản ASCII tóm tắt**, rộng ≤ 100 cột (xem được trên GitHub không phải cuộn ngang).
+3. Dòng `> Xem chi tiết: [{product}-xxx.html](../diagrams/{product}-xxx.html)`. Bản EN trỏ tới `.en.md` / `.en.html`.
+
+| Sơ đồ | Cách tóm tắt ASCII |
+|---|---|
+| Bối cảnh | Hộp sản phẩm ở giữa, người dùng / dịch vụ ngoài xung quanh, nhãn trên mũi tên; luồng module 1–3 dòng bên dưới |
+| BPMN | Mỗi quy trình 1 khối: `Vai trò : bước → bước`, cổng viết `Câu hỏi? ├ Có → … └ Không → …` |
+| Use case | 1 hộp ranh giới, gom việc theo nhóm, vai trò ở cạnh trái / dịch vụ ngoài ở cạnh phải; include / extend ghi trên mũi tên |
+| ERD | Cây quan hệ từ nhóm gốc: `├─1:n─ NHOM`, ghi nhãn quan hệ trong ngoặc |
+
+Quy tắc:
+- Bản ASCII **chỉ vẽ lại** nội dung có trong file sơ đồ gốc: cùng mã `F` / `BR` / `MSG` / `Q`, cùng `[giả định]`; không thêm bước hay quan hệ mới.
+- Được rút gọn tên, gộp nhiều mục vào 1 dòng. Không được bỏ nhánh lỗi làm đổi hướng quy trình.
+- Sơ đồ gốc chưa có → chỉ ghi "chưa có", không tự vẽ ASCII.
+- Sơ đồ gốc đổi (gọi lẻ `diagram-*`) → cập nhật bản ASCII trong SRS cùng lượt, kể cả bản EN.
+
 ## Đầu vào
 
 | Nguồn | Dùng để |
@@ -42,7 +63,7 @@ Vì vậy mỗi module trong SRS **không** có mục "Sơ đồ liên quan", ma
 | `docs/_product/product-scope.md` | Phạm vi, module, luồng tổng |
 | `docs/_product/feature-list.md` | Chức năng `F`, ưu tiên MoSCoW, cột tiến độ "SRS" |
 | `docs/*/discovery/*-discovery.md` | Luồng, BR, kiểm tra dữ liệu & giới hạn, thông báo MSG, ngoại lệ, chỉ số thành công, DEC, Q |
-| `docs/_product/diagrams/` | 4 sơ đồ tổng đã có — chỉ trỏ tới, không vẽ lại |
+| `docs/_product/diagrams/` | 4 sơ đồ tổng đã có — nhúng bản ASCII tóm tắt + link HTML, không vẽ lại bản gốc |
 | `docs/_shared/glossary.md` | Thuật ngữ, bảng mã |
 | `docs/_product/srs/{product}-srs.md` (nếu đã có) | Chế độ cập nhật |
 
@@ -104,14 +125,14 @@ Chọn tầng 2 → hỏi thêm trong vòng 3: sơ đồ tổng nào còn thiế
 - **Đủ:** mọi chức năng `F` Must / Should của module chi tiết có ≥ 1 FR; mọi FR có thể thất bại có ≥ 1 dòng lỗi; mọi tác nhân FR nhắc tới có trong bảng tác nhân.
 - **Rõ:** mỗi FR là **1 việc** kiểm được (FR có nhiều chữ "và" → tách); mỗi FR có cột "Cách kiểm"; mỗi NFR có con số hoặc `[CẦN LÀM RÕ]`.
 - **Nhất quán:** không FR nào khẳng định điều mà một `Q-xx` còn mở đang hỏi; mọi BR áp cho ≥ 1 FR; thuật ngữ đúng glossary; mã không trùng.
-- **Mức tổng:** không có mục / cột sơ đồ theo từng module hay chức năng; chỉ trỏ tới 4 sơ đồ tổng ở mục 2.1, 3, 5.
+- **Mức tổng:** không có mục / cột sơ đồ theo từng module hay chức năng; chỉ có 4 sơ đồ tổng (ASCII + link HTML) ở mục 2.1, 3, 5; mỗi bản ASCII khớp file sơ đồ gốc.
 - **Đặt mình vào chỗ thất bại:** "Giả sử ra mắt xong module này hỏng — vì rủi ro nghiệp vụ nào chưa ghi?" → thêm BR / NFR / Q. "Người dùng làm hỏng luồng này bằng cách nào?" → thêm dòng lỗi.
 
 **Xin duyệt** bằng lời văn ngắn: tạo / sửa 2 file nào; số FR / NFR / BR / dòng lỗi theo module; số `[CẦN LÀM RÕ]` và `Q-xx` mới. Chờ `Y`. Ghi VI + EN cùng lượt.
 
 ### Bước 4 — Tầng 2: Sơ đồ tổng (nếu chọn)
 
-Gọi chuỗi các skill `diagram-*` theo cột "Chạy chuỗi" ở `.claude/rules/diagram-correctness.md` mục 3: gộp mọi file sơ đồ vào **1 bảng duyệt** → `Y` → mỗi skill ghi bản đầu + kiểm bằng script. Thứ tự: `/diagram-context` → `/diagram-bpmn` → `/diagram-usecase` → `/diagram-erd`. Không gọi `/diagram-userflow`, `/diagram-activity`, `/diagram-swimlane`, `/diagram-sequence`, `/diagram-state`. Sau đó cập nhật dòng trỏ sơ đồ ở SRS mục 2.1, 3, 5.
+Gọi chuỗi các skill `diagram-*` theo cột "Chạy chuỗi" ở `.claude/rules/diagram-correctness.md` mục 3: gộp mọi file sơ đồ vào **1 bảng duyệt** → `Y` → mỗi skill ghi bản đầu + kiểm bằng script. Thứ tự: `/diagram-context` → `/diagram-bpmn` → `/diagram-usecase` → `/diagram-erd`. Không gọi `/diagram-userflow`, `/diagram-activity`, `/diagram-swimlane`, `/diagram-sequence`, `/diagram-state`. Sau đó nhúng bản ASCII + link HTML của từng sơ đồ vào SRS mục 2.1, 3, 5 (xem "Nhúng bản ASCII + link HTML").
 
 ### Bước 5 — Rà soát theo 3 vai
 
@@ -168,11 +189,11 @@ Dùng mẫu câu ở chỗ mô tả **hành vi** và **lỗi** (dịch thẳng t
 - **Không chép lại** nội dung dài của Discovery Note: FR trích ý + trỏ mã (`BR-03`, `MSG-05`, Discovery mục 5.1).
 - **Mơ hồ nhỏ** không chặn cả phần → ghi `[CẦN LÀM RÕ: câu hỏi cụ thể]` ngay tại dòng, không tự chọn một phương án rồi viết như đã chốt. **Thiếu lớn** (không dựng nổi một phần) → không ghi phần đó, gom câu hỏi hỏi BA 1 lần.
 - **Mâu thuẫn** giữa các nguồn, hoặc với SRS cũ → dừng, nêu 2 phía, chờ BA chốt, ghi `DEC-xx`.
-- Sơ đồ trong SRS chỉ **trỏ tới** 4 sơ đồ tổng (context, BPMN, use case, ERD) — không trỏ tới user flow, sơ đồ luồng / trạng thái / sequence; use case trong SRS viết bằng chữ (`.claude/rules/diagram-selection.md` mục 4).
+- Sơ đồ trong SRS chỉ là **bản ASCII tóm tắt + link HTML** của 4 sơ đồ tổng (context, BPMN, use case, ERD) — không trỏ tới user flow, sơ đồ luồng / trạng thái / sequence; use case trong SRS viết bằng chữ (`.claude/rules/diagram-selection.md` mục 4).
 - Bản EN: câu thông báo giữ tiếng Việt + cột bản dịch (bilingual-docs quy tắc 4).
 
 ## Sau khi ghi
 
-- Sửa SRS sau này → chạy lại `/srs` (tự vào chế độ cập nhật). Sơ đồ tổng **không** tự vẽ lại — gọi lẻ skill `diagram-*`.
+- Sửa SRS sau này → chạy lại `/srs` (tự vào chế độ cập nhật). Sơ đồ tổng **không** tự vẽ lại — gọi lẻ skill `diagram-*`, rồi cập nhật bản ASCII trong SRS.
 - Thay đổi sau khi SRS đã `approved` → qua Change Request (`docs/cr/`).
 - Không tự chạy bước tiếp theo của workflow.
