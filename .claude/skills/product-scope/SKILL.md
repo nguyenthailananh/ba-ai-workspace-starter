@@ -11,7 +11,7 @@ Tổng hợp các Discovery Note thành **Product Scope** — bức tranh cấp 
 
 ## Vị trí trong quy trình
 
-`/feature-discovery` → **`/product-scope`** → `/feature-list` → `/diagrams` → `/srs` → …
+`/feature-discovery` → **`/product-scope`** → `/feature-list` → Diagrams (các skill sơ đồ) → `/srs` → …
 
 ## Đầu vào
 

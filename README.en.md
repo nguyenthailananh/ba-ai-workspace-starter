@@ -2,14 +2,14 @@
 
 > [🇻🇳 Tiếng Việt](README.md) · 🇬🇧 English
 
-A starter kit for writing business analysis (BA) documents with **Claude Code**: 9 skills chained along the BA workflow, working rules between the AI and the BA, a hook that logs document history, every document bilingual Vietnamese – English with traceability codes throughout.
+A starter kit for writing business analysis (BA) documents with **Claude Code**: 16 skills chained along the BA workflow, working rules between the AI and the BA, a hook that logs document history, every document bilingual Vietnamese – English with traceability codes throughout.
 
 Real-world example: [Personal Finance Assistant](https://github.com/nguyenthailananh/Personal-Finance-Assistant).
 
 ## 1. BA workflow & skills
 
 ```
- /feature-discovery ──► /product-scope ──► /feature-list ──► /diagrams ──► /srs
+ /feature-discovery ──► /product-scope ──► /feature-list ──► [diagram]  ──► /srs
    (per feature)          (whole product)    (whole product)  (product +      (whole product)
                                                                per feature)       │
        ┌───────────────────────────────────────────────────────────────────────────┘
@@ -18,15 +18,24 @@ Real-world example: [Personal Finance Assistant](https://github.com/nguyenthaila
  (per feature)
 ```
 
-Each step is a skill; each skill reads the previous steps' output as its source. `BR / MSG / Q / DEC / F` codes stay unchanged throughout for traceability.
+`[diagram]` = call the diagram skills needed (4a–4h in the table below), chosen via [diagram-selection.md](.claude/rules/diagram-selection.md).
+
+Each step is a skill; each skill reads the previous steps' output as its source. `BR / MSG / Q / DEC / F / FR / NFR / SCR` codes stay unchanged throughout for traceability.
 
 | # | Skill (spec) | Usage | What it does | Output saved to | Status |
 |---|---|---|---|---|---|
 | 1 | [/feature-discovery](.claude/skills/feature-discovery/SKILL.md) | `/feature-discovery <feature or idea>` | Clarifies one feature in 6 "propose first, ask later" rounds | `docs/{feature}/discovery/` | Complete |
 | 2 | [/product-scope](.claude/skills/product-scope/SKILL.md) | `/product-scope` | Consolidates Discovery Notes into product-level modules, scope, end-to-end flow | `docs/_product/product-scope.md` | Complete |
 | 3 | [/feature-list](.claude/skills/feature-list/SKILL.md) | `/feature-list` | Module → Group → Function tree (code F1.01), priority, dependencies, documentation progress, user journey | `docs/_product/feature-list.md` | Complete |
-| 4 | [/diagrams](.claude/skills/diagrams/SKILL.md) | `/diagrams [diagram type] [feature]` | Context, use case, business flow, BPMN, state (Mermaid) | `docs/_product/diagrams/`, `docs/{feature}/diagrams/` | Skeleton |
-| 5 | [/srs](.claude/skills/srs/SKILL.md) | `/srs` | Requirements specification for the whole product (IEEE 29148) | `docs/_product/srs/` | Skeleton |
+| 4a | [/diagram-context](.claude/skills/diagram-context/SKILL.md) | `/diagram-context` | Product context + flow between modules (Mermaid) | `docs/_product/diagrams/{product}-context.md` | Complete |
+| 4b | [/diagram-usecase](.claude/skills/diagram-usecase/SKILL.md) | `/diagram-usecase` | Who can do what, include / extend (PlantUML) | `docs/_product/diagrams/{product}-usecase.md` | Complete |
+| 4c | [/diagram-activity](.claude/skills/diagram-activity/SKILL.md) | `/diagram-activity <feature>` | Flow with 1–2 roles and branches (Mermaid) | `docs/{feature}/diagrams/{feature}-flows.md` | Complete |
+| 4d | [/diagram-swimlane](.claude/skills/diagram-swimlane/SKILL.md) | `/diagram-swimlane <feature>` | Flow with ≥ 3 roles, one lane each (PlantUML) | `docs/{feature}/diagrams/{feature}-flows.md` | Complete |
+| 4e | [/diagram-sequence](.claude/skills/diagram-sequence/SKILL.md) | `/diagram-sequence <feature>` | Time-ordered exchange with external services (Mermaid) | `docs/{feature}/diagrams/{feature}-flows.md` | Complete |
+| 4f | [/diagram-state](.claude/skills/diagram-state/SKILL.md) | `/diagram-state <feature>` | State lifecycle of one object (Mermaid) | `docs/{feature}/diagrams/{feature}-states.md` | Complete |
+| 4g | [/diagram-erd](.claude/skills/diagram-erd/SKILL.md) | `/diagram-erd <feature>` | Stored information groups and relationships (Mermaid) | `docs/{feature}/diagrams/{feature}-erd.md` | Complete |
+| 4h | [/diagram-userflow](.claude/skills/diagram-userflow/SKILL.md) | `/diagram-userflow <feature>` | Screens, transitions, flow split for wireframes (Mermaid) | `docs/{feature}/diagrams/{feature}-userflow.md` | Complete |
+| 5 | [/srs](.claude/skills/srs/SKILL.md) | `/srs [module]` | Shared requirements specification for the whole product (IEEE 29148): FRs in "When / If" form, measurable NFRs, errors & exceptions, traceability. Choose once how far to run (spec · + diagrams · + user flow) and which modules are detailed | `docs/_product/srs/` | Complete |
 | 6 | [/wireframe](.claude/skills/wireframe/SKILL.md) | `/wireframe <feature>` | Screen list, screen flow, wireframe per screen | `docs/{feature}/wireframes/` | Skeleton |
 | 7 | [/user-story](.claude/skills/user-story/SKILL.md) | `/user-story <feature>` | User stories + acceptance criteria (Given/When/Then) | `docs/{feature}/userstories/` | Skeleton |
 | 8 | [/frd](.claude/skills/frd/SKILL.md) | `/frd <feature>` | Detailed spec per function: fields, validation, messages, processing | `docs/{feature}/frd/` | Skeleton |
@@ -52,10 +61,14 @@ Each step is a skill; each skill reads the previous steps' output as its source.
 │   ├── settings.json              ← AI permissions + hook declaration
 │   ├── rules/
 │   │   ├── working-agreement.md   ← how the AI works with the BA
-│   │   └── bilingual-docs.md      ← bilingual rules
+│   │   ├── bilingual-docs.md      ← bilingual rules
+│   │   ├── diagram-selection.md   ← choosing the diagram type and skill
+│   │   └── diagram-correctness.md ← writing, checking and keeping diagrams readable
 │   ├── hooks/doc-history.js       ← logs document history automatically
-│   └── skills/                    ← 9 skills, one folder each (SKILL.md + document template)
-├── _scripts/check-before-push.sh  ← scans for copyrighted content / emails before pushing
+│   └── skills/                    ← 16 skills, one folder each (SKILL.md + document template)
+├── _scripts/
+│   ├── check-before-push.sh       ← scans for copyrighted content / emails before pushing
+│   └── render-diagrams.js         ← checks diagrams + generates HTML to view them
 └── docs/
     ├── _shared/                   ← glossary (terms, identifier codes), history (written by hook)
     ├── _product/                  ← project-profile, product-scope, feature-list, diagrams/, srs/
@@ -79,7 +92,8 @@ The `{feature}/` folder is created when a skill is run for that feature.
 ## 5. Requirements
 
 - [Claude Code](https://claude.com/claude-code) (VS Code extension or CLI).
-- Node.js — to run the history hook.
+- Node.js — to run the history hook and the diagram check / view script.
+- A browser with Internet access — to view diagrams as HTML (Mermaid loads its library; PlantUML images come from plantuml.com, so diagram content is sent out).
 - Git; on Windows use Git Bash to run the scripts in `_scripts/`.
 
 ## 6. License

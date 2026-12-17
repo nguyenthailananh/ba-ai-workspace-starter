@@ -10,6 +10,7 @@
 - **Tạo file mới:** mô tả ngắn sẽ tạo file gì, chứa gì → chờ BA đồng ý.
 - **Sửa file có sẵn:** cho xem phần thay đổi → chờ BA đồng ý.
 - **Hình vẽ (luồng, wireframe):** vẽ → BA sửa → vẽ lại, tối đa 3 lần; quá 3 lần thì ghi chỗ còn vướng thành câu hỏi mở.
+- **Sơ đồ:** Discovery, Product Scope, Feature List vẽ ASCII. Từ bước Diagrams trở đi, mỗi loại sơ đồ có skill riêng (`/diagram-context`, `/diagram-usecase`, `/diagram-activity`, `/diagram-swimlane`, `/diagram-sequence`, `/diagram-state`, `/diagram-erd`, `/diagram-userflow`) — chọn theo `.claude/rules/diagram-selection.md`, viết và kiểm tra theo `.claude/rules/diagram-correctness.md`, BA xem bằng HTML.
 
 ## 3. Không bịa
 - Thông tin BA chưa cung cấp và AI không đề xuất được có căn cứ → ghi **câu hỏi mở** (`Q-xx`).

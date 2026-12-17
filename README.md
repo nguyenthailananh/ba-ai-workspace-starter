@@ -2,14 +2,14 @@
 
 > 🇻🇳 Tiếng Việt · [🇬🇧 English](README.en.md)
 
-Bộ khung để làm tài liệu phân tích nghiệp vụ (BA) cùng **Claude Code**: 9 skill nối nhau theo quy trình BA, quy tắc làm việc giữa AI và BA, hook tự ghi lịch sử tài liệu, mọi tài liệu song ngữ Việt – Anh và có mã truy vết xuyên suốt.
+Bộ khung để làm tài liệu phân tích nghiệp vụ (BA) cùng **Claude Code**: 16 skill nối nhau theo quy trình BA, quy tắc làm việc giữa AI và BA, hook tự ghi lịch sử tài liệu, mọi tài liệu song ngữ Việt – Anh và có mã truy vết xuyên suốt.
 
 Ví dụ dùng thực tế: [Personal Finance Assistant](https://github.com/nguyenthailananh/Personal-Finance-Assistant).
 
 ## 1. Quy trình BA & skill
 
 ```
- /feature-discovery ──► /product-scope ──► /feature-list ──► /diagrams ──► /srs
+ /feature-discovery ──► /product-scope ──► /feature-list ──► [sơ đồ]  ──► /srs
    (từng feature)         (cả sản phẩm)      (cả sản phẩm)    (sản phẩm +     (cả sản phẩm)
                                                                từng feature)      │
        ┌───────────────────────────────────────────────────────────────────────────┘
@@ -18,15 +18,24 @@ Ví dụ dùng thực tế: [Personal Finance Assistant](https://github.com/nguy
  (từng feature)
 ```
 
-Mỗi bước là một skill; skill sau đọc đầu ra của các bước trước làm nguồn. Mã `BR / MSG / Q / DEC / F` giữ nguyên xuyên suốt để truy vết.
+`[sơ đồ]` = gọi các skill sơ đồ cần thiết (4a–4h trong bảng dưới), chọn theo [diagram-selection.md](.claude/rules/diagram-selection.md).
+
+Mỗi bước là một skill; skill sau đọc đầu ra của các bước trước làm nguồn. Mã `BR / MSG / Q / DEC / F / FR / NFR / SCR` giữ nguyên xuyên suốt để truy vết.
 
 | # | Skill (mô tả) | Cách dùng | Làm gì | Đầu ra lưu tại | Trạng thái |
 |---|---|---|---|---|---|
 | 1 | [/feature-discovery](.claude/skills/feature-discovery/SKILL.md) | `/feature-discovery <feature hoặc ý tưởng>` | Làm rõ một feature qua 6 vòng "đề xuất trước, hỏi sau" | `docs/{feature}/discovery/` | Hoàn thiện |
 | 2 | [/product-scope](.claude/skills/product-scope/SKILL.md) | `/product-scope` | Tổng hợp các Discovery Note thành module, phạm vi, luồng tổng cấp sản phẩm | `docs/_product/product-scope.md` | Hoàn thiện |
 | 3 | [/feature-list](.claude/skills/feature-list/SKILL.md) | `/feature-list` | Cây Module → Nhóm → Chức năng (mã F1.01), ưu tiên, phụ thuộc, tiến độ tài liệu, hành trình người dùng | `docs/_product/feature-list.md` | Hoàn thiện |
-| 4 | [/diagrams](.claude/skills/diagrams/SKILL.md) | `/diagrams [loại sơ đồ] [feature]` | Context, use case, business flow, BPMN, state (Mermaid) | `docs/_product/diagrams/`, `docs/{feature}/diagrams/` | Khung |
-| 5 | [/srs](.claude/skills/srs/SKILL.md) | `/srs` | Đặc tả yêu cầu cho cả sản phẩm (IEEE 29148) | `docs/_product/srs/` | Khung |
+| 4a | [/diagram-context](.claude/skills/diagram-context/SKILL.md) | `/diagram-context` | Bối cảnh sản phẩm + luồng giữa các module (Mermaid) | `docs/_product/diagrams/{product}-context.md` | Hoàn thiện |
+| 4b | [/diagram-usecase](.claude/skills/diagram-usecase/SKILL.md) | `/diagram-usecase` | Ai làm được việc gì, include / extend (PlantUML) | `docs/_product/diagrams/{product}-usecase.md` | Hoàn thiện |
+| 4c | [/diagram-activity](.claude/skills/diagram-activity/SKILL.md) | `/diagram-activity <feature>` | Luồng 1–2 vai trò có rẽ nhánh (Mermaid) | `docs/{feature}/diagrams/{feature}-flows.md` | Hoàn thiện |
+| 4d | [/diagram-swimlane](.claude/skills/diagram-swimlane/SKILL.md) | `/diagram-swimlane <feature>` | Luồng ≥ 3 vai trò, mỗi vai trò 1 cột (PlantUML) | `docs/{feature}/diagrams/{feature}-flows.md` | Hoàn thiện |
+| 4e | [/diagram-sequence](.claude/skills/diagram-sequence/SKILL.md) | `/diagram-sequence <feature>` | Trao đổi theo thời gian với dịch vụ ngoài (Mermaid) | `docs/{feature}/diagrams/{feature}-flows.md` | Hoàn thiện |
+| 4f | [/diagram-state](.claude/skills/diagram-state/SKILL.md) | `/diagram-state <feature>` | Vòng đời trạng thái của một đối tượng (Mermaid) | `docs/{feature}/diagrams/{feature}-states.md` | Hoàn thiện |
+| 4g | [/diagram-erd](.claude/skills/diagram-erd/SKILL.md) | `/diagram-erd <feature>` | Nhóm thông tin được lưu và quan hệ (Mermaid) | `docs/{feature}/diagrams/{feature}-erd.md` | Hoàn thiện |
+| 4h | [/diagram-userflow](.claude/skills/diagram-userflow/SKILL.md) | `/diagram-userflow <feature>` | Màn hình, chuyển màn, chia flow cho wireframe (Mermaid) | `docs/{feature}/diagrams/{feature}-userflow.md` | Hoàn thiện |
+| 5 | [/srs](.claude/skills/srs/SKILL.md) | `/srs [module]` | Đặc tả yêu cầu chung cho cả sản phẩm (IEEE 29148): FR theo mẫu "Khi / Nếu", NFR đo được, lỗi & ngoại lệ, truy vết. Chọn 1 lần chạy tới tầng nào (spec · + sơ đồ · + user flow) và module nào viết chi tiết | `docs/_product/srs/` | Hoàn thiện |
 | 6 | [/wireframe](.claude/skills/wireframe/SKILL.md) | `/wireframe <feature>` | Danh sách màn hình, chuyển màn hình, wireframe từng màn hình | `docs/{feature}/wireframes/` | Khung |
 | 7 | [/user-story](.claude/skills/user-story/SKILL.md) | `/user-story <feature>` | User story + tiêu chí chấp nhận (Given/When/Then) | `docs/{feature}/userstories/` | Khung |
 | 8 | [/frd](.claude/skills/frd/SKILL.md) | `/frd <feature>` | Đặc tả chi tiết từng chức năng: trường, kiểm tra, thông báo, xử lý | `docs/{feature}/frd/` | Khung |
@@ -52,10 +61,14 @@ Mỗi bước là một skill; skill sau đọc đầu ra của các bước tr�
 │   ├── settings.json              ← quyền của AI + khai báo hook
 │   ├── rules/
 │   │   ├── working-agreement.md   ← cách AI làm việc với BA
-│   │   └── bilingual-docs.md      ← quy tắc song ngữ
+│   │   ├── bilingual-docs.md      ← quy tắc song ngữ
+│   │   ├── diagram-selection.md   ← chọn loại sơ đồ và skill vẽ
+│   │   └── diagram-correctness.md ← cách viết, kiểm tra và giữ sơ đồ dễ đọc
 │   ├── hooks/doc-history.js       ← tự ghi lịch sử tài liệu
-│   └── skills/                    ← 9 skill, mỗi skill 1 thư mục (SKILL.md + khung tài liệu)
-├── _scripts/check-before-push.sh  ← quét nội dung bản quyền / email trước khi push
+│   └── skills/                    ← 16 skill, mỗi skill 1 thư mục (SKILL.md + khung tài liệu)
+├── _scripts/
+│   ├── check-before-push.sh       ← quét nội dung bản quyền / email trước khi push
+│   └── render-diagrams.js         ← kiểm tra sơ đồ + sinh HTML để xem
 └── docs/
     ├── _shared/                   ← glossary (thuật ngữ, mã định danh), history (hook tự ghi)
     ├── _product/                  ← project-profile, product-scope, feature-list, diagrams/, srs/
@@ -79,7 +92,8 @@ Thư mục `{feature}/` được tạo khi chạy skill cho feature đó.
 ## 5. Yêu cầu
 
 - [Claude Code](https://claude.com/claude-code) (VS Code extension hoặc CLI).
-- Node.js — để chạy hook ghi lịch sử.
+- Node.js — để chạy hook ghi lịch sử và script kiểm tra / xem sơ đồ.
+- Trình duyệt có Internet — để xem sơ đồ dạng HTML (Mermaid tải thư viện; PlantUML lấy ảnh từ plantuml.com, nội dung sơ đồ được gửi ra ngoài).
 - Git; trên Windows dùng Git Bash để chạy script trong `_scripts/`.
 
 ## 6. Giấy phép

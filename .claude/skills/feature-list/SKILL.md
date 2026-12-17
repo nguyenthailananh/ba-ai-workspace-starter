@@ -11,7 +11,7 @@ Chia sản phẩm thành **các chức năng người dùng làm được và nh
 
 ## Vị trí trong quy trình
 
-`/product-scope` → **`/feature-list`** → `/diagrams` → `/srs` → …
+`/product-scope` → **`/feature-list`** → Diagrams (các skill sơ đồ) → `/srs` → …
 
 ## Đầu vào
 
@@ -75,13 +75,9 @@ Mỗi vòng là **1 tin nhắn**, mở đầu bằng **"Đã chốt: … · Cầ
    - Mọi chức năng Must / Should xuất hiện trong ít nhất 1 bước hành trình người dùng.
 2. **Xin duyệt** bằng lời văn ngắn: tạo / sửa 2 file nào, số chức năng theo từng mức ưu tiên, câu hỏi mới / đã đóng. Chế độ cập nhật → cho xem phần thay đổi của bản VI. Chờ BA trả lời `Y`.
 3. **Ghi file** VI + EN cùng lượt theo `feature-list-template.md`; cập nhật bảng theo dõi câu hỏi ở `project-profile` (cả 2 bản) nếu có thay đổi.
-4. **Báo kết quả**: đường dẫn file, số chức năng theo ưu tiên, số câu hỏi còn mở, gợi ý bước tiếp (`/diagrams`).
+4. **Báo kết quả**: đường dẫn file, số chức năng theo ưu tiên, số câu hỏi còn mở, gợi ý bước tiếp: các skill sơ đồ cần chạy theo `.claude/rules/diagram-selection.md` mục 5 (vd `/diagram-context`, `/diagram-usecase`).
 
 ## Sau khi ghi
 
 - Hỏi BA có muốn giải quyết câu hỏi mở ngay không.
 - Không tự chạy bước tiếp theo của workflow.
-
-## Ghi nguồn
-
-Ý tưởng cột ưu tiên / phụ thuộc / mức độ chi tiết hoá và gắn hành trình người dùng với tính năng có tham khảo mục "Feature Map" trong skill `/prd` của bộ AI4BA BA-Kit (bản thương mại). Nội dung skill này viết mới, không sao chép từ bộ kit.
