@@ -11,9 +11,9 @@ Biến Discovery Note + Feature List thành **một bản đặc tả yêu cầu
 
 ## Vị trí trong quy trình
 
-`/feature-list` → sơ đồ tổng (`/diagram-context`, `/diagram-usecase`, `/diagram-erd`) → **`/srs`** → `/diagram-userflow` → `/wireframe` → `/user-story` → `/frd` (+ sơ đồ luồng) → …
+`/feature-list` → sơ đồ tổng (`/diagram-context`, `/diagram-usecase`, `/diagram-bpmn`, `/diagram-erd`) → **`/srs`** → `/diagram-userflow` → `/wireframe` → `/user-story` → `/frd` (+ sơ đồ luồng) → …
 
-Theo IEEE 29148, SRS chỉ cần sơ đồ **tổng**: bối cảnh sản phẩm, ai làm gì, dữ liệu logic. Sơ đồ luồng / trạng thái / sequence của từng chức năng thuộc `/frd` — SRS không vẽ, không trỏ tới.
+Theo IEEE 29148, SRS chỉ cần sơ đồ **tổng**: bối cảnh sản phẩm, ai làm gì, quy trình nghiệp vụ tổng, dữ liệu logic. Sơ đồ luồng / trạng thái / sequence của từng chức năng thuộc `/frd` — SRS không vẽ, không trỏ tới.
 
 ## Đầu vào
 
@@ -49,7 +49,7 @@ Mã đã cấp **không đánh lại**; yêu cầu bỏ → giữ dòng, ghi "Đ
 ```
 Chạy /srs tới đâu?
   [1] Spec        — FR, NFR, quy tắc, lỗi & ngoại lệ, thông báo, tiêu chí thành công, truy vết
-  [2] + Sơ đồ tổng — gọi chuỗi /diagram-context, /diagram-usecase, /diagram-erd cho phần còn thiếu
+  [2] + Sơ đồ tổng — gọi chuỗi /diagram-context, /diagram-usecase, /diagram-bpmn, /diagram-erd cho phần còn thiếu
   [3] + User flow — gọi /diagram-userflow cho module viết chi tiết (nguồn cho /wireframe)
 Module nào viết CHI TIẾT, module nào viết TỔNG QUAN?
   Đề xuất: module có Discovery Note → chi tiết; chưa có → tổng quan.
@@ -92,7 +92,7 @@ Chọn tầng 2 → hỏi thêm trong vòng 3: sơ đồ tổng nào còn thiế
 
 ### Bước 4 — Tầng 2: Sơ đồ tổng (nếu chọn)
 
-Gọi chuỗi các skill `diagram-*` theo cột "Chạy chuỗi" ở `.claude/rules/diagram-correctness.md` mục 3: gộp mọi file sơ đồ vào **1 bảng duyệt** → `Y` → mỗi skill ghi bản đầu + kiểm bằng script. Thứ tự: `/diagram-context` → `/diagram-usecase` → `/diagram-erd`. Không gọi `/diagram-activity`, `/diagram-swimlane`, `/diagram-sequence`, `/diagram-state` — các skill đó thuộc `/frd`. Sau đó cập nhật mục "Sơ đồ liên quan" và cột "Sơ đồ" của ma trận truy vết trong SRS.
+Gọi chuỗi các skill `diagram-*` theo cột "Chạy chuỗi" ở `.claude/rules/diagram-correctness.md` mục 3: gộp mọi file sơ đồ vào **1 bảng duyệt** → `Y` → mỗi skill ghi bản đầu + kiểm bằng script. Thứ tự: `/diagram-context` → `/diagram-usecase` → `/diagram-bpmn` → `/diagram-erd`. Không gọi `/diagram-activity`, `/diagram-swimlane`, `/diagram-sequence`, `/diagram-state` — các skill đó thuộc `/frd`. Sau đó cập nhật mục "Sơ đồ liên quan" và cột "Sơ đồ" của ma trận truy vết trong SRS.
 
 ### Bước 5 — Tầng 3: User flow (nếu chọn)
 
@@ -153,7 +153,7 @@ Dùng mẫu câu ở chỗ mô tả **hành vi** và **lỗi** (dịch thẳng t
 - **Không chép lại** nội dung dài của Discovery Note: FR trích ý + trỏ mã (`BR-03`, `MSG-05`, Discovery mục 5.1).
 - **Mơ hồ nhỏ** không chặn cả phần → ghi `[CẦN LÀM RÕ: câu hỏi cụ thể]` ngay tại dòng, không tự chọn một phương án rồi viết như đã chốt. **Thiếu lớn** (không dựng nổi một phần) → không ghi phần đó, gom câu hỏi hỏi BA 1 lần.
 - **Mâu thuẫn** giữa các nguồn, hoặc với SRS cũ → dừng, nêu 2 phía, chờ BA chốt, ghi `DEC-xx`.
-- Sơ đồ trong SRS chỉ **trỏ tới** sơ đồ tổng (context, use case, ERD) và user flow — không trỏ tới sơ đồ luồng / trạng thái / sequence (thuộc FRD); use case trong SRS viết bằng chữ (`.claude/rules/diagram-selection.md` mục 4).
+- Sơ đồ trong SRS chỉ **trỏ tới** sơ đồ tổng (context, use case, BPMN, ERD) và user flow — không trỏ tới sơ đồ luồng / trạng thái / sequence (thuộc FRD); use case trong SRS viết bằng chữ (`.claude/rules/diagram-selection.md` mục 4).
 - Bản EN: câu thông báo giữ tiếng Việt + cột bản dịch (bilingual-docs quy tắc 4).
 
 ## Sau khi ghi

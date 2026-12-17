@@ -2,7 +2,7 @@
 
 > 🇻🇳 Tiếng Việt · [🇬🇧 English](README.en.md)
 
-Bộ khung để làm tài liệu phân tích nghiệp vụ (BA) cùng **Claude Code**: 16 skill nối nhau theo quy trình BA, quy tắc làm việc giữa AI và BA, hook tự ghi lịch sử tài liệu, mọi tài liệu song ngữ Việt – Anh và có mã truy vết xuyên suốt.
+Bộ khung để làm tài liệu phân tích nghiệp vụ (BA) cùng **Claude Code**: 17 skill nối nhau theo quy trình BA, quy tắc làm việc giữa AI và BA, hook tự ghi lịch sử tài liệu, mọi tài liệu song ngữ Việt – Anh và có mã truy vết xuyên suốt.
 
 Ví dụ dùng thực tế: [Personal Finance Assistant](https://github.com/nguyenthailananh/Personal-Finance-Assistant).
 
@@ -20,7 +20,7 @@ Ví dụ dùng thực tế: [Personal Finance Assistant](https://github.com/nguy
  CR ──► Lịch sử / Phiên bản
 ```
 
-`[sơ đồ tổng]` = 4a context, 4b use case, 4g ERD — sơ đồ cấp sản phẩm mà SRS cần (IEEE 29148), gọi lẻ hoặc qua tầng 2 của `/srs`. `4h` user flow vẽ sau SRS, trước wireframe. `[sơ đồ luồng]` = 4c–4f, vẽ cho từng chức năng khi viết FRD. Chọn theo [diagram-selection.md](.claude/rules/diagram-selection.md).
+`[sơ đồ tổng]` = 4a context, 4b use case, 4i BPMN, 4g ERD — sơ đồ cấp sản phẩm mà SRS cần (IEEE 29148), gọi lẻ hoặc qua tầng 2 của `/srs`. `4h` user flow vẽ sau SRS, trước wireframe. `[sơ đồ luồng]` = 4c–4f, vẽ cho từng chức năng khi viết FRD. Chọn theo [diagram-selection.md](.claude/rules/diagram-selection.md).
 
 Mỗi bước là một skill; skill sau đọc đầu ra của các bước trước làm nguồn. Mã `BR / MSG / Q / DEC / F / FR / NFR / SCR` giữ nguyên xuyên suốt để truy vết.
 
@@ -37,6 +37,7 @@ Mỗi bước là một skill; skill sau đọc đầu ra của các bước tr�
 | 4f | [/diagram-state](.claude/skills/diagram-state/SKILL.md) | `/diagram-state <feature>` | Vòng đời trạng thái của một đối tượng (Mermaid) | `docs/{feature}/diagrams/{feature}-states.md` | Hoàn thiện |
 | 4g | [/diagram-erd](.claude/skills/diagram-erd/SKILL.md) | `/diagram-erd <feature>` | Nhóm thông tin được lưu và quan hệ (Mermaid) | `docs/{feature}/diagrams/{feature}-erd.md` | Hoàn thiện |
 | 4h | [/diagram-userflow](.claude/skills/diagram-userflow/SKILL.md) | `/diagram-userflow <feature>` | Màn hình, chuyển màn, chia flow cho wireframe (Mermaid) | `docs/{feature}/diagrams/{feature}-userflow.md` | Hoàn thiện |
+| 4i | [/diagram-bpmn](.claude/skills/diagram-bpmn/SKILL.md) | `/diagram-bpmn` | Quy trình nghiệp vụ tổng qua các vai trò, chuẩn BPMN 2.0, tải được file .bpmn | `docs/_product/diagrams/{product}-process.md` | Hoàn thiện |
 | 5 | [/srs](.claude/skills/srs/SKILL.md) | `/srs [module]` | Đặc tả yêu cầu chung cho cả sản phẩm (IEEE 29148): FR theo mẫu "Khi / Nếu", NFR đo được, lỗi & ngoại lệ, truy vết. Chọn 1 lần chạy tới tầng nào (spec · + sơ đồ tổng · + user flow) và module nào viết chi tiết | `docs/_product/srs/` | Hoàn thiện |
 | 6 | [/wireframe](.claude/skills/wireframe/SKILL.md) | `/wireframe <feature>` | Danh sách màn hình, chuyển màn hình, wireframe từng màn hình | `docs/{feature}/wireframes/` | Khung |
 | 7 | [/user-story](.claude/skills/user-story/SKILL.md) | `/user-story <feature>` | User story + tiêu chí chấp nhận (Given/When/Then) | `docs/{feature}/userstories/` | Khung |
@@ -67,7 +68,7 @@ Mỗi bước là một skill; skill sau đọc đầu ra của các bước tr�
 │   │   ├── diagram-selection.md   ← chọn loại sơ đồ và skill vẽ
 │   │   └── diagram-correctness.md ← cách viết, kiểm tra và giữ sơ đồ dễ đọc
 │   ├── hooks/doc-history.js       ← tự ghi lịch sử tài liệu
-│   └── skills/                    ← 16 skill, mỗi skill 1 thư mục (SKILL.md + khung tài liệu)
+│   └── skills/                    ← 17 skill, mỗi skill 1 thư mục (SKILL.md + khung tài liệu)
 ├── _scripts/
 │   ├── check-before-push.sh       ← quét nội dung bản quyền / email trước khi push
 │   └── render-diagrams.js         ← kiểm tra sơ đồ + sinh HTML để xem

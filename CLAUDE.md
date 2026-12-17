@@ -52,6 +52,7 @@ Frontmatter mọi tài liệu: `type`, `feature`, `status` (`draft → in-review
 | `/feature-list` | Feature List | `docs/_product/feature-list.md` | Hoàn thiện |
 | `/diagram-context` | Sơ đồ tổng | `docs/_product/diagrams/{product}-context.md` | Hoàn thiện |
 | `/diagram-usecase` | Sơ đồ tổng | `docs/_product/diagrams/{product}-usecase.md` | Hoàn thiện |
+| `/diagram-bpmn` | Sơ đồ tổng | `docs/_product/diagrams/{product}-process.md` | Hoàn thiện |
 | `/diagram-activity` | FRD | `docs/{feature}/diagrams/{feature}-flows.md` | Hoàn thiện |
 | `/diagram-swimlane` | FRD | `docs/{feature}/diagrams/{feature}-flows.md` | Hoàn thiện |
 | `/diagram-sequence` | FRD | `docs/{feature}/diagrams/{feature}-flows.md` | Hoàn thiện |
@@ -64,7 +65,7 @@ Frontmatter mọi tài liệu: `type`, `feature`, `status` (`draft → in-review
 | `/frd` | FRD | `docs/{feature}/frd/` | Khung |
 | `/test-cases` | Test case | `docs/{feature}/test/testcases/` | Khung |
 
-**Sơ đồ:** Discovery, Product Scope, Feature List vẽ ASCII. Từ đó trở đi mỗi loại sơ đồ có skill riêng (bảng trên): SRS chỉ có sơ đồ tổng (context, use case, ERD — theo IEEE 29148); user flow vẽ sau SRS, trước wireframe; sơ đồ luồng / trạng thái / sequence của từng chức năng thuộc FRD. Chọn theo `.claude/rules/diagram-selection.md`, viết / kiểm tra theo `.claude/rules/diagram-correctness.md`; Mermaid / PlantUML, xem bằng HTML sinh từ `node _scripts/render-diagrams.js <file.md>`.
+**Sơ đồ:** Discovery, Product Scope, Feature List vẽ ASCII. Từ đó trở đi mỗi loại sơ đồ có skill riêng (bảng trên): SRS chỉ có sơ đồ tổng (context, use case, quy trình BPMN, ERD — theo IEEE 29148); user flow vẽ sau SRS, trước wireframe; sơ đồ luồng / trạng thái / sequence của từng chức năng thuộc FRD. Chọn theo `.claude/rules/diagram-selection.md`, viết / kiểm tra theo `.claude/rules/diagram-correctness.md`; Mermaid / PlantUML, xem bằng HTML sinh từ `node _scripts/render-diagrams.js <file.md>`.
 
 Skill ở trạng thái **Khung** chưa có nội dung lõi: khi được gọi, báo BA và không tự viết tài liệu. Mỗi skill đọc đầu ra của các bước trước (xem mục "Đầu vào" trong `SKILL.md`).
 

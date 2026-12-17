@@ -1,6 +1,6 @@
 # Diagram Correctness — vẽ đúng, không chỉ vẽ ra hình
 
-Rule chung cho **mọi skill sơ đồ**: `/diagram-context`, `/diagram-usecase`, `/diagram-activity`, `/diagram-swimlane`, `/diagram-sequence`, `/diagram-state`, `/diagram-erd`, `/diagram-userflow`. Mỗi `SKILL.md` của các skill đó trỏ về file này; quy tắc riêng của từng loại nằm trong `SKILL.md` của loại đó.
+Rule chung cho **mọi skill sơ đồ**: `/diagram-context`, `/diagram-usecase`, `/diagram-bpmn`, `/diagram-activity`, `/diagram-swimlane`, `/diagram-sequence`, `/diagram-state`, `/diagram-erd`, `/diagram-userflow`. Mỗi `SKILL.md` của các skill đó trỏ về file này; quy tắc riêng của từng loại nằm trong `SKILL.md` của loại đó.
 
 ## 1. Cấu trúc file sơ đồ
 
@@ -8,7 +8,7 @@ Mỗi file cố định (xem cột "File đầu ra" ở `diagram-selection.md`) 
 
 ````markdown
 ---
-type: diagram-{flows | states | erd | userflow | context | usecase}
+type: diagram-{flows | states | erd | userflow | context | usecase | process}
 feature: {feature | _product}
 status: draft
 updated: {YYYY-MM-DD}
@@ -96,7 +96,7 @@ Một sơ đồ có thể qua đủ 3 mức máy kiểm mà vẫn chữ chồng 
 
 | Nguyên tắc | Áp dụng | Cách làm |
 |---|---|---|
-| Ít phần tử mỗi hình | Mọi loại | Context ≤ 8 mũi tên · use case ≤ 8 use case, ≤ 3 vai trò · user flow / activity > 12 mũi tên → thêm hình nhỏ theo flow / nhánh, giữ hình tổng |
+| Ít phần tử mỗi hình | Mọi loại | Context ≤ 8 mũi tên · use case ≤ 8 use case, ≤ 3 vai trò · BPMN ≤ 20 bước, ≤ 5 làn · user flow / activity > 12 mũi tên → thêm hình nhỏ theo flow / nhánh, giữ hình tổng |
 | Một cặp nút — một mũi tên | Context, luồng module | Gộp các trao đổi cùng cặp nút; 2 chiều dùng `<-->`. User flow / activity được nhiều mũi tên giữa 2 nút nếu là hành động khác nhau, nhưng gộp các mũi tên lỗi cùng quay về 1 màn |
 | Nhãn ngắn, chi tiết xuống bảng | Mọi loại | Nhãn ≤ 2 dòng; liệt kê đủ dữ liệu / điều kiện ở bảng dưới sơ đồ |
 | Điều chưa chốt ghi trong nút | Context, luồng module | `M2["F2 Thanh toán<br/>Trả góp? (Q-xx)"]` thay vì thêm mũi tên chỉ để hỏi |

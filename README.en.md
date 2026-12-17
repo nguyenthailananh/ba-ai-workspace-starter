@@ -2,7 +2,7 @@
 
 > [🇻🇳 Tiếng Việt](README.md) · 🇬🇧 English
 
-A starter kit for writing business analysis (BA) documents with **Claude Code**: 16 skills chained along the BA workflow, working rules between the AI and the BA, a hook that logs document history, every document bilingual Vietnamese – English with traceability codes throughout.
+A starter kit for writing business analysis (BA) documents with **Claude Code**: 17 skills chained along the BA workflow, working rules between the AI and the BA, a hook that logs document history, every document bilingual Vietnamese – English with traceability codes throughout.
 
 Real-world example: [Personal Finance Assistant](https://github.com/nguyenthailananh/Personal-Finance-Assistant).
 
@@ -20,7 +20,7 @@ Real-world example: [Personal Finance Assistant](https://github.com/nguyenthaila
  CR ──► History / Versions
 ```
 
-`[overview diagrams]` = 4a context, 4b use case, 4g ERD — the product-level diagrams the SRS needs (IEEE 29148), run on their own or via tier 2 of `/srs`. `4h` user flow is drawn after the SRS, before wireframes. `[flow diagrams]` = 4c–4f, drawn per function while writing the FRD. Chosen via [diagram-selection.md](.claude/rules/diagram-selection.md).
+`[overview diagrams]` = 4a context, 4b use case, 4i BPMN, 4g ERD — the product-level diagrams the SRS needs (IEEE 29148), run on their own or via tier 2 of `/srs`. `4h` user flow is drawn after the SRS, before wireframes. `[flow diagrams]` = 4c–4f, drawn per function while writing the FRD. Chosen via [diagram-selection.md](.claude/rules/diagram-selection.md).
 
 Each step is a skill; each skill reads the previous steps' output as its source. `BR / MSG / Q / DEC / F / FR / NFR / SCR` codes stay unchanged throughout for traceability.
 
@@ -37,6 +37,7 @@ Each step is a skill; each skill reads the previous steps' output as its source.
 | 4f | [/diagram-state](.claude/skills/diagram-state/SKILL.md) | `/diagram-state <feature>` | State lifecycle of one object (Mermaid) | `docs/{feature}/diagrams/{feature}-states.md` | Complete |
 | 4g | [/diagram-erd](.claude/skills/diagram-erd/SKILL.md) | `/diagram-erd <feature>` | Stored information groups and relationships (Mermaid) | `docs/{feature}/diagrams/{feature}-erd.md` | Complete |
 | 4h | [/diagram-userflow](.claude/skills/diagram-userflow/SKILL.md) | `/diagram-userflow <feature>` | Screens, transitions, flow split for wireframes (Mermaid) | `docs/{feature}/diagrams/{feature}-userflow.md` | Complete |
+| 4i | [/diagram-bpmn](.claude/skills/diagram-bpmn/SKILL.md) | `/diagram-bpmn` | Product-level business process across roles, BPMN 2.0, downloadable .bpmn file | `docs/_product/diagrams/{product}-process.md` | Complete |
 | 5 | [/srs](.claude/skills/srs/SKILL.md) | `/srs [module]` | Shared requirements specification for the whole product (IEEE 29148): FRs in "When / If" form, measurable NFRs, errors & exceptions, traceability. Choose once how far to run (spec · + overview diagrams · + user flow) and which modules are detailed | `docs/_product/srs/` | Complete |
 | 6 | [/wireframe](.claude/skills/wireframe/SKILL.md) | `/wireframe <feature>` | Screen list, screen flow, wireframe per screen | `docs/{feature}/wireframes/` | Skeleton |
 | 7 | [/user-story](.claude/skills/user-story/SKILL.md) | `/user-story <feature>` | User stories + acceptance criteria (Given/When/Then) | `docs/{feature}/userstories/` | Skeleton |
@@ -67,7 +68,7 @@ Each step is a skill; each skill reads the previous steps' output as its source.
 │   │   ├── diagram-selection.md   ← choosing the diagram type and skill
 │   │   └── diagram-correctness.md ← writing, checking and keeping diagrams readable
 │   ├── hooks/doc-history.js       ← logs document history automatically
-│   └── skills/                    ← 16 skills, one folder each (SKILL.md + document template)
+│   └── skills/                    ← 17 skills, one folder each (SKILL.md + document template)
 ├── _scripts/
 │   ├── check-before-push.sh       ← scans for copyrighted content / emails before pushing
 │   └── render-diagrams.js         ← checks diagrams + generates HTML to view them

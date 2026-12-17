@@ -11,7 +11,7 @@ Chia sản phẩm thành **các chức năng người dùng làm được và nh
 
 ## Vị trí trong quy trình
 
-`/product-scope` → **`/feature-list`** → sơ đồ tổng (`/diagram-context`, `/diagram-usecase`, `/diagram-erd`) → `/srs` → …
+`/product-scope` → **`/feature-list`** → sơ đồ tổng (`/diagram-context`, `/diagram-usecase`, `/diagram-bpmn`, `/diagram-erd`) → `/srs` → …
 
 ## Đầu vào
 

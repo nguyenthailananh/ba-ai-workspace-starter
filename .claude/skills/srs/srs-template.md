@@ -44,6 +44,8 @@ Xem [glossary.md](../../_shared/glossary.md). Thuật ngữ riêng của SRS: {�
 
 {Sản phẩm đứng giữa ai và dịch vụ ngoài nào. Sơ đồ: [{product}-context.md](../diagrams/{product}-context.md) (nếu có).}
 
+{Quy trình nghiệp vụ tổng — công việc chạy qua các vai trò thế nào. Sơ đồ BPMN: [{product}-process.md](../diagrams/{product}-process.md) (nếu có).}
+
 ### 2.2 Tác nhân
 
 | Tác nhân | Loại (người / hệ thống / dịch vụ ngoài) | Mục tiêu | Trong phạm vi? |

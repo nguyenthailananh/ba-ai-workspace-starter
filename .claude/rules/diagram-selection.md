@@ -2,6 +2,7 @@
 paths:
   - ".claude/skills/diagram-context/**"
   - ".claude/skills/diagram-usecase/**"
+  - ".claude/skills/diagram-bpmn/**"
   - ".claude/skills/diagram-activity/**"
   - ".claude/skills/diagram-swimlane/**"
   - ".claude/skills/diagram-sequence/**"
@@ -25,6 +26,7 @@ Trả lời theo thứ tự, dừng ở câu "có" đầu tiên:
 |---|---|---|---|---|---|
 | 1 | Sản phẩm nằm giữa ai / hệ thống ngoài nào; các module nối nhau thế nào | Context + luồng module | `/diagram-context` | Mermaid `flowchart LR` | `docs/_product/diagrams/{product}-context.md` |
 | 2 | Ai làm được việc gì với hệ thống | Use case | `/diagram-usecase` | PlantUML | `docs/_product/diagrams/{product}-usecase.md` |
+| 2b | Quy trình nghiệp vụ tổng cấp sản phẩm, đi qua nhiều vai trò (người dùng, sản phẩm, dịch vụ ngoài, lịch tự động) | BPMN 2.0 | `/diagram-bpmn` | Cú pháp gọn → BPMN XML, xem bằng bpmn-js | `docs/_product/diagrams/{product}-process.md` |
 | 3 | Một đối tượng có ≥ 3 trạng thái và quy tắc chuyển trạng thái | State | `/diagram-state` | Mermaid `stateDiagram-v2` | `docs/{feature}/diagrams/{feature}-states.md` |
 | 4 | Thứ tự trao đổi theo thời gian giữa app và dịch vụ ngoài (chờ, hết giờ, lỗi) | Sequence | `/diagram-sequence` | Mermaid `sequenceDiagram` | `docs/{feature}/diagrams/{feature}-flows.md` |
 | 5 | Quy trình ≥ 3 vai trò, hoặc chuyển qua lại giữa các vai trò nhiều lần | Activity swimlane | `/diagram-swimlane` | PlantUML activity | `docs/{feature}/diagrams/{feature}-flows.md` |
@@ -32,7 +34,7 @@ Trả lời theo thứ tự, dừng ở câu "có" đầu tiên:
 | 7 | Các nhóm thông tin được lưu và liên quan nhau (1 – nhiều) | Data model nghiệp vụ | `/diagram-erd` | Mermaid `erDiagram` | `docs/{feature}/diagrams/{feature}-erd.md` |
 | 8 | Màn hình nào dẫn sang màn hình nào, chia flow cho wireframe | User flow | `/diagram-userflow` | Mermaid `flowchart TD` | `docs/{feature}/diagrams/{feature}-userflow.md` |
 
-Mặc định **không dùng BPMN** → dùng `/diagram-swimlane`. Chỉ cần BPMN khi có quy trình duyệt nhiều phòng ban hoặc phải đưa vào công cụ quản lý quy trình (Camunda, Bizagi…) — khi đó BA chốt bằng `DEC-xx` rồi mới thêm skill.
+BPMN (`/diagram-bpmn`) dùng cho quy trình **tổng** cấp sản phẩm, đặt trong SRS. Quy trình **chi tiết** nhiều vai trò của 1 chức năng → `/diagram-swimlane`, đặt trong FRD.
 
 ## 2. Khi nào KHÔNG vẽ
 
@@ -44,6 +46,7 @@ Mặc định **không dùng BPMN** → dùng `/diagram-swimlane`. Chỉ cần B
 | Sequence | Chỉ 1 vai trò, không gọi dịch vụ ngoài | `/diagram-activity` |
 | Use case | 1 vai trò + 1–2 việc | 1 câu mô tả |
 | ERD | Chỉ 1 nhóm thông tin | Bảng trường dữ liệu |
+| BPMN | Quy trình chỉ 1 vai trò, hoặc đã thể hiện đủ ở luồng module của `/diagram-context` | Không vẽ thêm |
 
 ## 3. Giai đoạn nào vẽ gì
 
@@ -52,7 +55,7 @@ SRS mô tả sản phẩm **ở mức tổng** (IEEE 29148: bối cảnh sản p
 | Giai đoạn | Sơ đồ | Lý do |
 |---|---|---|
 | `/feature-discovery`, `/product-scope`, `/feature-list` | **ASCII** trong tài liệu, BA sửa tối đa 3 lần ngay trong chat | Luồng còn đổi nhiều; ASCII sửa nhanh, đọc được ngay trong chat |
-| Sơ đồ tổng — trước / cùng `/srs` | `/diagram-context` · `/diagram-usecase` · `/diagram-erd` — gọi lẻ, hoặc tầng 2 của `/srs` gọi **chuỗi** | Đúng các phần sơ đồ SRS cần: bối cảnh, ai làm gì, nhóm thông tin được lưu |
+| Sơ đồ tổng — trước / cùng `/srs` | `/diagram-context` · `/diagram-usecase` · `/diagram-bpmn` · `/diagram-erd` — gọi lẻ, hoặc tầng 2 của `/srs` gọi **chuỗi** | Đúng các phần sơ đồ SRS cần: bối cảnh, ai làm gì, quy trình tổng, nhóm thông tin được lưu |
 | Sau SRS, trước `/wireframe` | `/diagram-userflow` — tầng 3 của `/srs` hoặc gọi lẻ | Biết flow gồm màn nào mới vẽ wireframe đúng phạm vi |
 | `/frd` | `/diagram-activity` · `/diagram-swimlane` · `/diagram-sequence` · `/diagram-state` cho từng chức năng cần hình | Luồng rẽ nhánh, trao đổi với dịch vụ ngoài, vòng đời trạng thái là mức đặc tả chức năng |
 | Sửa một sơ đồ đã có | Gọi **lẻ** skill của loại đó | Sửa tài liệu nguồn không tự vẽ lại sơ đồ |
@@ -68,7 +71,7 @@ SRS **không** trỏ tới sơ đồ luồng / trạng thái / sequence; FRD tr�
 
 | Phạm vi | Ở SRS (sơ đồ tổng) | Trước wireframe | Ở FRD (sơ đồ luồng) |
 |---|---|---|---|
-| Cả sản phẩm | `/diagram-context` · `/diagram-usecase` | — | — |
+| Cả sản phẩm | `/diagram-context` · `/diagram-usecase` · `/diagram-bpmn` | — | — |
 | Feature gọi dịch vụ ngoài (vd dịch vụ AI, thanh toán) | `/diagram-erd` nếu lưu thông tin | `/diagram-userflow` | `/diagram-activity` hoặc `/diagram-swimlane` cho luồng chính · `/diagram-sequence` cho lần gọi dịch vụ ngoài · `/diagram-state` nếu có |
 | Feature nhập liệu (tạo / sửa / xoá bản ghi) | `/diagram-erd` | `/diagram-userflow` | `/diagram-activity` cho luồng có rẽ nhánh · `/diagram-state` cho đối tượng có ≥ 3 trạng thái (vd đơn hàng) |
 | Feature báo cáo | `/diagram-erd` nếu có nhóm thông tin riêng | `/diagram-userflow` | `/diagram-activity` nếu có rẽ nhánh; thường không cần state |
@@ -86,4 +89,4 @@ Chỉ tách "App" thành nhiều phần khi BA yêu cầu — tài liệu BA mô
 
 ## Tóm tắt 1 dòng
 
-> Bối cảnh → `/diagram-context` · Ai làm gì → `/diagram-usecase` · Trạng thái → `/diagram-state` · Theo thời gian → `/diagram-sequence` · Nhiều vai trò → `/diagram-swimlane` · 1–2 vai trò → `/diagram-activity` · Dữ liệu → `/diagram-erd` · Màn hình → `/diagram-userflow`.
+> Bối cảnh → `/diagram-context` · Ai làm gì → `/diagram-usecase` · Quy trình tổng → `/diagram-bpmn` · Trạng thái → `/diagram-state` · Theo thời gian → `/diagram-sequence` · Nhiều vai trò → `/diagram-swimlane` · 1–2 vai trò → `/diagram-activity` · Dữ liệu → `/diagram-erd` · Màn hình → `/diagram-userflow`.

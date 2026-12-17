@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Kiểm tra + sinh file HTML xem sơ đồ cho các file .md có khối ```mermaid / ```plantuml.
+// Kiểm tra + sinh file HTML xem sơ đồ cho các file .md có khối ```mermaid / ```plantuml / ```bpmn.
 // Dùng:  node _scripts/render-diagrams.js <file.md | thư mục> [...] [--check]
 //   - x.md     → x.html      (giao diện tiếng Việt)
 //   - x.en.md  → x.en.html   (giao diện tiếng Anh)
 //   - --check  : chỉ kiểm tra, không sinh HTML
 // Exit 1 nếu có lỗi (❌). Cảnh báo (⚠️) không chặn.
-// Mermaid vẽ trong trình duyệt (cần Internet để tải thư viện); PlantUML lấy ảnh từ server plantuml.com.
+// Mermaid, BPMN (bpmn-js) vẽ trong trình duyệt (cần Internet để tải thư viện); PlantUML lấy ảnh từ server plantuml.com.
 'use strict';
 
 const fs = require('fs');
@@ -24,7 +24,7 @@ function walk(dir, out) {
     if (e.isDirectory()) walk(p, out);
     else if (/\.md$/i.test(e.name)) {
       const t = fs.readFileSync(p, 'utf8');
-      if (/^```(mermaid|plantuml|puml)\s*$/m.test(t)) out.push(p);
+      if (/^```(mermaid|plantuml|puml|bpmn)\s*$/m.test(t)) out.push(p);
     }
   });
   return out;
@@ -56,12 +56,12 @@ function parseDoc(text) {
       else heading = h[2].trim();
       continue;
     }
-    const f = lines[i].match(/^```(mermaid|plantuml|puml)\s*$/);
+    const f = lines[i].match(/^```(mermaid|plantuml|puml|bpmn)\s*$/);
     if (!f) continue;
     const start = i + 1;
     const code = [];
     for (i = i + 1; i < lines.length && !/^```\s*$/.test(lines[i]); i++) code.push(lines[i]);
-    blocks.push({ lang: f[1] === 'mermaid' ? 'mermaid' : 'plantuml', code: code.join('\n'), line: start + 1, heading: heading });
+    blocks.push({ lang: f[1] === 'puml' ? 'plantuml' : f[1], code: code.join('\n'), line: start + 1, heading: heading });
   }
   return { fm: fm, title: title, blocks: blocks };
 }
@@ -400,11 +400,217 @@ function plantumlEncode(text) {
   return r;
 }
 
+// ---------- BPMN ----------
+// Khối ```bpmn viết cú pháp gọn (xem .claude/skills/diagram-bpmn/SKILL.md); script tự xếp vị trí
+// và sinh BPMN 2.0 XML chuẩn (mở được bằng Camunda Modeler, Bizagi, bpmn.io).
+
+const BPMN_TYPES = {
+  'start': { tag: 'startEvent', w: 36, h: 36, ev: true },
+  'start-timer': { tag: 'startEvent', w: 36, h: 36, ev: true, def: 'timerEventDefinition' },
+  'start-message': { tag: 'startEvent', w: 36, h: 36, ev: true, def: 'messageEventDefinition' },
+  'end': { tag: 'endEvent', w: 36, h: 36, ev: true },
+  'timer': { tag: 'intermediateCatchEvent', w: 36, h: 36, ev: true, def: 'timerEventDefinition' },
+  'message': { tag: 'intermediateCatchEvent', w: 36, h: 36, ev: true, def: 'messageEventDefinition' },
+  'task': { tag: 'task', w: 110, h: 70 },
+  'user': { tag: 'userTask', w: 110, h: 70 },
+  'service': { tag: 'serviceTask', w: 110, h: 70 },
+  'send': { tag: 'sendTask', w: 110, h: 70 },
+  'xor': { tag: 'exclusiveGateway', w: 50, h: 50, gw: true },
+  'and': { tag: 'parallelGateway', w: 50, h: 50, gw: true }
+};
+const BPMN_MAX_NODES = 20;
+const BPMN_MAX_LANES = 5;
+const BPMN_MAX_LABEL = 40;
+const BPMN_CDN = 'https://cdn.jsdelivr.net/npm/bpmn-js@17.11.1/dist';
+
+function parseBpmn(b) {
+  const g = { pool: '', lanes: [], laneMap: {}, nodes: [], nodeMap: {}, flows: [], issues: [] };
+  const out = g.issues;
+  const ID = /^[A-Za-z_][A-Za-z0-9_]*$/;
+  b.code.split('\n').forEach(function (raw, k) {
+    const ln = b.line + k;
+    const l = raw.trim();
+    if (!l || /^(%%|#)/.test(l)) return;
+    if ((l.match(/"/g) || []).length % 2) { issue(out, 'error', 'label', ln, 'Ngoặc kép không khớp', 'mỗi nhãn nằm trong đúng 1 cặp "…", không lồng ngoặc kép'); return; }
+    if (/[<>&]/.test(l.replace(/->/g, ''))) issue(out, 'warn', 'label', ln, 'Nhãn có ký tự < > &', 'viết bằng chữ: "nhỏ hơn", "và"');
+    let m;
+    if ((m = l.match(/^pool\s+"([^"]*)"$/))) { g.pool = m[1]; return; }
+    if ((m = l.match(/^lane\s+(\S+)\s+"([^"]*)"$/))) {
+      if (!ID.test(m[1])) issue(out, 'error', 'struct', ln, 'Mã làn `' + m[1] + '` không hợp lệ', 'chỉ chữ, số, _ (không dấu), bắt đầu bằng chữ');
+      if (g.laneMap[m[1]]) issue(out, 'error', 'struct', ln, 'Làn `' + m[1] + '` khai báo 2 lần', 'đổi mã');
+      const lane = { id: m[1], name: m[2], line: ln };
+      g.lanes.push(lane); g.laneMap[m[1]] = lane; return;
+    }
+    if ((m = l.match(/^(\S+)\s*:\s*([a-z-]+)\s+(\S+)(?:\s+"([^"]*)")?$/))) {
+      const t = BPMN_TYPES[m[2]];
+      if (!t) { issue(out, 'error', 'struct', ln, 'Loại `' + m[2] + '` không có', 'dùng: ' + Object.keys(BPMN_TYPES).join(', ')); return; }
+      if (!ID.test(m[3])) issue(out, 'error', 'struct', ln, 'Mã bước `' + m[3] + '` không hợp lệ', 'chỉ chữ, số, _ (không dấu), bắt đầu bằng chữ');
+      if (g.nodeMap[m[3]]) { issue(out, 'error', 'struct', ln, 'Mã bước `' + m[3] + '` trùng', 'đổi mã'); return; }
+      const name = m[4] || '';
+      if (!name && !t.gw && m[2] !== 'end') issue(out, 'warn', 'struct', ln, 'Bước `' + m[3] + '` chưa có tên', 'ghi tên bằng động từ + đối tượng');
+      if (name.length > BPMN_MAX_LABEL) issue(out, 'warn', 'label', ln, 'Tên dài ' + name.length + ' ký tự (> ' + BPMN_MAX_LABEL + ')', 'rút gọn, chi tiết để ở bảng dưới sơ đồ');
+      const node = { id: m[3], type: m[2], t: t, name: name, lane: m[1], line: ln, inc: [], out: [] };
+      g.nodes.push(node); g.nodeMap[node.id] = node; return;
+    }
+    if ((m = l.match(/^(\S+)\s*->\s*(\S+)(?:\s+"([^"]*)")?$/))) {
+      g.flows.push({ id: 'Flow_' + (g.flows.length + 1), from: m[1], to: m[2], name: m[3] || '', line: ln }); return;
+    }
+    issue(out, 'error', 'struct', ln, 'Không hiểu dòng: `' + l + '`', 'dùng: pool "…" · lane L "…" · L: task T1 "…" · T1 -> T2 "nhãn"');
+  });
+  return g;
+}
+
+function lintBpmn(b) {
+  const g = parseBpmn(b);
+  const out = g.issues;
+  b.kind = 'bpmn';
+  b.graph = g;
+  if (!g.lanes.length) issue(out, 'error', 'struct', b.line, 'Chưa khai báo làn nào', 'thêm lane U "Người dùng" …');
+  if (g.lanes.length > BPMN_MAX_LANES) issue(out, 'warn', 'struct', b.line, g.lanes.length + ' làn (> ' + BPMN_MAX_LANES + ') — khó đọc', 'gộp vai trò hoặc tách quy trình');
+  if (g.nodes.length > BPMN_MAX_NODES) issue(out, 'warn', 'struct', b.line, g.nodes.length + ' bước (> ' + BPMN_MAX_NODES + ') — khó đọc', 'gom bước, chi tiết để ở FRD');
+  g.nodes.forEach(function (n) {
+    if (!g.laneMap[n.lane]) issue(out, 'error', 'struct', n.line, 'Bước `' + n.id + '` nằm ở làn `' + n.lane + '` chưa khai báo', 'thêm lane ' + n.lane + ' "…"');
+    if (g.laneMap[n.id]) issue(out, 'error', 'struct', n.line, 'Mã `' + n.id + '` trùng mã làn', 'đổi mã');
+  });
+  g.flows.forEach(function (f) {
+    const a = g.nodeMap[f.from], z = g.nodeMap[f.to];
+    if (!a) issue(out, 'error', 'struct', f.line, 'Mũi tên từ bước `' + f.from + '` chưa khai báo', 'khai báo bước hoặc sửa mã');
+    if (!z) issue(out, 'error', 'struct', f.line, 'Mũi tên tới bước `' + f.to + '` chưa khai báo', 'khai báo bước hoặc sửa mã');
+    if (a && z) { a.out.push(f); z.inc.push(f); }
+  });
+  if (!g.nodes.some(function (n) { return n.t.tag === 'startEvent'; })) issue(out, 'error', 'struct', b.line, 'Thiếu sự kiện bắt đầu', 'thêm L: start S "…"');
+  if (!g.nodes.some(function (n) { return n.t.tag === 'endEvent'; })) issue(out, 'error', 'struct', b.line, 'Thiếu sự kiện kết thúc', 'thêm L: end E "…"');
+  g.nodes.forEach(function (n) {
+    const tag = n.t.tag;
+    if (tag === 'startEvent' && n.inc.length) issue(out, 'error', 'struct', n.line, 'Sự kiện bắt đầu `' + n.id + '` có mũi tên đi vào', 'bỏ mũi tên vào, hoặc đổi thành bước thường');
+    if (tag === 'endEvent' && n.out.length) issue(out, 'error', 'struct', n.line, 'Sự kiện kết thúc `' + n.id + '` có mũi tên đi ra', 'bỏ mũi tên ra');
+    if (tag !== 'startEvent' && !n.inc.length) issue(out, 'error', 'struct', n.line, 'Bước `' + n.id + '` không có mũi tên đi vào', 'nối vào luồng');
+    if (tag !== 'endEvent' && !n.out.length) issue(out, 'error', 'struct', n.line, 'Bước `' + n.id + '` không có mũi tên đi ra (ngõ cụt)', 'nối tiếp hoặc thêm end');
+    if (n.t.gw) {
+      if (n.out.length < 2 && n.inc.length < 2) issue(out, 'error', 'struct', n.line, 'Cổng `' + n.id + '` chỉ 1 vào 1 ra', 'cổng tách phải có ≥ 2 nhánh ra, cổng gộp ≥ 2 nhánh vào');
+      if (n.type === 'xor' && n.out.length >= 2) {
+        if (!n.name) issue(out, 'warn', 'struct', n.line, 'Cổng quyết định `' + n.id + '` chưa có câu hỏi', 'đặt tên dạng câu hỏi, vd "Hợp lệ?"');
+        if (n.out.some(function (f) { return !f.name; })) issue(out, 'error', 'struct', n.line, 'Nhánh ra từ cổng `' + n.id + '` chưa có nhãn', 'ghi nhãn từng nhánh: ' + n.id + ' -> X "Có"');
+      }
+    }
+  });
+  return out;
+}
+
+function layoutBpmn(g) {
+  const COLW = 170, ROWH = 120, X0 = 90, Y0 = 0;
+  // Bỏ mũi tên quay lui (vòng lặp) khi xếp cột
+  const state = {}, back = {};
+  function dfs(n) {
+    state[n.id] = 1;
+    n.out.forEach(function (f) {
+      const z = g.nodeMap[f.to];
+      if (!z) return;
+      if (state[z.id] === 1) back[f.id] = true;
+      else if (!state[z.id]) dfs(z);
+    });
+    state[n.id] = 2;
+  }
+  g.nodes.filter(function (n) { return n.t.tag === 'startEvent'; }).forEach(dfs);
+  g.nodes.forEach(function (n) { if (!state[n.id]) dfs(n); });
+  const col = {};
+  g.nodes.forEach(function (n) { col[n.id] = 0; });
+  for (let it = 0; it < g.nodes.length; it++) {
+    let changed = false;
+    g.flows.forEach(function (f) {
+      if (back[f.id] || !g.nodeMap[f.from] || !g.nodeMap[f.to]) return;
+      if (col[f.to] < col[f.from] + 1) { col[f.to] = col[f.from] + 1; changed = true; }
+    });
+    if (!changed) break;
+  }
+  // Hàng con trong mỗi làn khi nhiều bước cùng cột
+  const sub = {}, laneRows = {};
+  g.lanes.forEach(function (L) { laneRows[L.id] = 1; });
+  const used = {};
+  g.nodes.forEach(function (n) {
+    const key = n.lane + '|' + col[n.id];
+    sub[n.id] = used[key] || 0;
+    used[key] = sub[n.id] + 1;
+    laneRows[n.lane] = Math.max(laneRows[n.lane] || 1, used[key]);
+  });
+  const ncol = g.nodes.reduce(function (a, n) { return Math.max(a, col[n.id] + 1); }, 1);
+  const width = X0 + ncol * COLW + 40;
+  let y = Y0;
+  g.lanes.forEach(function (L) { L.y = y; L.h = laneRows[L.id] * ROWH; y += L.h; });
+  const height = y - Y0;
+  g.nodes.forEach(function (n) {
+    const L = g.laneMap[n.lane] || g.lanes[0];
+    n.cx = X0 + col[n.id] * COLW + COLW / 2;
+    n.cy = L.y + sub[n.id] * ROWH + ROWH / 2;
+    n.col = col[n.id];
+  });
+  g.flows.forEach(function (f) {
+    const a = g.nodeMap[f.from], z = g.nodeMap[f.to];
+    if (!a || !z) { f.wp = []; return; }
+    const ar = a.cx + a.t.w / 2, zl = z.cx - z.t.w / 2;
+    if (!back[f.id] && z.col > a.col) {
+      if (a.cy === z.cy) f.wp = [[ar, a.cy], [zl, z.cy]];
+      else if (a.t.gw) f.wp = [[a.cx, a.cy + (z.cy > a.cy ? 1 : -1) * a.t.h / 2], [a.cx, z.cy], [zl, z.cy]];
+      else { const mx = zl - 25; f.wp = [[ar, a.cy], [mx, a.cy], [mx, z.cy], [zl, z.cy]]; }
+    } else {
+      const yb = Math.max(a.cy + a.t.h / 2, z.cy + z.t.h / 2) + 22;
+      f.wp = [[a.cx, a.cy + a.t.h / 2], [a.cx, yb], [z.cx, yb], [z.cx, z.cy + z.t.h / 2]];
+    }
+  });
+  g.width = width; g.height = height;
+  return g;
+}
+
+function xmlEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+function bpmnXml(g) {
+  layoutBpmn(g);
+  const P = [];
+  P.push('<?xml version="1.0" encoding="UTF-8"?>');
+  P.push('<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn">');
+  P.push('  <bpmn:collaboration id="Collaboration_1"><bpmn:participant id="Participant_1" name="' + xmlEsc(g.pool) + '" processRef="Process_1" /></bpmn:collaboration>');
+  P.push('  <bpmn:process id="Process_1" isExecutable="false">');
+  P.push('    <bpmn:laneSet id="LaneSet_1">');
+  g.lanes.forEach(function (L) {
+    P.push('      <bpmn:lane id="Lane_' + L.id + '" name="' + xmlEsc(L.name) + '">');
+    g.nodes.filter(function (n) { return n.lane === L.id; }).forEach(function (n) { P.push('        <bpmn:flowNodeRef>' + n.id + '</bpmn:flowNodeRef>'); });
+    P.push('      </bpmn:lane>');
+  });
+  P.push('    </bpmn:laneSet>');
+  g.nodes.forEach(function (n) {
+    P.push('    <bpmn:' + n.t.tag + ' id="' + n.id + '"' + (n.name ? ' name="' + xmlEsc(n.name) + '"' : '') + '>');
+    n.inc.forEach(function (f) { P.push('      <bpmn:incoming>' + f.id + '</bpmn:incoming>'); });
+    n.out.forEach(function (f) { P.push('      <bpmn:outgoing>' + f.id + '</bpmn:outgoing>'); });
+    if (n.t.def) P.push('      <bpmn:' + n.t.def + ' id="' + n.id + '_def" />');
+    P.push('    </bpmn:' + n.t.tag + '>');
+  });
+  g.flows.forEach(function (f) {
+    P.push('    <bpmn:sequenceFlow id="' + f.id + '"' + (f.name ? ' name="' + xmlEsc(f.name) + '"' : '') + ' sourceRef="' + f.from + '" targetRef="' + f.to + '" />');
+  });
+  P.push('  </bpmn:process>');
+  P.push('  <bpmndi:BPMNDiagram id="BPMNDiagram_1"><bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_1">');
+  P.push('    <bpmndi:BPMNShape id="Participant_1_di" bpmnElement="Participant_1" isHorizontal="true"><dc:Bounds x="0" y="0" width="' + g.width + '" height="' + g.height + '" /></bpmndi:BPMNShape>');
+  g.lanes.forEach(function (L) {
+    P.push('    <bpmndi:BPMNShape id="Lane_' + L.id + '_di" bpmnElement="Lane_' + L.id + '" isHorizontal="true"><dc:Bounds x="30" y="' + L.y + '" width="' + (g.width - 30) + '" height="' + L.h + '" /></bpmndi:BPMNShape>');
+  });
+  g.nodes.forEach(function (n) {
+    const x = Math.round(n.cx - n.t.w / 2), y = Math.round(n.cy - n.t.h / 2);
+    P.push('    <bpmndi:BPMNShape id="' + n.id + '_di" bpmnElement="' + n.id + '"' + (n.type === 'xor' ? ' isMarkerVisible="true"' : '') + '><dc:Bounds x="' + x + '" y="' + y + '" width="' + n.t.w + '" height="' + n.t.h + '" /></bpmndi:BPMNShape>');
+  });
+  g.flows.forEach(function (f) {
+    if (!f.wp.length) return;
+    P.push('    <bpmndi:BPMNEdge id="' + f.id + '_di" bpmnElement="' + f.id + '">' + f.wp.map(function (p) { return '<di:waypoint x="' + Math.round(p[0]) + '" y="' + Math.round(p[1]) + '" />'; }).join('') + '</bpmndi:BPMNEdge>');
+  });
+  P.push('  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>');
+  P.push('</bpmn:definitions>');
+  return P.join('\n');
+}
+
 // ---------- Sinh HTML ----------
 
 const UI = {
-  vi: { src: 'Nguồn', status: 'Trạng thái', updated: 'Cập nhật', code: 'Mã nguồn sơ đồ', open: 'Mở / sửa trên plantuml.com', other: 'English', err: 'Sơ đồ bị lỗi cú pháp', offline: 'Không tải được thư viện Mermaid — cần kết nối Internet.', note: 'Tự sinh từ file .md — không sửa tay. Sinh lại: node _scripts/render-diagrams.js', puml: 'Ảnh PlantUML lấy từ plantuml.com — cần Internet. Nếu ảnh có chữ "Syntax Error" là mã sai.' },
-  en: { src: 'Source', status: 'Status', updated: 'Updated', code: 'Diagram source', open: 'Open / edit on plantuml.com', other: 'Tiếng Việt', err: 'Diagram syntax error', offline: 'Could not load the Mermaid library — an Internet connection is needed.', note: 'Generated from the .md file — do not edit by hand. Regenerate: node _scripts/render-diagrams.js', puml: 'PlantUML image comes from plantuml.com — needs Internet. "Syntax Error" in the image means the source is wrong.' }
+  vi: { src: 'Nguồn', status: 'Trạng thái', updated: 'Cập nhật', code: 'Mã nguồn sơ đồ', open: 'Mở / sửa trên plantuml.com', other: 'English', err: 'Sơ đồ bị lỗi cú pháp', offline: 'Không tải được thư viện Mermaid — cần kết nối Internet.', note: 'Tự sinh từ file .md — không sửa tay. Sinh lại: node _scripts/render-diagrams.js', puml: 'Ảnh PlantUML lấy từ plantuml.com — cần Internet. Nếu ảnh có chữ "Syntax Error" là mã sai.', bpmn: 'BPMN 2.0 — kéo để di chuyển, cuộn để phóng to. Cần Internet để tải thư viện xem.', dl: 'Tải file .bpmn (mở bằng Camunda Modeler / Bizagi / bpmn.io)', bpmnOff: 'Không tải được thư viện xem BPMN — cần kết nối Internet.' },
+  en: { src: 'Source', status: 'Status', updated: 'Updated', code: 'Diagram source', open: 'Open / edit on plantuml.com', other: 'Tiếng Việt', err: 'Diagram syntax error', offline: 'Could not load the Mermaid library — an Internet connection is needed.', note: 'Generated from the .md file — do not edit by hand. Regenerate: node _scripts/render-diagrams.js', puml: 'PlantUML image comes from plantuml.com — needs Internet. "Syntax Error" in the image means the source is wrong.', bpmn: 'BPMN 2.0 — drag to move, scroll to zoom. Needs Internet to load the viewer.', dl: 'Download .bpmn file (open in Camunda Modeler / Bizagi / bpmn.io)', bpmnOff: 'Could not load the BPMN viewer — an Internet connection is needed.' }
 };
 
 function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -425,6 +631,13 @@ function buildHtml(file, doc, isEn) {
     let body;
     if (b.lang === 'mermaid') {
       body = '<div class="diagram mermaid-src" data-i="' + i + '">' + esc(b.code) + '</div>';
+    } else if (b.lang === 'bpmn') {
+      const g = b.graph || parseBpmn(b);
+      const xml = bpmnXml(g);
+      const fname = base.replace(/\.md$/i, '') + '-' + (i + 1) + '.bpmn';
+      body = '<div class="bpmn-c" data-i="' + i + '" style="height:' + Math.min(820, g.height + 60) + 'px"></div>' +
+        '<textarea class="bpmn-xml" data-i="' + i + '" hidden>' + esc(xml) + '</textarea>' +
+        '<p class="hint">' + esc(t.bpmn) + ' · <a download="' + esc(fname) + '" href="data:application/xml;charset=utf-8,' + encodeURIComponent(xml) + '">' + esc(t.dl) + '</a></p>';
     } else {
       const encd = plantumlEncode(b.code);
       body = '<div class="diagram"><img alt="' + esc(b.heading || 'PlantUML') + '" src="' + PLANTUML_SERVER + '/svg/' + encd + '"></div>' +
@@ -445,7 +658,9 @@ function buildHtml(file, doc, isEn) {
     '.mermaid-src{white-space:pre;font-family:monospace;color:#999;text-align:left}\n' +
     '.error{color:#cf222e;background:#ffebe9;border:1px solid #ff8182;border-radius:6px;padding:10px;text-align:left;white-space:pre-wrap;font-family:monospace}\n' +
     '.hint{font-size:12px;color:#57606a}\ndetails{margin-top:12px;font-size:13px}pre{background:#f6f8fa;padding:12px;overflow:auto;border-radius:6px}\n' +
-    'footer{font-size:12px;color:#8c959f;padding:0 32px 24px}\n</style>\n</head>\n<body>\n' +
+    'footer{font-size:12px;color:#8c959f;padding:0 32px 24px}\n.bpmn-c{border:1px solid #eaeef2;border-radius:6px;background:#fff}\n</style>\n' +
+    (doc.blocks.some(function (b) { return b.lang === 'bpmn'; }) ? '<link rel="stylesheet" href="' + BPMN_CDN + '/assets/diagram-js.css">\n<link rel="stylesheet" href="' + BPMN_CDN + '/assets/bpmn-js.css">\n' : '') +
+    '</head>\n<body>\n' +
     '<header><h1>' + esc(title) + '</h1><div class="meta">' + meta.map(function (m) { return '<span>' + m + '</span>'; }).join('') + '</div></header>\n' +
     '<main>\n' + sections + '\n</main>\n<footer>' + esc(t.note) + '</footer>\n' +
     '<script type="module">\n' +
@@ -461,6 +676,17 @@ function buildHtml(file, doc, isEn) {
     '      try { const r = await mermaid.render("d" + el.dataset.i, src); el.className = "diagram"; el.innerHTML = r.svg; }\n' +
     '      catch (e) { el.className = "error"; el.textContent = ' + JSON.stringify(t.err) + ' + ":\\n" + (e && e.message ? e.message : e); }\n' +
     '    }\n' +
+    '  }\n' +
+    '}\n' +
+    'const bs = document.querySelectorAll(".bpmn-c");\n' +
+    'if (bs.length) {\n' +
+    '  const loaded = await new Promise(ok => { const s = document.createElement("script"); s.src = "' + BPMN_CDN + '/bpmn-navigated-viewer.production.min.js"; s.onload = () => ok(true); s.onerror = () => ok(false); document.head.appendChild(s); });\n' +
+    '  for (const el of bs) {\n' +
+    '    if (!loaded || !window.BpmnJS) { el.className = "error"; el.textContent = ' + JSON.stringify(t.bpmnOff) + '; continue; }\n' +
+    '    const xml = document.querySelector(\'.bpmn-xml[data-i="\' + el.dataset.i + \'"]\').value;\n' +
+    '    const v = new BpmnJS({ container: el });\n' +
+    '    try { await v.importXML(xml); const c = v.get("canvas"); c.zoom("fit-viewport"); const vb = c.viewbox().inner; const sc = Math.min(1, (el.clientWidth - 24) / vb.width); el.style.height = Math.ceil(vb.height * sc + 80) + "px"; c.resized(); c.zoom("fit-viewport", "auto"); el.classList.add("bpmn-ok"); }\n' +
+    '    catch (e) { el.className = "error"; el.textContent = ' + JSON.stringify(t.err) + ' + ":\\n" + (e && e.message ? e.message : e); }\n' +
     '  }\n' +
     '}\n</script>\n</body>\n</html>\n';
 }
@@ -487,10 +713,10 @@ function main() {
   files.forEach(function (file) {
     const doc = parseDoc(fs.readFileSync(file, 'utf8'));
     const rel = path.relative(process.cwd(), file).replace(/\\/g, '/');
-    if (!doc.blocks.length) { console.log('📄 ' + rel + ' — không có khối mermaid/plantuml, bỏ qua.'); return; }
+    if (!doc.blocks.length) { console.log('📄 ' + rel + ' — không có khối mermaid/plantuml/bpmn, bỏ qua.'); return; }
     console.log('📄 ' + rel + ' — ' + doc.blocks.length + ' sơ đồ');
     doc.blocks.forEach(function (b, i) {
-      const iss = b.lang === 'mermaid' ? lintMermaid(b, doc.fm.type) : lintPlantuml(b);
+      const iss = b.lang === 'mermaid' ? lintMermaid(b, doc.fm.type) : b.lang === 'bpmn' ? lintBpmn(b) : lintPlantuml(b);
       const by = function (lv) { return iss.filter(function (x) { return x.level === lv; }); };
       const sum = function (arr) {
         const e = arr.filter(function (x) { return x.sev === 'error'; }).length;
