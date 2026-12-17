@@ -20,7 +20,7 @@ Ví dụ dùng thực tế: [Personal Finance Assistant](https://github.com/nguy
  CR ──► Lịch sử / Phiên bản
 ```
 
-`[sơ đồ tổng]` = 4a context, 4b use case, 4i BPMN, 4g ERD — sơ đồ cấp sản phẩm mà SRS cần (IEEE 29148), gọi lẻ hoặc do `/srs` tự gọi. `4h` user flow vẽ sau SRS, trước wireframe. `[sơ đồ luồng]` = 4c–4f, vẽ cho từng chức năng khi viết FRD. Chọn theo [diagram-selection.md](.claude/rules/diagram-selection.md).
+`[sơ đồ tổng]` = 4a context, 4b use case, 4i BPMN, 4g ERD — sơ đồ cấp sản phẩm mà SRS cần (IEEE 29148), gọi lẻ hoặc do `/srs` gọi (BA chọn vẽ sơ đồ nào). `4h` user flow vẽ sau SRS, trước wireframe. `[sơ đồ luồng]` = 4c–4f, vẽ cho từng chức năng khi viết FRD. Chọn theo [diagram-selection.md](.claude/rules/diagram-selection.md).
 
 Mỗi bước là một skill; skill sau đọc đầu ra của các bước trước làm nguồn. Mã `BR / MSG / Q / DEC / F / FR / NFR / SCR` giữ nguyên xuyên suốt để truy vết.
 
@@ -38,7 +38,7 @@ Mỗi bước là một skill; skill sau đọc đầu ra của các bước tr�
 | 4g | [/diagram-erd](.claude/skills/diagram-erd/SKILL.md) | `/diagram-erd` | Nhóm thông tin cả sản phẩm lưu và quan hệ (Mermaid) — 1 ERD chung | `docs/_product/diagrams/{product}-erd.md` | Hoàn thiện |
 | 4h | [/diagram-userflow](.claude/skills/diagram-userflow/SKILL.md) | `/diagram-userflow <feature>` | Màn hình, chuyển màn, chia flow cho wireframe (Mermaid) | `docs/{feature}/diagrams/{feature}-userflow.md` | Hoàn thiện |
 | 4i | [/diagram-bpmn](.claude/skills/diagram-bpmn/SKILL.md) | `/diagram-bpmn` | Quy trình nghiệp vụ tổng qua các vai trò, chuẩn BPMN 2.0, tải được file .bpmn | `docs/_product/diagrams/{product}-process.md` | Hoàn thiện |
-| 5 | [/srs](.claude/skills/srs/SKILL.md) | `/srs [module]` | Đặc tả yêu cầu chung cho cả sản phẩm (IEEE 29148): FR theo mẫu "Khi / Nếu", NFR đo được, lỗi & ngoại lệ, truy vết. Tự gọi các skill sơ đồ tổng cần thiết, nhúng bản ASCII + link HTML; chỉ hỏi module nào viết chi tiết | `docs/_product/srs/` | Hoàn thiện |
+| 5 | [/srs](.claude/skills/srs/SKILL.md) | `/srs [module]` | Đặc tả yêu cầu chung cho cả sản phẩm (IEEE 29148): FR theo mẫu "Khi / Nếu", NFR đo được, lỗi & ngoại lệ, truy vết. Hỏi 1 lần ở đầu: module nào viết chi tiết, vẽ những sơ đồ tổng nào; gọi các skill sơ đồ đã chọn, nhúng bản ASCII + link HTML | `docs/_product/srs/` | Hoàn thiện |
 | 6 | [/wireframe](.claude/skills/wireframe/SKILL.md) | `/wireframe <feature>` | Danh sách màn hình, chuyển màn hình, wireframe từng màn hình | `docs/{feature}/wireframes/` | Khung |
 | 7 | [/user-story](.claude/skills/user-story/SKILL.md) | `/user-story <feature>` | User story + tiêu chí chấp nhận (Given/When/Then) | `docs/{feature}/userstories/` | Khung |
 | 8 | [/frd](.claude/skills/frd/SKILL.md) | `/frd <feature>` | Đặc tả chi tiết từng chức năng: trường, kiểm tra, thông báo, xử lý; sơ đồ luồng / trạng thái / sequence (4c–4f) | `docs/{feature}/frd/` | Khung |

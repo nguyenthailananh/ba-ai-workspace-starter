@@ -1,6 +1,6 @@
 ---
 name: srs
-description: Viết hoặc cập nhật SRS (Software Requirements Specification) chung cho cả sản phẩm theo khung IEEE 29148 — yêu cầu chức năng (FR) viết theo mẫu "Khi… / Nếu… thì…", yêu cầu phi chức năng (NFR) đo được, quy tắc, lỗi & ngoại lệ, thông báo, ma trận truy vết. Chỉ hỏi module nào viết chi tiết; tự gọi các skill sơ đồ tổng cần thiết (context, BPMN, use case, ERD) và nhúng bản ASCII + link HTML vào SRS — BA duyệt 1 lần cho cả SRS và sơ đồ. Không có sơ đồ cho từng chức năng. AI đọc nguồn dựng nháp trước, chỉ hỏi chỗ thiếu. Dùng `/srs [module]`.
+description: Viết hoặc cập nhật SRS (Software Requirements Specification) chung cho cả sản phẩm theo khung IEEE 29148 — yêu cầu chức năng (FR) viết theo mẫu "Khi… / Nếu… thì…", yêu cầu phi chức năng (NFR) đo được, quy tắc, lỗi & ngoại lệ, thông báo, ma trận truy vết. Hỏi 1 lần ở đầu: module nào viết chi tiết và vẽ những sơ đồ tổng nào (context, BPMN, use case, ERD); gọi các skill sơ đồ đã chọn và nhúng bản ASCII + link HTML vào SRS — BA duyệt 1 lần cho cả SRS và sơ đồ. Không có sơ đồ cho từng chức năng. AI đọc nguồn dựng nháp trước, chỉ hỏi chỗ thiếu. Dùng `/srs [module]`.
 user-invocable: true
 argument-hint: "[module | ghi chú thay đổi, tuỳ chọn]"
 ---
@@ -72,7 +72,7 @@ Quy tắc:
 ## Đầu ra
 
 - `docs/_product/srs/{product}-srs.md` (VI — bản gốc) + `{product}-srs.en.md` (EN), theo `srs-template.md` trong thư mục skill này.
-- File sơ đồ tổng do các skill `diagram-*` ghi khi `/srs` tự gọi (xem "Tự gọi sơ đồ tổng").
+- File sơ đồ tổng do các skill `diagram-*` ghi khi `/srs` gọi theo lựa chọn của BA (xem "Sơ đồ tổng — hỏi rồi gọi").
 - Cập nhật kèm (cả 2 bản): cột "SRS" ở `feature-list.md` mục 4; bảng câu hỏi `project-profile.md` mục 9; mã `FR-xx`, `NFR-xx` vào bảng mã của `glossary.md` (lần chạy đầu).
 
 ## Mã định danh sinh ra
@@ -84,20 +84,26 @@ Quy tắc:
 
 Mã đã cấp **không đánh lại**; yêu cầu bỏ → giữ dòng, ghi "Đã bỏ ({lý do})". `BR`, `MSG`, `DEC`, `Q` dùng lại nguyên mã từ Discovery Note; mới phát sinh → lấy số tiếp theo toàn dự án.
 
-## Hỏi ngay đầu — chỉ mức chi tiết
+## Hỏi ngay đầu — 2 câu, 1 tin nhắn
 
 ```
-Module nào viết CHI TIẾT, module nào viết TỔNG QUAN?
-  Đề xuất: module có Discovery Note → chi tiết; chưa có → tổng quan.
+1. Module nào viết CHI TIẾT, module nào viết TỔNG QUAN?
+   Đề xuất: module có Discovery Note → chi tiết; chưa có → tổng quan.
+2. Vẽ những sơ đồ tổng nào? (chọn nhiều, hoặc "không vẽ")
+   [x] Bối cảnh + luồng module (/diagram-context)   — {tạo | sửa: … | giữ}
+   [x] Quy trình nghiệp vụ BPMN (/diagram-bpmn)     — {…}
+   [x] Use case (/diagram-usecase)                  — {…}
+   [x] Data model ERD (/diagram-erd)                — {…}
+   Đề xuất đánh dấu theo bảng "Sơ đồ tổng — hỏi rồi gọi"; sơ đồ không cần → bỏ dấu, kèm lý do.
 ```
 
-- **Không** hỏi "có vẽ sơ đồ không": `/srs` luôn tự gọi các skill sơ đồ tổng cần thiết (xem "Tự gọi sơ đồ tổng").
+- Hỏi **1 lần** ở đầu; không hỏi lại "vẽ tiếp không" giữa chừng.
 - **Chi tiết:** đủ FR (mẫu "Khi / Nếu"), quy tắc, lỗi & ngoại lệ, thông báo. **Tổng quan:** mỗi chức năng `F` 1–2 FR mức cao, gắn nhãn `[chi tiết hoá sau]`, không bịa quy tắc / con số.
 - Có tham số module (`/srs {feature}`) → chỉ làm phần của module đó trong file chung.
 
-## Tự gọi sơ đồ tổng
+## Sơ đồ tổng — hỏi rồi gọi
 
-`/srs` tự quyết sơ đồ tổng nào cần, theo nguồn đã đọc ở bước 2:
+Ở câu hỏi 2 đầu buổi, AI đề xuất đánh dấu sẵn theo bảng dưới (đọc nhanh `product-scope`, `project-profile` và `docs/_product/diagrams/` để biết sơ đồ nào đã có); **BA chọn**. `/srs` chỉ gọi những sơ đồ BA chọn.
 
 | Sơ đồ | Skill | Cần khi |
 |---|---|---|
@@ -111,7 +117,7 @@ Với mỗi sơ đồ cần:
 - Đã có nhưng lệch nguồn (thiếu module / chức năng `F` / vai trò / nhóm thông tin, hoặc mã `Q` đã đóng vẫn còn) → **sửa**, nêu điểm lệch.
 - Đã có và khớp → **giữ**, không gọi skill.
 
-Không cần (vd không có quy trình nhiều vai trò) → ghi lý do trong bảng duyệt, SRS ghi "không áp dụng" ở chỗ đặt sơ đồ đó. Không bao giờ gọi `/diagram-userflow`, `/diagram-activity`, `/diagram-swimlane`, `/diagram-sequence`, `/diagram-state` từ `/srs`.
+Sơ đồ không cần hoặc BA không chọn → SRS ghi "không áp dụng" (không cần) hoặc "chưa có" (BA chưa chọn vẽ) ở chỗ đặt sơ đồ đó; muốn vẽ sau thì gọi lẻ skill rồi chạy lại `/srs` để nhúng ASCII. Không bao giờ gọi `/diagram-userflow`, `/diagram-activity`, `/diagram-swimlane`, `/diagram-sequence`, `/diagram-state` từ `/srs`.
 
 ## Các bước
 
@@ -120,11 +126,11 @@ Không cần (vd không có quy trình nhiều vai trò) → ghi lý do trong b�
 1. Đọc `CLAUDE.md`, `.claude/rules/working-agreement.md`, `.claude/rules/bilingual-docs.md`.
 2. Thiếu `feature-list.md` → dừng, gợi ý `/feature-list`. Module chọn "chi tiết" mà chưa có Discovery Note → dừng phần đó, gợi ý `/feature-discovery`.
 3. Chế độ: **Tạo mới** hoặc **Cập nhật** (đã có SRS → so với nguồn, liệt kê điểm lệch, chỉ làm phần lệch; khi ghi thì cho xem thay đổi của bản VI).
-4. Hỏi mức chi tiết từng module (1 câu duy nhất ở đầu).
+4. Hỏi 2 câu đầu buổi trong 1 tin nhắn: mức chi tiết từng module + vẽ những sơ đồ tổng nào (xem "Hỏi ngay đầu").
 
 ### Bước 2 — Dựng nháp, hỏi chỗ thiếu
 
-Đọc hết nguồn (kể cả sơ đồ tổng đã có) → dựng bản nháp toàn bộ phần đặc tả, và lập danh sách sơ đồ tổng tạo / sửa / giữ theo "Tự gọi sơ đồ tổng". Mỗi vòng là **1 tin nhắn**, mở đầu "Đã chốt: … · Cần bạn quyết: …", tối đa 5 điểm. BA gõ `skip` → ghi `Q-xx`.
+Đọc hết nguồn (kể cả sơ đồ tổng đã có) → dựng bản nháp toàn bộ phần đặc tả, và chuẩn bị nội dung các sơ đồ tổng BA đã chọn. Mỗi vòng là **1 tin nhắn**, mở đầu "Đã chốt: … · Cần bạn quyết: …", tối đa 5 điểm. BA gõ `skip` → ghi `Q-xx`.
 
 | Vòng | Chủ đề | AI chuẩn bị sẵn |
 |---|---|---|
@@ -155,7 +161,7 @@ Không cần (vd không có quy trình nhiều vai trò) → ghi lý do trong b�
 
 BA bỏ được sơ đồ nào ngay trong bảng. Chờ `Y` **một lần** — sau đó chạy hết bước 4, không hỏi lại giữa chừng. Ghi SRS VI + EN cùng lượt.
 
-### Bước 4 — Tự gọi sơ đồ tổng
+### Bước 4 — Gọi sơ đồ tổng đã chọn
 
 Ngay sau khi ghi SRS, gọi chuỗi các skill sơ đồ đã duyệt (cột "Chạy chuỗi" ở `.claude/rules/diagram-correctness.md` mục 3), thứ tự: `/diagram-context` → `/diagram-bpmn` → `/diagram-usecase` → `/diagram-erd`. Mỗi skill ghi VI + EN → chạy script kiểm, tự sửa ❌ tối đa 2 lần → mở HTML kiểm mức 1. Một sơ đồ vẫn lỗi → ghi lại để báo, **vẫn chạy tiếp** sơ đồ sau.
 

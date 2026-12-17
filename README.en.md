@@ -20,7 +20,7 @@ Real-world example: [Personal Finance Assistant](https://github.com/nguyenthaila
  CR ──► History / Versions
 ```
 
-`[overview diagrams]` = 4a context, 4b use case, 4i BPMN, 4g ERD — the product-level diagrams the SRS needs (IEEE 29148), run on their own or called automatically by `/srs`. `4h` user flow is drawn after the SRS, before wireframes. `[flow diagrams]` = 4c–4f, drawn per function while writing the FRD. Chosen via [diagram-selection.md](.claude/rules/diagram-selection.md).
+`[overview diagrams]` = 4a context, 4b use case, 4i BPMN, 4g ERD — the product-level diagrams the SRS needs (IEEE 29148), run on their own or called by `/srs` (the BA picks which diagrams to draw). `4h` user flow is drawn after the SRS, before wireframes. `[flow diagrams]` = 4c–4f, drawn per function while writing the FRD. Chosen via [diagram-selection.md](.claude/rules/diagram-selection.md).
 
 Each step is a skill; each skill reads the previous steps' output as its source. `BR / MSG / Q / DEC / F / FR / NFR / SCR` codes stay unchanged throughout for traceability.
 
@@ -38,7 +38,7 @@ Each step is a skill; each skill reads the previous steps' output as its source.
 | 4g | [/diagram-erd](.claude/skills/diagram-erd/SKILL.md) | `/diagram-erd` | Information groups stored by the whole product and their relationships (Mermaid) — 1 shared ERD | `docs/_product/diagrams/{product}-erd.md` | Complete |
 | 4h | [/diagram-userflow](.claude/skills/diagram-userflow/SKILL.md) | `/diagram-userflow <feature>` | Screens, transitions, flow split for wireframes (Mermaid) | `docs/{feature}/diagrams/{feature}-userflow.md` | Complete |
 | 4i | [/diagram-bpmn](.claude/skills/diagram-bpmn/SKILL.md) | `/diagram-bpmn` | Product-level business process across roles, BPMN 2.0, downloadable .bpmn file | `docs/_product/diagrams/{product}-process.md` | Complete |
-| 5 | [/srs](.claude/skills/srs/SKILL.md) | `/srs [module]` | Shared requirements specification for the whole product (IEEE 29148): FRs in "When / If" form, measurable NFRs, errors & exceptions, traceability. Automatically calls the needed overview-diagram skills and embeds ASCII summaries + HTML links; only asks which modules are detailed | `docs/_product/srs/` | Complete |
+| 5 | [/srs](.claude/skills/srs/SKILL.md) | `/srs [module]` | Shared requirements specification for the whole product (IEEE 29148): FRs in "When / If" form, measurable NFRs, errors & exceptions, traceability. Asks once at the start which modules are detailed and which overview diagrams to draw; calls the chosen diagram skills and embeds ASCII summaries + HTML links | `docs/_product/srs/` | Complete |
 | 6 | [/wireframe](.claude/skills/wireframe/SKILL.md) | `/wireframe <feature>` | Screen list, screen flow, wireframe per screen | `docs/{feature}/wireframes/` | Skeleton |
 | 7 | [/user-story](.claude/skills/user-story/SKILL.md) | `/user-story <feature>` | User stories + acceptance criteria (Given/When/Then) | `docs/{feature}/userstories/` | Skeleton |
 | 8 | [/frd](.claude/skills/frd/SKILL.md) | `/frd <feature>` | Detailed spec per function: fields, validation, messages, processing; flow / state / sequence diagrams (4c–4f) | `docs/{feature}/frd/` | Skeleton |
