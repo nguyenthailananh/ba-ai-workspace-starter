@@ -92,14 +92,14 @@ Có ảnh hiện ra **không** có nghĩa là sơ đồ đúng: sơ đồ sai ng
 
 ## 6. Dễ đọc — vẽ ra được chưa chắc đọc được
 
-Rút từ lần sửa sơ đồ context và use case (2026-12-17): cả 2 qua đủ 3 mức máy kiểm nhưng chữ chồng chữ, BA không xem được.
+Một sơ đồ có thể qua đủ 3 mức máy kiểm mà vẫn chữ chồng chữ, đường chéo chằng chịt — BA không xem được. Các nguyên tắc dưới đây giữ hình đọc được.
 
 | Nguyên tắc | Áp dụng | Cách làm |
 |---|---|---|
 | Ít phần tử mỗi hình | Mọi loại | Context ≤ 8 mũi tên · use case ≤ 8 use case, ≤ 3 vai trò · user flow / activity > 12 mũi tên → thêm hình nhỏ theo flow / nhánh, giữ hình tổng |
 | Một cặp nút — một mũi tên | Context, luồng module | Gộp các trao đổi cùng cặp nút; 2 chiều dùng `<-->`. User flow / activity được nhiều mũi tên giữa 2 nút nếu là hành động khác nhau, nhưng gộp các mũi tên lỗi cùng quay về 1 màn |
 | Nhãn ngắn, chi tiết xuống bảng | Mọi loại | Nhãn ≤ 2 dòng; liệt kê đủ dữ liệu / điều kiện ở bảng dưới sơ đồ |
-| Điều chưa chốt ghi trong nút | Context, luồng module | `M4["F4 AI Chatbot<br/>Thêm qua chat? (Q-06)"]` thay vì thêm mũi tên chỉ để hỏi |
+| Điều chưa chốt ghi trong nút | Context, luồng module | `M2["F2 Thanh toán<br/>Trả góp? (Q-xx)"]` thay vì thêm mũi tên chỉ để hỏi |
 | Không lồng khung | Use case | 1 khung ranh giới mỗi hình; nhiều module → nhiều mục |
 | Thứ tự khai báo = bố cục | Mọi loại | Khai báo theo trái → phải / trên → dưới; vai trò phụ, dịch vụ ngoài khai báo cuối để nằm bên phải |
 | Phần tử dùng chung | Use case, user flow | Lặp lại ở mỗi hình cần nó, giữ nguyên mã và tên — không kéo đường sang hình khác |

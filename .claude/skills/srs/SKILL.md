@@ -55,7 +55,7 @@ Module nào viết CHI TIẾT, module nào viết TỔNG QUAN?
 
 - Chọn N = chạy tầng 1 → N. Hỏi **1 lần**, không hỏi lại "chạy tiếp không" giữa các tầng.
 - **Chi tiết:** đủ FR (mẫu "Khi / Nếu"), quy tắc, lỗi & ngoại lệ, thông báo. **Tổng quan:** mỗi chức năng `F` 1–2 FR mức cao, gắn nhãn `[chi tiết hoá sau]`, không bịa quy tắc / con số.
-- Có tham số module (`/srs expense-tracking`) → chỉ làm phần của module đó trong file chung.
+- Có tham số module (`/srs {feature}`) → chỉ làm phần của module đó trong file chung.
 
 ## Các bước
 
@@ -132,23 +132,23 @@ Dùng mẫu câu ở chỗ mô tả **hành vi** và **lỗi** (dịch thẳng t
 
 | Mẫu | Câu | Ví dụ |
 |---|---|---|
-| Sự kiện | **Khi** {việc xảy ra}, **hệ thống phải** {kết quả}. | Khi người dùng mở ô danh mục đang trống, hệ thống phải hiện 1 danh mục đề xuất ở đầu danh sách. |
-| Lỗi | **Nếu** {điều kiện lỗi}, **thì hệ thống phải** {xử lý}. | Nếu dịch vụ AI không trả lời trong 3 giây, thì hệ thống phải hiện danh sách danh mục kèm MSG-21. |
-| Trạng thái | **Trong khi** {trạng thái}, **hệ thống phải** {hành vi}. | Trong khi giao dịch định kỳ ở trạng thái Tạm dừng, hệ thống phải không tạo giao dịch mới. |
-| Luôn luôn | **Hệ thống phải** {hành vi}. | Hệ thống phải lưu nguồn của danh mục (người dùng chọn / AI đề xuất). |
+| Sự kiện | **Khi** {việc xảy ra}, **hệ thống phải** {kết quả}. | Khi người dùng bấm "Đặt hàng", hệ thống phải tạo đơn ở trạng thái Chờ thanh toán. |
+| Lỗi | **Nếu** {điều kiện lỗi}, **thì hệ thống phải** {xử lý}. | Nếu dịch vụ thanh toán không trả lời trong 30 giây, thì hệ thống phải giữ đơn ở Chờ thanh toán và hiện MSG-05. |
+| Trạng thái | **Trong khi** {trạng thái}, **hệ thống phải** {hành vi}. | Trong khi đơn hàng ở trạng thái Đã giao, hệ thống phải không cho sửa địa chỉ giao hàng. |
+| Luôn luôn | **Hệ thống phải** {hành vi}. | Hệ thống phải lưu thời điểm và người thực hiện mỗi lần đổi trạng thái đơn. |
 
 ### Ranh giới — SRS cho BA
 
 | Được ghi | Không ghi (thuộc thiết kế kỹ thuật) |
 |---|---|
 | "Người dùng thấy kết quả trong 3 giây" | Tên công nghệ, cơ sở dữ liệu, thư viện |
-| "Dữ liệu giao dịch chỉ chủ tài khoản xem được" | Thuật toán mã hoá, cách lưu mật khẩu |
+| "Đơn hàng chỉ chủ tài khoản xem được" | Thuật toán mã hoá, cách lưu mật khẩu |
 | Tên dịch vụ ngoài + mục đích + xử lý khi lỗi | Giao thức, định dạng dữ liệu gửi đi |
 | Ràng buộc đã chốt, kèm nguồn (`DEC-xx`) | Ràng buộc AI tự đặt ra |
 
 ### Khác
 
-- **Không chép lại** nội dung dài của Discovery Note: FR trích ý + trỏ mã (`BR-03`, `MSG-21`, Discovery mục 5.1).
+- **Không chép lại** nội dung dài của Discovery Note: FR trích ý + trỏ mã (`BR-03`, `MSG-05`, Discovery mục 5.1).
 - **Mơ hồ nhỏ** không chặn cả phần → ghi `[CẦN LÀM RÕ: câu hỏi cụ thể]` ngay tại dòng, không tự chọn một phương án rồi viết như đã chốt. **Thiếu lớn** (không dựng nổi một phần) → không ghi phần đó, gom câu hỏi hỏi BA 1 lần.
 - **Mâu thuẫn** giữa các nguồn, hoặc với SRS cũ → dừng, nêu 2 phía, chờ BA chốt, ghi `DEC-xx`.
 - Sơ đồ trong SRS chỉ **trỏ tới** file của các skill `diagram-*`; use case trong SRS viết bằng chữ (`.claude/rules/diagram-selection.md` mục 4).

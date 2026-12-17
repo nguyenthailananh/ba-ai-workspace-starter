@@ -107,7 +107,7 @@ Nhóm dùng: Hiệu năng · Khả dụng · Bảo mật & riêng tư · Dữ li
 
 | Nhóm thông tin | Thông tin chính | Quy tắc | Module |
 |---|---|---|---|
-| {Giao dịch} | {số tiền, ngày, loại, danh mục, ghi chú} | {BR-xx} | F1 |
+| {Nhóm thông tin, vd Đơn hàng} | {thông tin chính, vd mã, ngày, tổng tiền, trạng thái} | {BR-xx} | F1 |
 
 Sơ đồ dữ liệu: {[{feature}-erd.md](…)} · {chưa có}
 
@@ -115,7 +115,7 @@ Sơ đồ dữ liệu: {[{feature}-erd.md](…)} · {chưa có}
 
 | Dịch vụ | Mục đích | Thông tin gửi đi | Khi không trả lời / lỗi | FR |
 |---|---|---|---|---|
-| {Dịch vụ AI} | {…} | {chỉ ghi chú giao dịch, không gửi ảnh} | {…, MSG-21} | FR-xx |
+| {Dịch vụ ngoài} | {…} | {thông tin gửi đi, vd không gửi dữ liệu cá nhân} | {…, MSG-xx} | FR-xx |
 
 ## 7. Thông báo
 

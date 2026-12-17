@@ -32,13 +32,13 @@ Thiếu `product-scope.md` → dừng, gợi ý `/product-scope`.
 |---|---|---|
 | Hướng | `flowchart LR` | `TD` (sơ đồ bối cảnh dàn ngang dễ đọc hơn) |
 | Context | Sản phẩm 1 nút; người dùng / dịch vụ ngoài là nút riêng | Vẽ module bên trong ở mục Context |
-| Mũi tên | Có nhãn dữ liệu / hành động: `U -->|"Nhập giao dịch"| P` | Mũi tên trần |
-| Luồng module | Mỗi module 1 nút, ghi mã module: `M1["F1 Ghi chép thu chi"]` | Đi vào chức năng chi tiết |
+| Mũi tên | Có nhãn dữ liệu / hành động: `U -->|"Đặt hàng"| P` | Mũi tên trần |
+| Luồng module | Mỗi module 1 nút, ghi mã module: `M1["F1 Quản lý đơn hàng"]` | Đi vào chức năng chi tiết |
 | Khớp nguồn | Nút / mũi tên khớp bản ASCII trong `product-scope`; chỗ khác → nêu để BA chốt | Tự thêm module |
-| Một cặp nút — một mũi tên | Mỗi cặp nút **chỉ 1 mũi tên**; trao đổi 2 chiều dùng `<-->`: `P <-->|"Giao dịch, câu hỏi<br/>đề xuất, câu trả lời"| AI` (script cảnh báo) | 2–4 mũi tên song song giữa 2 nút → nhãn chồng lên nhau, không đọc được |
+| Một cặp nút — một mũi tên | Mỗi cặp nút **chỉ 1 mũi tên**; trao đổi 2 chiều dùng `<-->`: `P <-->|"Yêu cầu thanh toán<br/>Kết quả thanh toán"| PAY` (script cảnh báo) | 2–4 mũi tên song song giữa 2 nút → nhãn chồng lên nhau, không đọc được |
 | Nhãn ngắn | Tối đa 2 dòng, mỗi dòng ≤ 28 ký tự; liệt kê đủ từng dữ liệu / hành động ở **bảng dưới sơ đồ** (script cảnh báo) | Nhãn 3 dòng, câu dài |
 | Ít mũi tên | Tối đa 8 mũi tên mỗi hình; nhiều hơn → gộp hoặc tách mục (script cảnh báo) | Dồn mọi trao đổi vào 1 hình |
-| Ghi chú trên nút | Điều chưa chốt của một module ghi ngay trong nút: `M4["F4 AI Chatbot<br/>Thêm qua chat? (Q-06)"]` | Thêm mũi tên nét đứt chỉ để ghi câu hỏi |
+| Ghi chú trên nút | Điều chưa chốt của một module ghi ngay trong nút: `M2["F2 Thanh toán<br/>Trả góp? (Q-xx)"]` | Thêm mũi tên nét đứt chỉ để ghi câu hỏi |
 | Thứ tự khai báo | Khai báo theo trái → phải: người dùng, sản phẩm, dịch vụ ngoài | Khai báo lộn xộn — Mermaid xếp theo thứ tự khai báo |
 
 Sơ đồ vẽ ra được **chưa** chắc đọc được: sau khi ghi, mở HTML xem có nhãn nào đè lên nhau không; có thì gộp / rút gọn trước khi báo xong.

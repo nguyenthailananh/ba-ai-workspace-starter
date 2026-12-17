@@ -57,8 +57,8 @@ Mỗi vòng là **1 tin nhắn**, mở đầu bằng **"Đã chốt: … · Cầ
 
 ## Quy tắc riêng
 
-- **Độ chi tiết:** 1 chức năng = 1 việc người dùng làm được và thấy được kết quả (ví dụ trong app quản lý chi tiêu: "Xoá giao dịch"). Không ghi quy tắc kiểm tra, giới hạn, câu thông báo — đó là việc của SRS / FRD; chỉ tham chiếu mã BR, DEC.
-- **Phụ thuộc** chỉ ghi khi chức năng không dùng được nếu thiếu chức năng kia (ví dụ: "Đề xuất danh mục" phụ thuộc "Thêm giao dịch").
+- **Độ chi tiết:** 1 chức năng = 1 việc người dùng làm được và thấy được kết quả (ví dụ trong app bán hàng: "Huỷ đơn hàng"). Không ghi quy tắc kiểm tra, giới hạn, câu thông báo — đó là việc của SRS / FRD; chỉ tham chiếu mã BR, DEC.
+- **Phụ thuộc** chỉ ghi khi chức năng không dùng được nếu thiếu chức năng kia (ví dụ: "Thanh toán đơn hàng" phụ thuộc "Đặt hàng").
 - **Ưu tiên** lấy theo MoSCoW đã chốt trong Discovery Note; module chưa có Discovery → đề xuất, nhãn `[giả định]`.
 - **Won't** vẫn liệt kê trong bảng (mức Won't), không xoá — để người đọc thấy phạm vi đã cân nhắc.
 - **Tiến độ tài liệu:** khi tạo mới, đánh dấu ✅ ở cột Discovery cho chức năng có trong Discovery Note; các cột sau để trống. Các skill sau (`/srs`, `/wireframe`, `/user-story`, `/frd`, `/test-cases`) cập nhật cột của mình.

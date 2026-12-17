@@ -32,7 +32,7 @@ Trả lời theo thứ tự, dừng ở câu "có" đầu tiên:
 | 7 | Các nhóm thông tin được lưu và liên quan nhau (1 – nhiều) | Data model nghiệp vụ | `/diagram-erd` | Mermaid `erDiagram` | `docs/{feature}/diagrams/{feature}-erd.md` |
 | 8 | Màn hình nào dẫn sang màn hình nào, chia flow cho wireframe | User flow | `/diagram-userflow` | Mermaid `flowchart TD` | `docs/{feature}/diagrams/{feature}-userflow.md` |
 
-Không dùng trong dự án này: **BPMN** (không có quy trình duyệt nhiều phòng ban, không cần đưa vào công cụ BPM) → dùng `/diagram-swimlane`.
+Mặc định **không dùng BPMN** → dùng `/diagram-swimlane`. Chỉ cần BPMN khi có quy trình duyệt nhiều phòng ban hoặc phải đưa vào công cụ quản lý quy trình (Camunda, Bizagi…) — khi đó BA chốt bằng `DEC-xx` rồi mới thêm skill.
 
 ## 2. Khi nào KHÔNG vẽ
 
@@ -65,9 +65,9 @@ Không dùng trong dự án này: **BPMN** (không có quy trình duyệt nhiề
 | Phạm vi | Bộ sơ đồ |
 |---|---|
 | Cả sản phẩm | `/diagram-context` · `/diagram-usecase` |
-| Feature có dịch vụ AI (ai-categorization, ai-chatbot) | `/diagram-activity` hoặc `/diagram-swimlane` cho luồng chính · `/diagram-sequence` cho lần gọi dịch vụ AI · `/diagram-state` nếu có |
-| Feature nhập liệu (expense-tracking) | `/diagram-activity` cho luồng có rẽ nhánh · `/diagram-state` (vd giao dịch định kỳ) · `/diagram-erd` |
-| Feature báo cáo (finance-analytics) | `/diagram-activity` nếu có rẽ nhánh; thường không cần state |
+| Feature gọi dịch vụ ngoài (vd dịch vụ AI, thanh toán) | `/diagram-activity` hoặc `/diagram-swimlane` cho luồng chính · `/diagram-sequence` cho lần gọi dịch vụ ngoài · `/diagram-state` nếu có |
+| Feature nhập liệu (tạo / sửa / xoá bản ghi) | `/diagram-activity` cho luồng có rẽ nhánh · `/diagram-state` cho đối tượng có ≥ 3 trạng thái (vd đơn hàng) · `/diagram-erd` |
+| Feature báo cáo | `/diagram-activity` nếu có rẽ nhánh; thường không cần state |
 | Trước wireframe của mọi feature | `/diagram-userflow` |
 
 ## 6. Vai trò dùng thống nhất (lane / participant)
@@ -75,9 +75,9 @@ Không dùng trong dự án này: **BPMN** (không có quy trình duyệt nhiề
 | VI | EN | Ghi chú |
 |---|---|---|
 | Người dùng | User | |
-| App | App | Phần trên điện thoại + phía máy chủ của sản phẩm, gộp làm một khi mô tả nghiệp vụ |
-| Dịch vụ AI | AI service | Dịch vụ ngoài phân loại / trò chuyện |
-| Hệ thống (lịch tự động) | System (scheduler) | Việc tự chạy theo giờ, vd ghi giao dịch định kỳ |
+| App | App | Phần người dùng thao tác + phía máy chủ của sản phẩm, gộp làm một khi mô tả nghiệp vụ (web thì gọi "Hệ thống" nếu BA muốn) |
+| Dịch vụ {tên} — theo mục "Dịch vụ bên ngoài" của project-profile (vd Dịch vụ AI, Dịch vụ thanh toán) | {Name} service — theo glossary (vd AI service, Payment service) | Hệ thống bên ngoài sản phẩm; mỗi dịch vụ 1 vai trò |
+| Hệ thống (lịch tự động) | System (scheduler) | Việc tự chạy theo giờ, vd gửi nhắc hằng ngày |
 
 Chỉ tách "App" thành nhiều phần khi BA yêu cầu — tài liệu BA mô tả nghiệp vụ, không mô tả kiến trúc.
 

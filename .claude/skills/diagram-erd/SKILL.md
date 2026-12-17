@@ -15,7 +15,7 @@ Cho thấy **hệ thống lưu những thông tin gì và chúng liên quan nhau
 
 | Dùng | Không dùng → thay bằng |
 |---|---|
-| ≥ 2 nhóm thông tin có quan hệ (vd Giao dịch – Danh mục – Giao dịch định kỳ) | Chỉ 1 nhóm → bảng trường dữ liệu |
+| ≥ 2 nhóm thông tin có quan hệ (vd Khách hàng – Đơn hàng – Sản phẩm) | Chỉ 1 nhóm → bảng trường dữ liệu |
 | | Quan tâm hành vi → `/diagram-state` / `/diagram-sequence` |
 
 ## Đầu vào
@@ -42,5 +42,5 @@ Như `/diagram-activity` (đọc nguồn → liệt kê nhóm thông tin + quan 
 ## Tự kiểm nghiệp vụ (mức 4)
 
 - Mọi thông tin người dùng nhập / xem trong Discovery Note thuộc một nhóm.
-- Bội số quan hệ (1 – nhiều, bắt buộc / tuỳ chọn) khớp quy tắc (vd "danh mục bắt buộc" → `||--|{`, không phải `o{`).
+- Bội số quan hệ (1 – nhiều, bắt buộc / tuỳ chọn) khớp quy tắc (vd "mỗi đơn hàng có ít nhất 1 sản phẩm" → `||--|{`, không phải `o{`).
 - Thuật ngữ tên nhóm có trong glossary; chưa có → thêm (cả 2 bản).

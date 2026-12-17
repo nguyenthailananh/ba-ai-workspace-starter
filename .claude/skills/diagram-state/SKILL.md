@@ -1,6 +1,6 @@
 ---
 name: diagram-state
-description: Vẽ sơ đồ trạng thái (Mermaid stateDiagram-v2) cho đối tượng có từ 3 trạng thái trở lên (vd giao dịch định kỳ) — mọi lần chuyển có điều kiện, và các lần chuyển bị cấm. Ghi vào `docs/{feature}/diagrams/{feature}-states.md` + HTML. Dùng `/diagram-state <feature> [đối tượng]`; skill khác (vd `/srs`) có thể gọi theo chuỗi.
+description: Vẽ sơ đồ trạng thái (Mermaid stateDiagram-v2) cho đối tượng có từ 3 trạng thái trở lên (vd đơn hàng) — mọi lần chuyển có điều kiện, và các lần chuyển bị cấm. Ghi vào `docs/{feature}/diagrams/{feature}-states.md` + HTML. Dùng `/diagram-state <feature> [đối tượng]`; skill khác (vd `/srs`) có thể gọi theo chuỗi.
 user-invocable: true
 argument-hint: "<feature> [đối tượng]"
 ---
@@ -45,4 +45,4 @@ Như `/diagram-activity` (đọc nguồn → liệt kê đối tượng + trạn
 
 - Mỗi trạng thái nêu trong Discovery Note có trên sơ đồ; không thêm trạng thái không có căn cứ (nếu cần → `[giả định]`).
 - Mỗi lần chuyển có tác nhân (người dùng / lịch tự động / dịch vụ) và điều kiện.
-- Bảng "chuyển bị cấm" khớp quy tắc đã chốt (vd sửa định kỳ không đổi lần đã ghi).
+- Bảng "chuyển bị cấm" khớp quy tắc đã chốt (vd đơn đã giao không quay lại Đang xử lý).

@@ -35,10 +35,10 @@ Mã `SCR-xx` cấp ở đây; `/wireframe` dùng lại, không đánh lại.
 | | ĐÚNG | SAI |
 |---|---|---|
 | Hướng | `flowchart TD` | |
-| Nút màn hình | `S01["SCR-01 Danh sách giao dịch"]` | Nút không mã màn hình |
+| Nút màn hình | `S01["SCR-01 Danh sách đơn hàng"]` | Nút không mã màn hình |
 | Nút không phải màn hình | Thông báo nổi / hộp xác nhận: `D1{{"Xác nhận xoá?"}}` | Vẽ như một màn hình đầy đủ |
 | Mũi tên | Ghi hành động: `S01 -->|"Bấm +"| S02` | Mũi tên trần |
-| Đủ 3 loại nhánh | Chính · lỗi (`MSG-01…09`) · ngoại lệ (mất mạng, dịch vụ AI không trả lời, danh sách rỗng) | Chỉ vẽ nhánh suôn sẻ |
+| Đủ 3 loại nhánh | Chính · lỗi (`MSG-01…09`) · ngoại lệ (mất mạng, dịch vụ ngoài không trả lời, danh sách rỗng) | Chỉ vẽ nhánh suôn sẻ |
 | Gom flow | `subgraph` theo flow khi > 10 màn hình | |
 
 ## Các bước
