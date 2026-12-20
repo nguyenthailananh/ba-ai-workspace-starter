@@ -24,6 +24,7 @@ Vẽ wireframe từng màn hình cho một feature, theo danh sách màn hình v
 ## Đầu ra
 
 - `docs/{feature}/wireframes/` + bản `.en`
+- Bảng phần tử từng màn hình (ô, nút, bắt buộc, kiểm tra, trạng thái hiển thị, điều hướng, lỗi `MSG`) — thuộc skill này, `/frd` không viết (BA chốt 2026-12-20)
 
 ## Mã định danh sinh ra
 

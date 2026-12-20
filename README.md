@@ -41,7 +41,7 @@ Mỗi bước là một skill; skill sau đọc đầu ra của các bước tr�
 | 5 | [/srs](.claude/skills/srs/SKILL.md) | `/srs [module]` | Đặc tả yêu cầu chung cho cả sản phẩm (IEEE 29148): FR theo mẫu "Khi / Nếu", NFR đo được, lỗi & ngoại lệ, truy vết. Đầu buổi hỏi module nào viết chi tiết; ghi SRS xong hỏi muốn tạo sơ đồ tổng nào rồi gọi skill tương ứng, nhúng bản ASCII + link HTML | `docs/_product/srs/` | Hoàn thiện |
 | 6 | [/wireframe](.claude/skills/wireframe/SKILL.md) | `/wireframe <feature>` | Danh sách màn hình, chuyển màn hình, wireframe từng màn hình | `docs/{feature}/wireframes/` | Khung |
 | 7 | [/user-story](.claude/skills/user-story/SKILL.md) | `/user-story <feature>` | User story + tiêu chí chấp nhận (Given/When/Then) | `docs/{feature}/userstories/` | Hoàn thiện |
-| 8 | [/frd](.claude/skills/frd/SKILL.md) | `/frd <feature>` | Đặc tả chi tiết từng chức năng: trường, kiểm tra, thông báo, xử lý; sơ đồ luồng / trạng thái / sequence (4c–4f) | `docs/{feature}/frd/` | Khung |
+| 8 | [/frd](.claude/skills/frd/SKILL.md) | `/frd <feature>` | Đặc tả từng chức năng (luồng chính, rẽ nhánh / ngoại lệ), trường dữ liệu, thông báo, truy vết; sơ đồ luồng / trạng thái / sequence (4c–4f) | `docs/{feature}/frd/` | Hoàn thiện |
 | 9 | [/test-cases](.claude/skills/test-cases/SKILL.md) | `/test-cases <feature>` | Test case + ma trận truy vết FR → US → TC | `docs/{feature}/test/testcases/` | Khung |
 
 **Khung**: đã định nghĩa đầu vào, đầu ra, mã định danh; nội dung lõi đang xây dựng. Khi được gọi, skill khung báo BA và không tự viết tài liệu.
