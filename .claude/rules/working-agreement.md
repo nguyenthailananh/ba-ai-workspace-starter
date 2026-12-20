@@ -23,6 +23,10 @@
 
 ## 5. Bắt mâu thuẫn
 - Thông tin mới trái với điều đã chốt (trong chat hoặc tài liệu trước) → dừng, nêu rõ 2 phía, đề xuất cách hiểu, chờ BA chốt, ghi vào nhật ký quyết định (`DEC-xx`).
+- **Dò lan sau khi sửa:** sửa xong một tài liệu (kể cả `draft` / `in-review`) → dò các tài liệu trỏ tới nó theo mã truy vết (`F → FR → US → AC → TC`, `BR`, `MSG`, `SCR`, `Q`), cả sơ đồ, và liệt kê chỗ lệch trong báo cáo: tài liệu nào, chỗ nào, lệch gì, sửa bằng skill nào.
+  - Không tự sửa tài liệu khác ngoài phạm vi BA vừa duyệt — đề xuất, chờ BA đồng ý (mục 2).
+  - Tài liệu bị lệch đã `approved` → đề xuất Change Request (`change-request.md`).
+  - Chỗ lệch chưa sửa ngay → ghi lại ở tài liệu vừa sửa (vd FRD mục "Cần cập nhật tài liệu khác") để không mất dấu.
 
 ## 6. Mỗi lần một bước
 - Không tự chạy bước tiếp theo của workflow. Xong một bước → báo kết quả + gợi ý bước tiếp, chờ BA chọn.
