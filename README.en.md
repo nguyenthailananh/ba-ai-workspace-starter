@@ -40,7 +40,7 @@ Each step is a skill; each skill reads the previous steps' output as its source.
 | 4i | [/diagram-bpmn](.claude/skills/diagram-bpmn/SKILL.md) | `/diagram-bpmn` | Product-level business process across roles, BPMN 2.0, downloadable .bpmn file | `docs/_product/diagrams/{product}-process.md` | Complete |
 | 5 | [/srs](.claude/skills/srs/SKILL.md) | `/srs [module]` | Shared requirements specification for the whole product (IEEE 29148): FRs in "When / If" form, measurable NFRs, errors & exceptions, traceability. Asks at the start which modules are detailed; after writing the SRS, asks which overview diagrams to create, calls the matching skills and embeds ASCII summaries + HTML links | `docs/_product/srs/` | Complete |
 | 6 | [/wireframe](.claude/skills/wireframe/SKILL.md) | `/wireframe <feature>` | Screen list, screen flow, wireframe per screen | `docs/{feature}/wireframes/` | Skeleton |
-| 7 | [/user-story](.claude/skills/user-story/SKILL.md) | `/user-story <feature>` | User stories + acceptance criteria (Given/When/Then) | `docs/{feature}/userstories/` | Skeleton |
+| 7 | [/user-story](.claude/skills/user-story/SKILL.md) | `/user-story <feature>` | User stories + acceptance criteria (Given/When/Then) | `docs/{feature}/userstories/` | Complete |
 | 8 | [/frd](.claude/skills/frd/SKILL.md) | `/frd <feature>` | Detailed spec per function: fields, validation, messages, processing; flow / state / sequence diagrams (4c–4f) | `docs/{feature}/frd/` | Skeleton |
 | 9 | [/test-cases](.claude/skills/test-cases/SKILL.md) | `/test-cases <feature>` | Test cases + FR → US → TC traceability matrix | `docs/{feature}/test/testcases/` | Skeleton |
 

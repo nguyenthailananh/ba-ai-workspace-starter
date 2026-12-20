@@ -61,7 +61,7 @@ Frontmatter of every document: `type`, `feature`, `status` (`draft → in-review
 | `/diagram-userflow` | User flow | `docs/{feature}/diagrams/{feature}-userflow.md` | Complete |
 | `/srs` | SRS | `docs/_product/srs/` | Complete |
 | `/wireframe` | Wireframe | `docs/{feature}/wireframes/` | Skeleton |
-| `/user-story` | User Story | `docs/{feature}/userstories/` | Skeleton |
+| `/user-story` | User Story | `docs/{feature}/userstories/` | Complete |
 | `/frd` | FRD | `docs/{feature}/frd/` | Skeleton |
 | `/test-cases` | Test case | `docs/{feature}/test/testcases/` | Skeleton |
 
