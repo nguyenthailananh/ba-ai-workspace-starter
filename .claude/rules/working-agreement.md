@@ -9,6 +9,7 @@
 ## 2. Xin phép trước khi ghi
 - **Tạo file mới:** mô tả ngắn sẽ tạo file gì, chứa gì → chờ BA đồng ý.
 - **Sửa file có sẵn:** cho xem phần thay đổi → chờ BA đồng ý.
+- **Tài liệu đã `approved`:** không sửa thẳng — lập Change Request theo `.claude/rules/change-request.md` (hook chặn sửa khi chưa có CR).
 - **Hình vẽ (luồng, wireframe):** vẽ → BA sửa → vẽ lại, tối đa 3 lần; quá 3 lần thì ghi chỗ còn vướng thành câu hỏi mở.
 - **Sơ đồ:** Discovery, Product Scope, Feature List vẽ ASCII. Từ đó trở đi, mỗi loại sơ đồ có skill riêng — SRS chỉ có sơ đồ tổng (context, use case, BPMN, ERD), user flow trước wireframe, sơ đồ luồng / trạng thái / sequence thuộc FRD (`/diagram-context`, `/diagram-usecase`, `/diagram-bpmn`, `/diagram-activity`, `/diagram-swimlane`, `/diagram-sequence`, `/diagram-state`, `/diagram-erd`, `/diagram-userflow`) — chọn theo `.claude/rules/diagram-selection.md`, viết và kiểm tra theo `.claude/rules/diagram-correctness.md`, BA xem bằng HTML.
 

@@ -4,7 +4,7 @@
 
 BA documentation workspace (not code). The AI communicates in **Vietnamese**. The user is an IT BA — use business language, do not ask technical details.
 
-**Always follow:** `.claude/rules/working-agreement.md` (way of working) and `.claude/rules/bilingual-docs.md` (bilingual).
+**Always follow:** `.claude/rules/working-agreement.md` (way of working) · `.claude/rules/bilingual-docs.md` (bilingual) · `.claude/rules/change-request.md` (changing `approved` documents).
 
 ## Product
 
@@ -73,6 +73,7 @@ Frontmatter of every document: `type`, `feature`, `status` (`draft → in-review
 
 - Hook `.claude/hooks/doc-history.js` appends 1 row to `docs/_shared/history.md` + `.en.md` after each AI create/edit of `docs/**/*.md` (skipping `*.en.md`). Notes via the `DOC_NOTE` / `DOC_NOTE_EN` variables.
 - Version milestones are recorded by hand in `CHANGELOG.md` + `.en.md`, with git tag `docs-vX.Y.Z`.
+- `approved` documents are not edited directly: raise a Change Request in `docs/cr/` per `.claude/rules/change-request.md`. Hook `.claude/hooks/approved-guard.js` blocks any edit to an `approved` file without a CR.
 
 ## Git
 

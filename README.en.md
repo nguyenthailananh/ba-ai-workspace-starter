@@ -66,8 +66,10 @@ Each step is a skill; each skill reads the previous steps' output as its source.
 │   │   ├── working-agreement.md   ← how the AI works with the BA
 │   │   ├── bilingual-docs.md      ← bilingual rules
 │   │   ├── diagram-selection.md   ← choosing the diagram type and skill
-│   │   └── diagram-correctness.md ← writing, checking and keeping diagrams readable
+│   │   ├── diagram-correctness.md ← writing, checking and keeping diagrams readable
+│   │   └── change-request.md      ← changing approved documents via CR
 │   ├── hooks/doc-history.js       ← logs document history automatically
+│   ├── hooks/approved-guard.js    ← blocks edits to approved documents without a CR
 │   └── skills/                    ← 17 skills, one folder each (SKILL.md + document template)
 ├── _scripts/
 │   ├── check-before-push.sh       ← scans for copyrighted content / emails before pushing

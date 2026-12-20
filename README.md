@@ -66,8 +66,10 @@ Mỗi bước là một skill; skill sau đọc đầu ra của các bước tr�
 │   │   ├── working-agreement.md   ← cách AI làm việc với BA
 │   │   ├── bilingual-docs.md      ← quy tắc song ngữ
 │   │   ├── diagram-selection.md   ← chọn loại sơ đồ và skill vẽ
-│   │   └── diagram-correctness.md ← cách viết, kiểm tra và giữ sơ đồ dễ đọc
+│   │   ├── diagram-correctness.md ← cách viết, kiểm tra và giữ sơ đồ dễ đọc
+│   │   └── change-request.md      ← sửa tài liệu đã approved qua CR
 │   ├── hooks/doc-history.js       ← tự ghi lịch sử tài liệu
+│   ├── hooks/approved-guard.js    ← chặn sửa tài liệu approved khi chưa có CR
 │   └── skills/                    ← 17 skill, mỗi skill 1 thư mục (SKILL.md + khung tài liệu)
 ├── _scripts/
 │   ├── check-before-push.sh       ← quét nội dung bản quyền / email trước khi push

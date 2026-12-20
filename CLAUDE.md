@@ -4,7 +4,7 @@
 
 Workspace tài liệu BA (không phải code). AI trao đổi bằng **tiếng Việt**. Người dùng là IT BA — dùng ngôn ngữ nghiệp vụ, không hỏi chi tiết kỹ thuật.
 
-**Luôn tuân theo:** `.claude/rules/working-agreement.md` (cách làm việc) và `.claude/rules/bilingual-docs.md` (song ngữ).
+**Luôn tuân theo:** `.claude/rules/working-agreement.md` (cách làm việc) · `.claude/rules/bilingual-docs.md` (song ngữ) · `.claude/rules/change-request.md` (sửa tài liệu đã `approved`).
 
 ## Sản phẩm
 
@@ -73,6 +73,7 @@ Skill ở trạng thái **Khung** chưa có nội dung lõi: khi được gọi,
 
 - Hook `.claude/hooks/doc-history.js` tự ghi 1 dòng vào `docs/_shared/history.md` + `.en.md` sau mỗi lần AI tạo/sửa file `docs/**/*.md` (bỏ qua `*.en.md`). Ghi chú qua biến `DOC_NOTE` / `DOC_NOTE_EN`.
 - Mốc phiên bản ghi tay vào `CHANGELOG.md` + `.en.md`, gắn git tag `docs-vX.Y.Z`.
+- Tài liệu đã `approved` không sửa thẳng: lập Change Request trong `docs/cr/` theo `.claude/rules/change-request.md`. Hook `.claude/hooks/approved-guard.js` chặn mọi lần sửa file `approved` khi chưa có CR.
 
 ## Git
 

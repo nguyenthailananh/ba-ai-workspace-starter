@@ -223,5 +223,5 @@ Dùng mẫu câu ở chỗ mô tả **hành vi** và **lỗi** (dịch thẳng t
 ## Sau khi ghi
 
 - Sửa SRS sau này → chạy lại `/srs` (tự vào chế độ cập nhật). Sơ đồ tổng **không** tự vẽ lại — gọi lẻ skill `diagram-*`, rồi cập nhật bản ASCII trong SRS.
-- Thay đổi sau khi SRS đã `approved` → qua Change Request (`docs/cr/`).
+- Thay đổi sau khi SRS đã `approved` → qua Change Request (`docs/cr/`), theo `.claude/rules/change-request.md`; hook chặn sửa thẳng.
 - Không tự chạy bước tiếp theo của workflow.
