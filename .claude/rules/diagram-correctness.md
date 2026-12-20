@@ -104,12 +104,15 @@ Một sơ đồ có thể qua đủ 3 mức máy kiểm mà vẫn chữ chồng 
 | Thứ tự khai báo = bố cục | Mọi loại | Khai báo theo trái → phải / trên → dưới; vai trò phụ, dịch vụ ngoài khai báo cuối để nằm bên phải |
 | Phần tử dùng chung | Use case, user flow | Lặp lại ở mỗi hình cần nó, giữ nguyên mã và tên — không kéo đường sang hình khác |
 
-Script cảnh báo được một phần (context: mũi tên trùng cặp, nhãn dài, > 8 mũi tên; use case: quá nhiều use case / vai trò, khung lồng). Phần còn lại AI tự soi khi xem HTML. Khoảng cách giữa các nút (Mermaid) đặt chung trong script — không chỉnh riêng từng sơ đồ.
+Script cảnh báo được một phần (context: mũi tên trùng cặp, nhãn dài, > 8 mũi tên; use case: quá nhiều use case / vai trò, khung lồng). Phần còn lại AI tự soi khi xem HTML.
+
+Cách xếp hình Mermaid đặt chung trong script: **Mermaid 13, cấu hình mặc định** — cùng bản với mermaid.live, nên HTML phải ra hình giống hệt khi dán mã vào mermaid.live (đường góc vuông, nhãn có khung). Không thêm `%%{init}%%`, khoảng cách, `layout` hay `look` riêng cho từng sơ đồ. Hình trong HTML chồng chéo mà mermaid.live vẽ gọn → lỗi ở bản / cấu hình Mermaid trong script (kiểm `MERMAID_CDN`, `mermaid.initialize`), **không** sửa file sơ đồ.
 
 Quy tắc nào trong bảng ĐÚNG/SAI của các skill **có** trong script thì ghi "(script bắt)"; quy tắc không ghi thế là AI tự soi. Thêm quy tắc mới mà muốn máy chặn → sửa `_scripts/render-diagrams.js`, đừng chỉ viết thêm chữ.
 
 ## 5. Xem HTML
 
-- Mermaid vẽ trong trình duyệt (cần Internet để tải thư viện).
+- Mermaid vẽ trong trình duyệt bằng Mermaid 13 (cần Internet để tải thư viện) — HTML là bản chuẩn để BA duyệt. GitHub / VS Code Markdown Preview dùng bản Mermaid riêng nên bố cục có thể khác HTML; khác bố cục không phải lỗi.
+- Đối chiếu nhanh: mở https://mermaid.live, dán mã một sơ đồ — hình phải giống HTML.
 - PlantUML lấy ảnh từ server plantuml.com — nội dung sơ đồ được gửi ra ngoài; chấp nhận được vì repo public.
 - Lỗi chỉ thấy ở chỗ hiển thị (vd `<br/>` hiện thành chữ) mà script báo sạch → lỗi nằm ở chỗ hiển thị, **không** sửa file sơ đồ cho "né lỗi".

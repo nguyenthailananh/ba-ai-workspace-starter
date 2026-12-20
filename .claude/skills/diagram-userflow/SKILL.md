@@ -22,7 +22,7 @@ Nguồn chia flow **duy nhất** cho `/wireframe`: feature có những màn hìn
 
 `docs/{feature}/diagrams/{feature}-userflow.md` + `.en.md` + `.html` + `.en.html`, gồm các mục:
 
-1. **User flow tổng** — sơ đồ Mermaid
+1. **User flow tổng** — sơ đồ Mermaid; hình tổng > 12 mũi tên → thêm mục con `1.1, 1.2…` mỗi flow 1 hình nhỏ (`### 1.n Flow n — {tên}`), dòng đầu ghi "Dòng bảng chuyển màn (mục 4): …". Hình tổng giữ lại để tra cứu; mỗi hình nhỏ là phạm vi một phần của `/wireframe`
 2. **Danh sách màn hình** — `SCR-xx`, tên, mục đích 1 câu, chức năng `F`
 3. **Danh sách flow** — tên flow, các màn hình theo thứ tự
 4. **Bảng chuyển màn** — Từ `SCR` → Đến `SCR` · Hành động · Điều kiện; **mỗi mũi tên trên sơ đồ = 1 dòng**
@@ -39,7 +39,9 @@ Mã `SCR-xx` cấp ở đây; `/wireframe` dùng lại, không đánh lại.
 | Nút không phải màn hình | Thông báo nổi / hộp xác nhận: `D1{{"Xác nhận xoá?"}}` | Vẽ như một màn hình đầy đủ |
 | Mũi tên | Ghi hành động: `S01 -->|"Bấm +"| S02` | Mũi tên trần |
 | Đủ 3 loại nhánh | Chính · lỗi (`MSG-01…09`) · ngoại lệ (mất mạng, dịch vụ ngoài không trả lời, danh sách rỗng) | Chỉ vẽ nhánh suôn sẻ |
-| Gom flow | `subgraph` theo flow khi > 10 màn hình | |
+| Tách flow | Hình nhỏ riêng cho từng flow (mục 1.n), mũi tên giữ nguyên nhãn; mũi tên dùng chung lặp lại ở mỗi flow cần nó | `subgraph` dồn mọi flow vào 1 hình — nhiều mũi tên chéo qua khung, không đọc được |
+| Khớp bảng | Số mũi tên hình tổng = số dòng bảng chuyển màn; số mũi tên mỗi hình nhỏ = số dòng ghi ở đầu mục đó | Hình nhỏ thêm / bớt mũi tên so với hình tổng |
+| Điểm BA chốt khi vẽ | Ghi ở cột "Điều kiện / kết quả" của dòng liên quan: "(BA chốt YYYY-MM-DD)"; bỏ nhãn `[giả định]` | Giữ `[giả định]` sau khi BA đã chốt |
 
 ## Các bước
 

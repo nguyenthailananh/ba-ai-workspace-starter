@@ -12,7 +12,8 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
-const MERMAID_CDN = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+// Cùng bản chính với mermaid.live (v13) để hình trong HTML giống hệt khi mở trên mermaid.live
+const MERMAID_CDN = 'https://cdn.jsdelivr.net/npm/mermaid@13/dist/mermaid.esm.min.mjs';
 const PLANTUML_SERVER = 'https://www.plantuml.com/plantuml';
 
 // ---------- Thu thập file ----------
@@ -712,7 +713,7 @@ function buildHtml(file, doc, isEn) {
     '  try { mermaid = (await import("' + MERMAID_CDN + '")).default; }\n' +
     '  catch (e) { els.forEach(el => { el.className = "error"; el.textContent = ' + JSON.stringify(t.offline) + '; }); }\n' +
     '  if (mermaid) {\n' +
-    '    mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: "default", flowchart: { htmlLabels: true, nodeSpacing: 60, rankSpacing: 110, padding: 12 } });\n' +
+    '    mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: "default" });\n' +
     '    for (const el of els) {\n' +
     '      const src = el.textContent;\n' +
     '      try { const r = await mermaid.render("d" + el.dataset.i, src); el.className = "diagram"; el.innerHTML = r.svg; }\n' +
