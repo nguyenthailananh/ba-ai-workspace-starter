@@ -42,7 +42,7 @@ Each step is a skill; each skill reads the previous steps' output as its source.
 | 6 | [/wireframe](.claude/skills/wireframe/SKILL.md) | `/wireframe <feature>` | Screen list, screen flow, wireframe per screen | `docs/{feature}/wireframes/` | Skeleton |
 | 7 | [/user-story](.claude/skills/user-story/SKILL.md) | `/user-story <feature>` | User stories + acceptance criteria (Given/When/Then) | `docs/{feature}/userstories/` | Complete |
 | 8 | [/frd](.claude/skills/frd/SKILL.md) | `/frd <feature>` | Spec per function (main flow, branches / exceptions), data fields, messages, traceability; flow / state / sequence diagrams (4c–4f) | `docs/{feature}/frd/` | Complete |
-| 9 | [/test-cases](.claude/skills/test-cases/SKILL.md) | `/test-cases <feature>` | Test cases + FR → US → TC traceability matrix | `docs/{feature}/test/testcases/` | Skeleton |
+| 9 | [/test-cases](.claude/skills/test-cases/SKILL.md) | `/test-cases <feature>` | Test cases + FR → US → TC traceability matrix | `docs/{feature}/test/testcases/` | Complete |
 
 **Skeleton**: inputs, outputs and codes are defined; core content is in progress. When called, a skeleton skill tells the BA and does not write documents.
 

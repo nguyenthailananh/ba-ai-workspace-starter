@@ -63,7 +63,7 @@ Frontmatter mọi tài liệu: `type`, `feature`, `status` (`draft → in-review
 | `/wireframe` | Wireframe | `docs/{feature}/wireframes/` | Khung |
 | `/user-story` | User Story | `docs/{feature}/userstories/` | Hoàn thiện |
 | `/frd` | FRD | `docs/{feature}/frd/` | Hoàn thiện |
-| `/test-cases` | Test case | `docs/{feature}/test/testcases/` | Khung |
+| `/test-cases` | Test case | `docs/{feature}/test/testcases/` | Hoàn thiện |
 
 **Sơ đồ:** Discovery, Product Scope, Feature List vẽ ASCII. Từ đó trở đi mỗi loại sơ đồ có skill riêng (bảng trên): SRS chỉ có sơ đồ tổng (context, use case, quy trình BPMN, ERD — theo IEEE 29148); user flow vẽ sau SRS, trước wireframe; sơ đồ luồng / trạng thái / sequence của từng chức năng thuộc FRD. Chọn theo `.claude/rules/diagram-selection.md`, viết / kiểm tra theo `.claude/rules/diagram-correctness.md`; Mermaid / PlantUML, xem bằng HTML sinh từ `node _scripts/render-diagrams.js <file.md>`.
 
