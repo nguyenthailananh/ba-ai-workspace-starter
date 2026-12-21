@@ -2,7 +2,7 @@
 
 > [🇻🇳 Tiếng Việt](README.md) · 🇬🇧 English
 
-A starter kit for writing business analysis (BA) documents with **Claude Code**: 17 skills chained along the BA workflow, working rules between the AI and the BA, a hook that logs document history, every document bilingual Vietnamese – English with traceability codes throughout.
+A starter kit for writing business analysis (BA) documents with **Claude Code**: 18 skills chained along the BA workflow, working rules between the AI and the BA, a hook that logs document history, every document bilingual Vietnamese – English with traceability codes throughout.
 
 Real-world example: [Personal Finance Assistant](https://github.com/nguyenthailananh/Personal-Finance-Assistant).
 
@@ -43,6 +43,7 @@ Each step is a skill; each skill reads the previous steps' output as its source.
 | 7 | [/user-story](.claude/skills/user-story/SKILL.md) | `/user-story <feature>` | Requirements from the user's view: "As a user, I want… so that…", with acceptance criteria Given / When / Then — the conditions for "done right" | `docs/{feature}/userstories/` | Complete |
 | 8 | [/frd](.claude/skills/frd/SKILL.md) | `/frd <feature>` | Specifies each function in detail: what the user taps, what the app does step by step, where each error branches, data fields, messages; when done, asks which flow diagrams to draw (4c–4f) | `docs/{feature}/frd/` | Complete |
 | 9 | [/test-cases](.claude/skills/test-cases/SKILL.md) | `/test-cases <feature>` | Turns the FRD + user stories into test scripts for QA: what to do, with which data, what counts as a pass; covers main flow, errors, boundary values, states. Gaps are marked "Need BA input", never invented. Comes with a review HTML page | `docs/{feature}/test/testcases/` | Complete |
+| 10 | [/preview](.claude/skills/preview/SKILL.md) | `/preview [feature]` | Gathers documents into one HTML page for easy reading: contents, each document's status, real rendered diagrams (including the ASCII diagrams of Discovery / Product Scope / Feature List), FR / BR / MSG / US / TC codes clickable to jump to their definition. No feature → whole product; with a feature → that feature only, with its part of the SRS. Run any time | `docs/_product/{product}-preview.html` · `docs/{feature}/{feature}-preview.html` | Complete |
 
 **Skeleton**: inputs, outputs and codes are defined; core content is in progress. When called, a skeleton skill tells the BA and does not write documents.
 
@@ -75,10 +76,12 @@ Each step is a skill; each skill reads the previous steps' output as its source.
 │   │   └── change-request.md      ← changing approved documents via CR
 │   ├── hooks/doc-history.js       ← logs document history automatically
 │   ├── hooks/approved-guard.js    ← blocks edits to approved documents without a CR
-│   └── skills/                    ← 17 skills, one folder each (SKILL.md + document template)
+│   └── skills/                    ← 18 skills, one folder each (SKILL.md + document template)
 ├── _scripts/
 │   ├── check-before-push.sh       ← scans for copyrighted content / emails before pushing
-│   └── render-diagrams.js         ← checks diagrams + generates HTML to view them
+│   ├── render-diagrams.js         ← checks diagrams + generates HTML to view them
+│   ├── render-testcases.js        ← checks test cases + generates the review page
+│   └── render-preview.js          ← generates the one-page document viewer (/preview)
 └── docs/
     ├── _shared/                   ← glossary (terms, identifier codes), history (written by hook)
     ├── _product/                  ← project-profile, product-scope, feature-list, diagrams/, srs/

@@ -39,6 +39,9 @@ Thư mục `docs/{feature}/test/testcases/`, mỗi file có bản `.en.md`, theo
 |---|---|
 | `{feature}-testcases.md` | **File tổng:** tổng quan theo chức năng, ma trận phủ (FR → US AC → TC; nhánh FRD, dòng lỗi SRS, MSG → TC), bảng **Cần bổ sung**, câu hỏi mở |
 | `{feature}-testcases-{f}.md` | Test case của **1 chức năng F**, `{f}` = mã F dạng slug: `f1-01`, `f2-01` |
+| `{feature}-testcases.html` + `.en.html` | **Trang review cho BA** — sinh bằng `node _scripts/render-testcases.js docs/{feature}/test/testcases`, không viết tay: bảng 1 dòng / TC, bấm để mở bước; lọc theo chức năng, loại, ưu tiên, cách chạy, chưa sẵn sàng; "Cần BA cấp" tô màu; tab Cần bổ sung, tab File tổng |
+
+File `.md` là bản gốc; HTML chỉ để xem, sửa `.md` rồi sinh lại.
 
 Cập nhật kèm (cả 2 bản): cột "Test case" ở `feature-list.md` mục 4 (✅ đủ TC, không còn TC chưa sẵn sàng · ◐ còn TC chưa sẵn sàng / chưa viết hết); mã `TC-xxx` vào bảng mã của `glossary.md` (lần chạy đầu).
 
@@ -145,16 +148,26 @@ Không viết TC "cho đủ": 2 TC cùng thao tác, cùng kết quả → gộp.
 
 **Xin duyệt** bằng lời văn ngắn: tạo / sửa file nào (mỗi file 2 bản); số TC theo loại, theo ưu tiên, `Tay` / `Tự động được`; số TC chưa sẵn sàng; `Q` mới; feature-list, glossary. Chờ `Y`. Ghi VI + EN cùng lượt.
 
-### Bước 4 — Báo xong
+### Bước 4 — Kiểm bằng script, báo xong
 
+- Chạy `node _scripts/render-testcases.js docs/{feature}/test/testcases` — kiểm và sinh HTML cả 2 bản. Script bắt: trùng mã TC, thiếu dòng trong bảng thông tin, không có bước / quá 5 bước, còn chỗ giữ chỗ `<…>` / `{…}`, câu `MSG-xx "…"` khác nguyên văn SRS, "Cần BA cấp" lệch cột Sẵn sàng. Có ❌ → tự sửa, chạy lại tối đa 2 lần; vẫn lỗi → báo BA, chỉ rõ dòng.
 - Kiểm song ngữ (`bilingual-docs.md`): mỗi file cùng số heading, số dòng bảng, số TC.
-- Báo: đường dẫn file; số TC theo loại / ưu tiên / cách chạy; TC chưa sẵn sàng + thiếu gì; `Q` mới.
+- Báo: đường dẫn file + **đường dẫn HTML để BA review**; kết quả script (lỗi / cảnh báo); số TC theo loại / ưu tiên / cách chạy; TC chưa sẵn sàng + thiếu gì; `Q` mới. Nói rõ mức nghiệp vụ (đủ nhánh, kết quả đúng) máy không kiểm — BA xác nhận trên HTML.
 - Dò lan (`working-agreement.md` mục 5): chỗ thiếu căn cứ phát hiện khi viết TC thường là lỗ hổng của FRD / SRS → liệt kê, đề xuất skill sửa.
 - Gợi ý bước tiếp — **không tự chạy**.
 
 ## Bản EN
 
 Cùng số file, cùng mã TC, cùng thứ tự bước. Thao tác và kết quả dịch sang tiếng Anh; **tên nút, tên màn, câu thông báo, dữ liệu test giữ tiếng Việt** kèm bản dịch trong ngoặc: `Tap "Lưu" (Save)`, `MSG-01 "Vui lòng nhập số tiền" (Please enter an amount)`. Loại / Ưu tiên / Cách chạy / Sẵn sàng dịch: Happy · Error · Boundary · State · Non-functional; High · Medium · Low; Manual · Automatable; Yes · No — {…}.
+
+Tên dòng / cột cố định (script đọc theo đúng các chữ này):
+
+| VI | EN |
+|---|---|
+| `Mục` \| `Nội dung` | `Item` \| `Content` |
+| Mục đích · Loại · Ưu tiên · Cách chạy · Điều kiện trước · Truy vết · Sẵn sàng | Purpose · Type · Priority · Run · Preconditions · Trace · Ready |
+| `Bước` \| `Thao tác` \| `Dữ liệu` \| `Kết quả mong đợi` | `Step` \| `Action` \| `Data` \| `Expected result` |
+| `Cần BA cấp: …` | `Need BA input: …` |
 
 ## Không làm
 

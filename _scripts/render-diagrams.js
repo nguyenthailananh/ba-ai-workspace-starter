@@ -790,4 +790,5 @@ function main() {
   if (errors) process.exitCode = 1;
 }
 
-main();
+if (require.main === module) main();
+module.exports = { parseDoc: parseDoc, parseBpmn: parseBpmn, bpmnXml: bpmnXml, plantumlEncode: plantumlEncode, MERMAID_CDN: MERMAID_CDN, PLANTUML_SERVER: PLANTUML_SERVER, BPMN_CDN: BPMN_CDN };

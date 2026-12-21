@@ -20,6 +20,7 @@ sources:
 
 # {Tên feature} — Test Cases
 
+> Xem dạng bảng để review: [{feature}-testcases.html]({feature}-testcases.html) — sinh bằng `node _scripts/render-testcases.js docs/{feature}/test/testcases`.
 > Điều kiện chung cho mọi TC: {đã đăng nhập (Q-01 nếu chưa chốt), có mạng, … — chỉ ghi điều chung, điều riêng ở từng TC}.
 > Nguồn: FRD cập nhật {ngày} · user story cập nhật {ngày}.
 

@@ -64,8 +64,13 @@ Frontmatter mọi tài liệu: `type`, `feature`, `status` (`draft → in-review
 | `/user-story` | User Story | `docs/{feature}/userstories/` | Hoàn thiện |
 | `/frd` | FRD | `docs/{feature}/frd/` | Hoàn thiện |
 | `/test-cases` | Test case | `docs/{feature}/test/testcases/` | Hoàn thiện |
+| `/preview` | Xem tài liệu (bất cứ lúc nào) | `docs/_product/{product}-preview.html` (không ghi feature) · `docs/{feature}/{feature}-preview.html` | Hoàn thiện |
 
 **Sơ đồ:** Discovery, Product Scope, Feature List vẽ ASCII. Từ đó trở đi mỗi loại sơ đồ có skill riêng (bảng trên): SRS chỉ có sơ đồ tổng (context, use case, quy trình BPMN, ERD — theo IEEE 29148); user flow vẽ sau SRS, trước wireframe; sơ đồ luồng / trạng thái / sequence của từng chức năng thuộc FRD. Chọn theo `.claude/rules/diagram-selection.md`, viết / kiểm tra theo `.claude/rules/diagram-correctness.md`; Mermaid / PlantUML, xem bằng HTML sinh từ `node _scripts/render-diagrams.js <file.md>`.
+
+**Xem tổng thể:** `/preview` (cả sản phẩm) hoặc `/preview <feature>` sinh 1 trang HTML gom mọi tài liệu — mục lục, sơ đồ vẽ thật (không còn ASCII), mã truy vết bấm được (`node _scripts/render-preview.js [feature]`).
+
+**Test case:** review bằng HTML sinh từ `node _scripts/render-testcases.js docs/{feature}/test/testcases` (bảng lọc được, bấm để mở bước; đồng thời kiểm mã trùng, số bước, câu thông báo khớp SRS).
 
 Skill ở trạng thái **Khung** chưa có nội dung lõi: khi được gọi, báo BA và không tự viết tài liệu. Mỗi skill đọc đầu ra của các bước trước (xem mục "Đầu vào" trong `SKILL.md`).
 

@@ -2,7 +2,7 @@
 
 > 🇻🇳 Tiếng Việt · [🇬🇧 English](README.en.md)
 
-Bộ khung để làm tài liệu phân tích nghiệp vụ (BA) cùng **Claude Code**: 17 skill nối nhau theo quy trình BA, quy tắc làm việc giữa AI và BA, hook tự ghi lịch sử tài liệu, mọi tài liệu song ngữ Việt – Anh và có mã truy vết xuyên suốt.
+Bộ khung để làm tài liệu phân tích nghiệp vụ (BA) cùng **Claude Code**: 18 skill nối nhau theo quy trình BA, quy tắc làm việc giữa AI và BA, hook tự ghi lịch sử tài liệu, mọi tài liệu song ngữ Việt – Anh và có mã truy vết xuyên suốt.
 
 Ví dụ dùng thực tế: [Personal Finance Assistant](https://github.com/nguyenthailananh/Personal-Finance-Assistant).
 
@@ -43,6 +43,7 @@ Mỗi bước là một skill; skill sau đọc đầu ra của các bước tr�
 | 7 | [/user-story](.claude/skills/user-story/SKILL.md) | `/user-story <feature>` | Yêu cầu theo góc nhìn người dùng: "Là người dùng, tôi muốn… để…", kèm tiêu chí chấp nhận Given / When / Then — điều kiện để coi là làm đúng | `docs/{feature}/userstories/` | Hoàn thiện |
 | 8 | [/frd](.claude/skills/frd/SKILL.md) | `/frd <feature>` | Đặc tả từng chức năng thật chi tiết: bấm gì, app làm gì từng bước, lỗi ở bước nào rẽ đi đâu, trường dữ liệu, câu thông báo; viết xong hỏi muốn vẽ sơ đồ luồng nào (4c–4f) | `docs/{feature}/frd/` | Hoàn thiện |
 | 9 | [/test-cases](.claude/skills/test-cases/SKILL.md) | `/test-cases <feature>` | Biến FRD + user story thành kịch bản kiểm thử cho QA: làm gì, dữ liệu nào, thấy gì thì đạt; phủ luồng chính, lỗi, giá trị biên, trạng thái. Chỗ thiếu căn cứ ghi "Cần BA cấp", không bịa. Kèm trang HTML để review | `docs/{feature}/test/testcases/` | Hoàn thiện |
+| 10 | [/preview](.claude/skills/preview/SKILL.md) | `/preview [feature]` | Gom tài liệu thành 1 trang HTML để đọc liền mạch: mục lục, trạng thái từng tài liệu, sơ đồ vẽ thật (cả sơ đồ ASCII của Discovery / Product Scope / Feature List), mã FR / BR / MSG / US / TC bấm được để nhảy tới chỗ định nghĩa. Không ghi feature → cả sản phẩm; ghi feature → chỉ feature đó, kèm phần SRS của nó. Chạy bất cứ lúc nào | `docs/_product/{product}-preview.html` · `docs/{feature}/{feature}-preview.html` | Hoàn thiện |
 
 **Khung**: đã định nghĩa đầu vào, đầu ra, mã định danh; nội dung lõi đang xây dựng. Khi được gọi, skill khung báo BA và không tự viết tài liệu.
 
@@ -75,10 +76,12 @@ Mỗi bước là một skill; skill sau đọc đầu ra của các bước tr�
 │   │   └── change-request.md      ← sửa tài liệu đã approved qua CR
 │   ├── hooks/doc-history.js       ← tự ghi lịch sử tài liệu
 │   ├── hooks/approved-guard.js    ← chặn sửa tài liệu approved khi chưa có CR
-│   └── skills/                    ← 17 skill, mỗi skill 1 thư mục (SKILL.md + khung tài liệu)
+│   └── skills/                    ← 18 skill, mỗi skill 1 thư mục (SKILL.md + khung tài liệu)
 ├── _scripts/
 │   ├── check-before-push.sh       ← quét nội dung bản quyền / email trước khi push
-│   └── render-diagrams.js         ← kiểm tra sơ đồ + sinh HTML để xem
+│   ├── render-diagrams.js         ← kiểm tra sơ đồ + sinh HTML để xem
+│   ├── render-testcases.js        ← kiểm tra test case + sinh trang review
+│   └── render-preview.js          ← sinh trang xem tài liệu gom một chỗ (/preview)
 └── docs/
     ├── _shared/                   ← glossary (thuật ngữ, mã định danh), history (hook tự ghi)
     ├── _product/                  ← project-profile, product-scope, feature-list, diagrams/, srs/
