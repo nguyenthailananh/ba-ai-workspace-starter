@@ -26,25 +26,30 @@ Mỗi bước là một skill; skill sau đọc đầu ra của các bước tr�
 
 | # | Skill (mô tả) | Cách dùng | Làm gì | Đầu ra lưu tại | Trạng thái |
 |---|---|---|---|---|---|
-| 1 | [/feature-discovery](.claude/skills/feature-discovery/SKILL.md) | `/feature-discovery <feature hoặc ý tưởng>` | Làm rõ một feature qua 6 vòng "đề xuất trước, hỏi sau" | `docs/{feature}/discovery/` | Hoàn thiện |
-| 2 | [/product-scope](.claude/skills/product-scope/SKILL.md) | `/product-scope` | Tổng hợp các Discovery Note thành module, phạm vi, luồng tổng cấp sản phẩm | `docs/_product/product-scope.md` | Hoàn thiện |
-| 3 | [/feature-list](.claude/skills/feature-list/SKILL.md) | `/feature-list` | Cây Module → Nhóm → Chức năng (mã F1.01), ưu tiên, phụ thuộc, tiến độ tài liệu, hành trình người dùng | `docs/_product/feature-list.md` | Hoàn thiện |
-| 4a | [/diagram-context](.claude/skills/diagram-context/SKILL.md) | `/diagram-context` | Bối cảnh sản phẩm + luồng giữa các module (Mermaid) | `docs/_product/diagrams/{product}-context.md` | Hoàn thiện |
-| 4b | [/diagram-usecase](.claude/skills/diagram-usecase/SKILL.md) | `/diagram-usecase` | Ai làm được việc gì, include / extend (PlantUML) | `docs/_product/diagrams/{product}-usecase.md` | Hoàn thiện |
-| 4c | [/diagram-activity](.claude/skills/diagram-activity/SKILL.md) | `/diagram-activity <feature>` | Luồng 1–2 vai trò có rẽ nhánh (Mermaid) | `docs/{feature}/diagrams/{feature}-flows.md` | Hoàn thiện |
-| 4d | [/diagram-swimlane](.claude/skills/diagram-swimlane/SKILL.md) | `/diagram-swimlane <feature>` | Luồng ≥ 3 vai trò, mỗi vai trò 1 cột (PlantUML) | `docs/{feature}/diagrams/{feature}-flows.md` | Hoàn thiện |
-| 4e | [/diagram-sequence](.claude/skills/diagram-sequence/SKILL.md) | `/diagram-sequence <feature>` | Trao đổi theo thời gian với dịch vụ ngoài (Mermaid) | `docs/{feature}/diagrams/{feature}-flows.md` | Hoàn thiện |
-| 4f | [/diagram-state](.claude/skills/diagram-state/SKILL.md) | `/diagram-state <feature>` | Vòng đời trạng thái của một đối tượng (Mermaid) | `docs/{feature}/diagrams/{feature}-states.md` | Hoàn thiện |
-| 4g | [/diagram-erd](.claude/skills/diagram-erd/SKILL.md) | `/diagram-erd` | Nhóm thông tin cả sản phẩm lưu và quan hệ (Mermaid) — 1 ERD chung | `docs/_product/diagrams/{product}-erd.md` | Hoàn thiện |
-| 4h | [/diagram-userflow](.claude/skills/diagram-userflow/SKILL.md) | `/diagram-userflow <feature>` | Màn hình, chuyển màn, chia flow cho wireframe (Mermaid) | `docs/{feature}/diagrams/{feature}-userflow.md` | Hoàn thiện |
-| 4i | [/diagram-bpmn](.claude/skills/diagram-bpmn/SKILL.md) | `/diagram-bpmn` | Quy trình nghiệp vụ tổng qua các vai trò, chuẩn BPMN 2.0, tải được file .bpmn | `docs/_product/diagrams/{product}-process.md` | Hoàn thiện |
-| 5 | [/srs](.claude/skills/srs/SKILL.md) | `/srs [module]` | Đặc tả yêu cầu chung cho cả sản phẩm (IEEE 29148): FR theo mẫu "Khi / Nếu", NFR đo được, lỗi & ngoại lệ, truy vết. Đầu buổi hỏi module nào viết chi tiết; ghi SRS xong hỏi muốn tạo sơ đồ tổng nào rồi gọi skill tương ứng, nhúng bản ASCII + link HTML | `docs/_product/srs/` | Hoàn thiện |
-| 6 | [/wireframe](.claude/skills/wireframe/SKILL.md) | `/wireframe <feature>` | Danh sách màn hình, chuyển màn hình, wireframe từng màn hình | `docs/{feature}/wireframes/` | Khung |
-| 7 | [/user-story](.claude/skills/user-story/SKILL.md) | `/user-story <feature>` | User story + tiêu chí chấp nhận (Given/When/Then) | `docs/{feature}/userstories/` | Hoàn thiện |
-| 8 | [/frd](.claude/skills/frd/SKILL.md) | `/frd <feature>` | Đặc tả từng chức năng (luồng chính, rẽ nhánh / ngoại lệ), trường dữ liệu, thông báo, truy vết; sơ đồ luồng / trạng thái / sequence (4c–4f) | `docs/{feature}/frd/` | Hoàn thiện |
-| 9 | [/test-cases](.claude/skills/test-cases/SKILL.md) | `/test-cases <feature>` | Test case + ma trận truy vết FR → US → TC | `docs/{feature}/test/testcases/` | Hoàn thiện |
+| 1 | [/feature-discovery](.claude/skills/feature-discovery/SKILL.md) | `/feature-discovery <feature hoặc ý tưởng>` | Đào sâu ý tưởng một module trước khi viết yêu cầu: ai dùng, vấn đề gì, đối thủ làm sao, quy tắc nào, điều gì chưa rõ. AI đề xuất trước, BA sửa qua 6 vòng | `docs/{feature}/discovery/` | Hoàn thiện |
+| 2 | [/product-scope](.claude/skills/product-scope/SKILL.md) | `/product-scope` | Nhìn cả sản phẩm: có mấy module, mỗi module làm gì / không làm gì, các module nối nhau thế nào | `docs/_product/product-scope.md` | Hoàn thiện |
+| 3 | [/feature-list](.claude/skills/feature-list/SKILL.md) | `/feature-list` | Chia từng module thành chức năng có mã (F1.01…), xếp ưu tiên Must / Should / Could, ghi phụ thuộc, theo dõi chức năng nào đã có tài liệu gì | `docs/_product/feature-list.md` | Hoàn thiện |
+| 4a | [/diagram-context](.claude/skills/diagram-context/SKILL.md) | `/diagram-context` | Sản phẩm ở giữa, xung quanh là người dùng và dịch vụ ngoài; mũi tên ghi trao đổi gì, kèm luồng giữa các module | `docs/_product/diagrams/{product}-context.md` | Hoàn thiện |
+| 4b | [/diagram-usecase](.claude/skills/diagram-usecase/SKILL.md) | `/diagram-usecase` | Ai làm được việc gì với sản phẩm | `docs/_product/diagrams/{product}-usecase.md` | Hoàn thiện |
+| 4c | [/diagram-activity](.claude/skills/diagram-activity/SKILL.md) | `/diagram-activity <feature>` | Luồng một chức năng có rẽ nhánh (1–2 vai trò) | `docs/{feature}/diagrams/{feature}-flows.md` | Hoàn thiện |
+| 4d | [/diagram-swimlane](.claude/skills/diagram-swimlane/SKILL.md) | `/diagram-swimlane <feature>` | Luồng chia làn khi có từ 3 bên tham gia (vd người dùng, app, dịch vụ ngoài, lịch tự động) | `docs/{feature}/diagrams/{feature}-flows.md` | Hoàn thiện |
+| 4e | [/diagram-sequence](.claude/skills/diagram-sequence/SKILL.md) | `/diagram-sequence <feature>` | Trao đổi theo thời gian giữa app và dịch vụ ngoài: gửi gì, chờ bao lâu, hết giờ / lỗi thì sao | `docs/{feature}/diagrams/{feature}-flows.md` | Hoàn thiện |
+| 4f | [/diagram-state](.claude/skills/diagram-state/SKILL.md) | `/diagram-state <feature>` | Các trạng thái của một đối tượng và chuyển nào được / bị cấm (vd đơn hàng: Chờ thanh toán → Đã giao / Đã huỷ) | `docs/{feature}/diagrams/{feature}-states.md` | Hoàn thiện |
+| 4g | [/diagram-erd](.claude/skills/diagram-erd/SKILL.md) | `/diagram-erd` | Sản phẩm lưu những nhóm thông tin nào, liên quan nhau ra sao (vd 1 khách hàng có nhiều đơn hàng) — 1 sơ đồ chung | `docs/_product/diagrams/{product}-erd.md` | Hoàn thiện |
+| 4h | [/diagram-userflow](.claude/skills/diagram-userflow/SKILL.md) | `/diagram-userflow <feature>` | Các màn hình của một module và cách chuyển giữa chúng, kể cả khi lỗi; chia sẵn từng flow để vẽ wireframe | `docs/{feature}/diagrams/{feature}-userflow.md` | Hoàn thiện |
+| 4i | [/diagram-bpmn](.claude/skills/diagram-bpmn/SKILL.md) | `/diagram-bpmn` | Quy trình nghiệp vụ chuẩn BPMN: làn theo vai trò, bước, chỗ rẽ nhánh; tải được file .bpmn mở bằng Camunda / Bizagi | `docs/_product/diagrams/{product}-process.md` | Hoàn thiện |
+| 5 | [/srs](.claude/skills/srs/SKILL.md) | `/srs [module]` | Đặc tả yêu cầu chung cho cả sản phẩm: hệ thống phải làm gì (FR), chạy tốt cỡ nào (NFR), quy tắc, lỗi, câu thông báo. Đầu buổi hỏi module nào viết chi tiết; viết xong hỏi muốn vẽ sơ đồ tổng nào | `docs/_product/srs/` | Hoàn thiện |
+| 6 | [/wireframe](.claude/skills/wireframe/SKILL.md) | `/wireframe <feature>` | Vẽ khung từng màn hình theo các flow ở user flow | `docs/{feature}/wireframes/` | Khung |
+| 7 | [/user-story](.claude/skills/user-story/SKILL.md) | `/user-story <feature>` | Yêu cầu theo góc nhìn người dùng: "Là người dùng, tôi muốn… để…", kèm tiêu chí chấp nhận Given / When / Then — điều kiện để coi là làm đúng | `docs/{feature}/userstories/` | Hoàn thiện |
+| 8 | [/frd](.claude/skills/frd/SKILL.md) | `/frd <feature>` | Đặc tả từng chức năng thật chi tiết: bấm gì, app làm gì từng bước, lỗi ở bước nào rẽ đi đâu, trường dữ liệu, câu thông báo; viết xong hỏi muốn vẽ sơ đồ luồng nào (4c–4f) | `docs/{feature}/frd/` | Hoàn thiện |
+| 9 | [/test-cases](.claude/skills/test-cases/SKILL.md) | `/test-cases <feature>` | Biến FRD + user story thành kịch bản kiểm thử cho QA: làm gì, dữ liệu nào, thấy gì thì đạt; phủ luồng chính, lỗi, giá trị biên, trạng thái. Chỗ thiếu căn cứ ghi "Cần BA cấp", không bịa. Kèm trang HTML để review | `docs/{feature}/test/testcases/` | Hoàn thiện |
 
 **Khung**: đã định nghĩa đầu vào, đầu ra, mã định danh; nội dung lõi đang xây dựng. Khi được gọi, skill khung báo BA và không tự viết tài liệu.
+
+**Chạy ngầm, không phải lệnh:**
+- **Change Request** — tài liệu đã `approved` không sửa thẳng; phải lập CR ghi đổi gì, vì sao, ảnh hưởng tới đâu. Máy tự chặn nếu sửa khi chưa có CR.
+- **Lịch sử tài liệu** — mỗi lần AI tạo / sửa tài liệu, máy tự ghi 1 dòng vào `docs/_shared/history.md`.
+- **Phiên bản** — chốt một bộ tài liệu thì ghi mốc vào `CHANGELOG.md` và gắn git tag `docs-vX.Y.Z` để giữ đúng bản đã chốt.
 
 ## 2. Bắt đầu dự án mới
 

@@ -26,25 +26,30 @@ Each step is a skill; each skill reads the previous steps' output as its source.
 
 | # | Skill (spec) | Usage | What it does | Output saved to | Status |
 |---|---|---|---|---|---|
-| 1 | [/feature-discovery](.claude/skills/feature-discovery/SKILL.md) | `/feature-discovery <feature or idea>` | Clarifies one feature in 6 "propose first, ask later" rounds | `docs/{feature}/discovery/` | Complete |
-| 2 | [/product-scope](.claude/skills/product-scope/SKILL.md) | `/product-scope` | Consolidates Discovery Notes into product-level modules, scope, end-to-end flow | `docs/_product/product-scope.md` | Complete |
-| 3 | [/feature-list](.claude/skills/feature-list/SKILL.md) | `/feature-list` | Module → Group → Function tree (code F1.01), priority, dependencies, documentation progress, user journey | `docs/_product/feature-list.md` | Complete |
-| 4a | [/diagram-context](.claude/skills/diagram-context/SKILL.md) | `/diagram-context` | Product context + flow between modules (Mermaid) | `docs/_product/diagrams/{product}-context.md` | Complete |
-| 4b | [/diagram-usecase](.claude/skills/diagram-usecase/SKILL.md) | `/diagram-usecase` | Who can do what, include / extend (PlantUML) | `docs/_product/diagrams/{product}-usecase.md` | Complete |
-| 4c | [/diagram-activity](.claude/skills/diagram-activity/SKILL.md) | `/diagram-activity <feature>` | Flow with 1–2 roles and branches (Mermaid) | `docs/{feature}/diagrams/{feature}-flows.md` | Complete |
-| 4d | [/diagram-swimlane](.claude/skills/diagram-swimlane/SKILL.md) | `/diagram-swimlane <feature>` | Flow with ≥ 3 roles, one lane each (PlantUML) | `docs/{feature}/diagrams/{feature}-flows.md` | Complete |
-| 4e | [/diagram-sequence](.claude/skills/diagram-sequence/SKILL.md) | `/diagram-sequence <feature>` | Time-ordered exchange with external services (Mermaid) | `docs/{feature}/diagrams/{feature}-flows.md` | Complete |
-| 4f | [/diagram-state](.claude/skills/diagram-state/SKILL.md) | `/diagram-state <feature>` | State lifecycle of one object (Mermaid) | `docs/{feature}/diagrams/{feature}-states.md` | Complete |
-| 4g | [/diagram-erd](.claude/skills/diagram-erd/SKILL.md) | `/diagram-erd` | Information groups stored by the whole product and their relationships (Mermaid) — 1 shared ERD | `docs/_product/diagrams/{product}-erd.md` | Complete |
-| 4h | [/diagram-userflow](.claude/skills/diagram-userflow/SKILL.md) | `/diagram-userflow <feature>` | Screens, transitions, flow split for wireframes (Mermaid) | `docs/{feature}/diagrams/{feature}-userflow.md` | Complete |
-| 4i | [/diagram-bpmn](.claude/skills/diagram-bpmn/SKILL.md) | `/diagram-bpmn` | Product-level business process across roles, BPMN 2.0, downloadable .bpmn file | `docs/_product/diagrams/{product}-process.md` | Complete |
-| 5 | [/srs](.claude/skills/srs/SKILL.md) | `/srs [module]` | Shared requirements specification for the whole product (IEEE 29148): FRs in "When / If" form, measurable NFRs, errors & exceptions, traceability. Asks at the start which modules are detailed; after writing the SRS, asks which overview diagrams to create, calls the matching skills and embeds ASCII summaries + HTML links | `docs/_product/srs/` | Complete |
-| 6 | [/wireframe](.claude/skills/wireframe/SKILL.md) | `/wireframe <feature>` | Screen list, screen flow, wireframe per screen | `docs/{feature}/wireframes/` | Skeleton |
-| 7 | [/user-story](.claude/skills/user-story/SKILL.md) | `/user-story <feature>` | User stories + acceptance criteria (Given/When/Then) | `docs/{feature}/userstories/` | Complete |
-| 8 | [/frd](.claude/skills/frd/SKILL.md) | `/frd <feature>` | Spec per function (main flow, branches / exceptions), data fields, messages, traceability; flow / state / sequence diagrams (4c–4f) | `docs/{feature}/frd/` | Complete |
-| 9 | [/test-cases](.claude/skills/test-cases/SKILL.md) | `/test-cases <feature>` | Test cases + FR → US → TC traceability matrix | `docs/{feature}/test/testcases/` | Complete |
+| 1 | [/feature-discovery](.claude/skills/feature-discovery/SKILL.md) | `/feature-discovery <feature or idea>` | Digs into a module's idea before writing requirements: who uses it, what problem, how competitors do it, which rules, what is still unclear. The AI proposes first, the BA corrects over 6 rounds | `docs/{feature}/discovery/` | Complete |
+| 2 | [/product-scope](.claude/skills/product-scope/SKILL.md) | `/product-scope` | Looks at the whole product: how many modules, what each does / does not do, how modules connect | `docs/_product/product-scope.md` | Complete |
+| 3 | [/feature-list](.claude/skills/feature-list/SKILL.md) | `/feature-list` | Splits each module into coded functions (F1.01…), ranks them Must / Should / Could, records dependencies, tracks which documents each function has | `docs/_product/feature-list.md` | Complete |
+| 4a | [/diagram-context](.claude/skills/diagram-context/SKILL.md) | `/diagram-context` | The product in the middle, users and external services around it; arrows say what is exchanged, plus flows between modules | `docs/_product/diagrams/{product}-context.md` | Complete |
+| 4b | [/diagram-usecase](.claude/skills/diagram-usecase/SKILL.md) | `/diagram-usecase` | Who can do what with the product | `docs/_product/diagrams/{product}-usecase.md` | Complete |
+| 4c | [/diagram-activity](.claude/skills/diagram-activity/SKILL.md) | `/diagram-activity <feature>` | Flow of one function with branches (1–2 roles) | `docs/{feature}/diagrams/{feature}-flows.md` | Complete |
+| 4d | [/diagram-swimlane](.claude/skills/diagram-swimlane/SKILL.md) | `/diagram-swimlane <feature>` | Flow split into lanes when 3 or more parties take part (e.g. user, app, external service, scheduler) | `docs/{feature}/diagrams/{feature}-flows.md` | Complete |
+| 4e | [/diagram-sequence](.claude/skills/diagram-sequence/SKILL.md) | `/diagram-sequence <feature>` | Exchanges over time between the app and an external service: what is sent, how long to wait, what happens on timeout / error | `docs/{feature}/diagrams/{feature}-flows.md` | Complete |
+| 4f | [/diagram-state](.claude/skills/diagram-state/SKILL.md) | `/diagram-state <feature>` | An object's states and which transitions are allowed / forbidden (e.g. an order: Awaiting payment → Delivered / Cancelled) | `docs/{feature}/diagrams/{feature}-states.md` | Complete |
+| 4g | [/diagram-erd](.claude/skills/diagram-erd/SKILL.md) | `/diagram-erd` | Which groups of information the product stores and how they relate (e.g. one customer has many orders) — one shared diagram | `docs/_product/diagrams/{product}-erd.md` | Complete |
+| 4h | [/diagram-userflow](.claude/skills/diagram-userflow/SKILL.md) | `/diagram-userflow <feature>` | A module's screens and how users move between them, including on errors; pre-split into flows for wireframing | `docs/{feature}/diagrams/{feature}-userflow.md` | Complete |
+| 4i | [/diagram-bpmn](.claude/skills/diagram-bpmn/SKILL.md) | `/diagram-bpmn` | Business process in BPMN: lanes per role, steps, decision points; downloadable .bpmn file opens in Camunda / Bizagi | `docs/_product/diagrams/{product}-process.md` | Complete |
+| 5 | [/srs](.claude/skills/srs/SKILL.md) | `/srs [module]` | Requirements spec for the whole product: what the system must do (FR), how well (NFR), rules, errors, messages. Asks first which module to detail; when done, asks which product-level diagrams to draw | `docs/_product/srs/` | Complete |
+| 6 | [/wireframe](.claude/skills/wireframe/SKILL.md) | `/wireframe <feature>` | Draws each screen's layout following the user flow's flows | `docs/{feature}/wireframes/` | Skeleton |
+| 7 | [/user-story](.claude/skills/user-story/SKILL.md) | `/user-story <feature>` | Requirements from the user's view: "As a user, I want… so that…", with acceptance criteria Given / When / Then — the conditions for "done right" | `docs/{feature}/userstories/` | Complete |
+| 8 | [/frd](.claude/skills/frd/SKILL.md) | `/frd <feature>` | Specifies each function in detail: what the user taps, what the app does step by step, where each error branches, data fields, messages; when done, asks which flow diagrams to draw (4c–4f) | `docs/{feature}/frd/` | Complete |
+| 9 | [/test-cases](.claude/skills/test-cases/SKILL.md) | `/test-cases <feature>` | Turns the FRD + user stories into test scripts for QA: what to do, with which data, what counts as a pass; covers main flow, errors, boundary values, states. Gaps are marked "Need BA input", never invented. Comes with a review HTML page | `docs/{feature}/test/testcases/` | Complete |
 
 **Skeleton**: inputs, outputs and codes are defined; core content is in progress. When called, a skeleton skill tells the BA and does not write documents.
+
+**Running in the background, not commands:**
+- **Change Request** — `approved` documents are not edited directly; a CR records what changes, why and what it affects. Edits without a CR are blocked automatically.
+- **Document history** — each time the AI creates / edits a document, one line is logged to `docs/_shared/history.md` automatically.
+- **Versions** — when a document set is finalised, a milestone goes into `CHANGELOG.md` with a git tag `docs-vX.Y.Z` that keeps the exact finalised version.
 
 ## 2. Starting a new project
 
