@@ -193,33 +193,17 @@ function inlineAscii(body, src) {
   });
 }
 
-// Cây ASCII (├── / └──) → Mermaid flowchart LR, để trang không còn sơ đồ dạng chữ.
-function treeAscii(body) {
-  return body.replace(/^```[ \t]*(?:text)?[ \t]*\n([\s\S]*?)^```[ \t]*$/gm, function (all, inner) {
-    const lines = inner.split('\n').filter(function (l) { return l.trim(); });
-    if (lines.length < 3 || /[├└]/.test(lines[0])) return all;
-    if (!lines.slice(1).every(function (l) { return /^[│ \t]*[├└]── /.test(l); })) return all;
-    const lab = function (s) { return s.trim().replace(/"/g, "'").split(/\s{2,}/).join('<br/>'); };
-    const out = ['```mermaid', 'flowchart LR', '    n0["' + lab(lines[0]) + '"]'];
-    const stack = ['n0'];
-    lines.slice(1).forEach(function (l, i) {
-      const k = l.search(/[├└]── /);
-      const depth = Math.round(k / 4) + 1;
-      const id = 'n' + (i + 1);
-      out.push('    ' + id + '["' + lab(l.slice(k + 4)) + '"]');
-      out.push('    ' + stack[depth - 1] + ' --> ' + id);
-      stack[depth] = id; stack.length = depth + 1;
-    });
-    out.push('```');
-    return out.join('\n');
-  });
+// Cây ASCII (├── / └──, vd cây chức năng) là danh sách phân cấp, không phải sơ đồ — giữ nguyên dạng chữ.
+function isTree(inner) {
+  const lines = inner.split('\n').filter(function (l) { return l.trim(); });
+  return lines.length >= 3 && !/[├└]/.test(lines[0]) && lines.slice(1).every(function (l) { return /^[│ \t]*[├└]── /.test(l); });
 }
 
 // Khối ``` không ngôn ngữ còn ký tự vẽ khung → sơ đồ ASCII chưa có bản vẽ thật.
 function asciiLeft(body) {
   const left = [];
   body.replace(/^```[ \t]*(?:text)?[ \t]*\n([\s\S]*?)^```[ \t]*$/gm, function (all, inner, off) {
-    if (/[─│┌┐└┘├┤▼►◄▲]/.test(inner)) left.push(inner.split('\n')[0].trim().slice(0, 40));
+    if (!isTree(inner) && /[─│┌┐└┘├┤▼►◄▲]/.test(inner)) left.push(inner.split('\n')[0].trim().slice(0, 40));
     return all;
   });
   return left;
@@ -245,7 +229,6 @@ function buildPage(opts) {
     if (d.transform) body = d.transform(body);
     const base = src || d.base;
     if (base) body = inlineAscii(body, base);
-    body = treeAscii(body);
     asciiLeft(body).forEach(function (h) { ascii.push(path.relative(ROOT, base || '').replace(/\\/g, '/') + ' — "' + h + '"'); });
     if (base) {
       const htmlFile = base.replace(/\.md$/, '.html');
