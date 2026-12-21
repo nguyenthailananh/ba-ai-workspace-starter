@@ -288,6 +288,11 @@ function lintMermaid(b, docType) {
   else if (b.kind === 'erDiagram') lintEr(lines, b.line, out);
   else if (b.kind === 'mindmap') lintMindmap(lines, b.line, out);
   if (docType === 'diagram-context' && b.kind === 'flowchart') lintContextLayout(lines, b.line, out);
+  if ((docType === 'diagram-flows' || docType === 'diagram-userflow') && b.kind === 'flowchart') {
+    const code = lines.join('\n');
+    if (!/shape:\s*sm-circ/.test(code)) issue(out, 'warn', 'struct', b.line, 'Thiếu điểm bắt đầu chuẩn UML (chấm đen ●)', 'thêm: BD@{ shape: sm-circ } + style BD fill:#222,stroke:#222, rồi BD --> {bước / màn đầu}');
+    if (!/shape:\s*fr-circ/.test(code)) issue(out, 'warn', 'struct', b.line, 'Thiếu điểm kết thúc chuẩn UML (vòng tròn ◉)', 'thêm: KT@{ shape: fr-circ }, rồi {điểm cuối} --> KT');
+  }
   delete out.edges;
   return out;
 }

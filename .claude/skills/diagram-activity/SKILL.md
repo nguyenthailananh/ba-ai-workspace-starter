@@ -34,7 +34,7 @@ Biến luồng nghiệp vụ dạng bước đánh số thành sơ đồ có r�
 | | ĐÚNG | SAI |
 |---|---|---|
 | Hướng | `flowchart TD` | `graph` không hướng, trộn TD / LR trong một luồng |
-| Bắt đầu / kết thúc | Nút bo tròn `S(["Bấm +"])`, `E(["Đã lưu"])` | Không rõ điểm bắt đầu / kết thúc |
+| Bắt đầu / kết thúc | Chuẩn UML: chấm đen `BD@{ shape: sm-circ }` + `style BD fill:#222,stroke:#222` → bước đầu; mỗi điểm cuối → vòng tròn `KT@{ shape: fr-circ }` (1 nút `KT` dùng chung). Bước đầu / cuối có thể là ô bo tròn `S(["Bấm +"])` để ghi chữ. Dưới hình 1 dòng "Ký hiệu: chấm đen ● = bắt đầu; vòng tròn ◉ = kết thúc" (script cảnh báo nếu thiếu ● / ◉) | Chỉ có ô bo tròn — trông như bước thường, không rõ đâu là đầu / cuối |
 | Quyết định | `C{"Số tiền hợp lệ?"}` có **≥ 2 nhánh ra** (script bắt) | Nút quyết định chỉ 1 nhánh |
 | Nhãn nhánh | Mọi nhánh ra từ quyết định có nhãn `-->|"Có"|` / `-->|"Không"|` (script bắt) | Nhánh không nhãn |
 | Nhánh lỗi | Đi tới nút có mã: `ER["Báo lỗi MSG-01"]`, rồi quay lại bước sửa hoặc kết thúc | Bỏ nhánh lỗi cho gọn |

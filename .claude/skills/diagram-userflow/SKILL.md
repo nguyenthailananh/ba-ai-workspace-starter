@@ -37,10 +37,11 @@ Mã `SCR-xx` cấp ở đây; `/wireframe` dùng lại, không đánh lại.
 | Hướng | `flowchart TD` | |
 | Nút màn hình | `S01["SCR-01 Danh sách đơn hàng"]` | Nút không mã màn hình |
 | Nút không phải màn hình | Thông báo nổi / hộp xác nhận: `D1{{"Xác nhận xoá?"}}` | Vẽ như một màn hình đầy đủ |
+| Bắt đầu / kết thúc | Chấm đen `BD@{ shape: sm-circ }` + `style BD fill:#222,stroke:#222` trỏ vào màn người dùng vào feature (và vào thông báo đẩy nếu flow bắt đầu từ đó); vòng tròn `KT@{ shape: fr-circ }`: hình tổng — từ các điểm đi ra feature khác; mỗi flow — mũi tên `"Xong"` từ màn cuối của flow (theo "Danh sách flow"). Đoạn "Cách đọc" giải thích ● / ◉ (script cảnh báo nếu thiếu ● / ◉) | Không có điểm bắt đầu / kết thúc — người đọc không biết flow vào từ đâu, xong ở đâu |
 | Mũi tên | Ghi hành động: `S01 -->|"Bấm +"| S02` | Mũi tên trần |
 | Đủ 3 loại nhánh | Chính · lỗi (`MSG-01…09`) · ngoại lệ (mất mạng, dịch vụ ngoài không trả lời, danh sách rỗng) | Chỉ vẽ nhánh suôn sẻ |
 | Tách flow | Hình nhỏ riêng cho từng flow (mục 1.n), mũi tên giữ nguyên nhãn; mũi tên dùng chung lặp lại ở mỗi flow cần nó | `subgraph` dồn mọi flow vào 1 hình — nhiều mũi tên chéo qua khung, không đọc được |
-| Khớp bảng | Số mũi tên hình tổng = số dòng bảng chuyển màn; số mũi tên mỗi hình nhỏ = số dòng ghi ở đầu mục đó | Hình nhỏ thêm / bớt mũi tên so với hình tổng |
+| Khớp bảng | Số mũi tên hình tổng = số dòng bảng chuyển màn; số mũi tên mỗi hình nhỏ = số dòng ghi ở đầu mục đó (không tính mũi tên từ ● / tới ◉) | Hình nhỏ thêm / bớt mũi tên so với hình tổng |
 | Điểm BA chốt khi vẽ | Ghi ở cột "Điều kiện / kết quả" của dòng liên quan: "(BA chốt YYYY-MM-DD)"; bỏ nhãn `[giả định]` | Giữ `[giả định]` sau khi BA đã chốt |
 
 ## Các bước
