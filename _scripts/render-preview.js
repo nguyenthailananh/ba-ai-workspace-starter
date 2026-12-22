@@ -12,6 +12,7 @@ const D = require('./render-diagrams.js');
 const ROOT = path.resolve(__dirname, '..');
 const DOCS = path.join(ROOT, 'docs');
 const MARKED_CDN = 'https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js';
+const PAGED_CDN = 'https://cdn.jsdelivr.net/npm/pagedjs@0.4.3/dist/paged.polyfill.min.js'; // chỉ bản in PDF (/export): dàn trang, đầu / chân trang, số trang
 const SKIP_DIRS = ['_product', '_shared', 'meetings'];
 
 const UI = {
@@ -215,9 +216,10 @@ function inlineLinked(body, src, docMap) {
 }
 
 // Ghi chú xám (blockquote: xem dạng hình, nguồn, viết ngày, cách làm việc…) là chuyện của người viết, người đọc không cần → bỏ.
-// Riêng dòng "> Sơ đồ:" chưa vẽ được (sơ đồ là mục khác trong trang) giữ thành dòng chữ thường để bấm nhảy tới.
+// Riêng dòng "> Sơ đồ:" chưa vẽ được (sơ đồ là mục khác trong trang) giữ thành dòng chữ thường để bấm nhảy tới;
+// dòng "> Figma:" của wireframe (link frame từng màn) cũng giữ — người đọc cần bấm sang hình vẽ.
 function dropNotes(body) {
-  return body.split('\n').filter(function (l) { return !/^>/.test(l) || /^>\s*(?:Sơ đồ|Diagram)\s*:/.test(l); })
+  return body.split('\n').filter(function (l) { return !/^>/.test(l) || /^>\s*(?:Sơ đồ|Diagram|Figma)\s*:/.test(l); })
     .map(function (l) { return l.replace(/^>\s*/, ''); }).join('\n').replace(/\n{3,}/g, '\n\n');
 }
 
@@ -228,6 +230,7 @@ function isTree(inner) {
 }
 
 // Khối ``` không ngôn ngữ còn ký tự vẽ khung → sơ đồ ASCII chưa có bản vẽ thật.
+// Wireframe (thư mục wireframes/) dùng ASCII làm bản gốc của màn hình → không tính.
 function asciiLeft(body) {
   const left = [];
   body.replace(/^```[ \t]*(?:text)?[ \t]*\n([\s\S]*?)^```[ \t]*$/gm, function (all, inner, off) {
@@ -258,12 +261,16 @@ function buildPage(opts) {
     const base = src || d.base;
     if (base) body = inlineLinked(inlineAscii(body, base), base, docMap);
     body = dropNotes(body);
-    asciiLeft(body).forEach(function (h) { ascii.push(path.relative(ROOT, base || '').replace(/\\/g, '/') + ' — "' + h + '"'); });
+    if (!/[\\/]wireframes[\\/]/.test(base || "")) asciiLeft(body).forEach(function (h) { ascii.push(path.relative(ROOT, base || '').replace(/\\/g, '/') + ' — "' + h + '"'); });
     if (base) {
       const htmlFile = base.replace(/\.md$/, '.html');
       const htmlRel = fs.existsSync(htmlFile) ? encodeURI(path.relative(outDir, htmlFile).replace(/\\/g, '/')) : '';
       body = takeDiagrams(body, diagrams, htmlRel, t);
-      body = body.replace(/\[([^\]]*)\]\(([^)\s]+)\)/g, relLink(base, outDir, docMap, opts.en));
+      // Chỉ đổi link ngoài khối ``` — trong khối (vd wireframe ASCII "[ Lọc ](5)") là chữ vẽ, không phải link.
+      const rel = relLink(base, outDir, docMap, opts.en);
+      body = body.split(/(^```[^\n]*\n[\s\S]*?^```[ \t]*$)/m).map(function (part, k) {
+        return k % 2 ? part : part.replace(/\[([^\]]*)\]\(([^)\s]+)\)/g, rel);
+      }).join('');
     }
     (body.match(CODE_RE) || []).forEach(function (c) { used.add(c); });
     const h1 = body.match(/^# (.+)$/m);
@@ -275,22 +282,100 @@ function buildPage(opts) {
     if (d.note) meta.push(d.note);
     if (d.group !== lastGroup) { toc.push({ group: d.group }); lastGroup = d.group; }
     toc.push({ id: slugId(i), title: title, status: fm.status || d.status || '' });
-    sections.push({ id: slugId(i), title: title, meta: meta.join(' · '), md: body, empty: d.empty, pri: !!d.pri || /-srs\.md$/.test(src || '') });
+    sections.push({ id: slugId(i), title: title, meta: meta.join(' · '), md: body, grp: d.group || '', empty: d.empty, pri: !!d.pri || /-srs\.md$/.test(src || '') });
   });
 
   return { t: t, sections: sections, toc: toc, diagrams: diagrams, used: used, ascii: ascii };
 }
 
+// Bản in (/export): khổ A4 như tài liệu thường — đầu trang (sản phẩm · tên chương), chân trang (ngày xuất · "Trang x / y"),
+// trang bìa không đầu / chân trang, mỗi tài liệu là 1 chương sang trang mới, sơ đồ rộng in trên trang khổ ngang.
+// Bảng chỉ xuống dòng giữa các từ (không ngắt giữa chữ), luôn nằm trong khổ giấy. Dàn trang bằng Paged.js (PAGED_CDN).
+function printCss(pr) {
+  const q = function (x) { return JSON.stringify(String(x || '')); };
+  const box = 'font-size:8pt;color:#57606a;';
+  return '@page{size:A4;margin:20mm 15mm 18mm 15mm;' +
+    '@top-left{content:' + q(pr.header) + ';' + box + '}@top-right{content:string(chap);' + box + 'text-align:right}' +
+    '@bottom-left{content:' + q(pr.footer) + ';' + box + '}@bottom-right{content:' + q(pr.page + ' ') + ' counter(page) " / " counter(pages);' + box + 'text-align:right}}\n' +
+    '@page cover{@top-left{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-right{content:none}}\n' +
+    'body{background:#fff;font-size:10.5pt;line-height:1.45}main{margin:0;padding:0;max-width:none}\n' +
+    'section{background:none;border:0;border-radius:0;padding:0;margin:0;break-before:page}\n' +
+    'h1.doc{font-size:20pt;margin:0 0 14px;padding-bottom:6px;border-bottom:2px solid #1f2328;string-set:chap content(text)}.meta{display:none}\n' +
+    '.md h2{font-size:14pt;margin:18px 0 8px}.md h3{font-size:12pt;margin:14px 0 6px}.md h4{font-size:10.5pt}.md h2,.md h3,.md h4{break-after:avoid}\n' +
+    '.md table{display:table;width:100%;max-width:100%;table-layout:auto;font-size:8.5pt;word-break:normal;overflow-wrap:break-word;hyphens:manual}\n' +
+    '.md td code,.md th code{overflow-wrap:anywhere;font-size:8pt}.md tr,.md pre{break-inside:avoid}\n' +
+    '.md pre{white-space:pre;overflow:visible;font-size:8pt}a{color:#0969da;text-decoration:none}a.code{color:inherit;border-bottom:0}\n' +
+    '.dg,.dg.bp{height:auto !important;overflow:visible;border:0;cursor:default;break-inside:avoid;text-align:center}\n' +
+    '.dg svg,.dg img{max-width:100% !important;height:auto;max-height:240mm}\n' +
+    // Sơ đồ rộng: trang riêng, xoay 90° để dùng chiều dài khổ A4 (Chrome không in được trang ngang lẫn trang dọc)
+    '.dg.wide{break-before:page;break-after:page;position:relative;width:180mm;height:250mm;margin:0}\n' +
+    '.dg.wide .rot{position:absolute;width:250mm;height:180mm;left:-35mm;top:35mm;transform:rotate(-90deg);display:flex;align-items:center;justify-content:center}\n' +
+    '.dg.wide .rot svg,.dg.wide .rot img{max-width:100% !important;max-height:100%;width:auto;height:auto}\n' +
+    // Tiêu đề / chú thích ngay trước sơ đồ rộng đi cùng trang với sơ đồ (không để trang chỉ có tiêu đề)
+    '.dg.wide .cap{text-align:left;max-height:45mm;overflow:hidden}.dg.wide.hascap .rot{width:205mm;left:-12.5mm;top:57.5mm}.dg.wide.first{break-before:auto}.dg.wide .part{position:absolute;top:0;right:0;font-size:8pt;color:#57606a}\n' +
+    '.cover{page:cover;height:245mm;display:flex;flex-direction:column;justify-content:center;text-align:center}\n' +
+    '.cover .prod{font-size:13pt;color:#57606a;letter-spacing:.04em;text-transform:uppercase;margin-bottom:10px}.cover h1{font-size:28pt;margin:0 0 6px}.cover .sub{font-size:15pt;color:#57606a;margin-bottom:46px}\n' +
+    '.cover table{margin:0 auto;font-size:11pt;border-collapse:collapse;text-align:left}.cover td{padding:5px 14px;border-bottom:1px solid #eaeef2}\n' +
+    '.toc{break-before:page}.toc h1{font-size:20pt;margin:0 0 16px;padding-bottom:6px;border-bottom:2px solid #1f2328}\n' +
+    '.toc .grp{font-weight:700;margin:14px 0 4px;text-transform:uppercase;font-size:8.5pt;color:#57606a;letter-spacing:.04em}\n' +
+    '.toc a{display:flex;align-items:baseline;color:#1f2328;text-decoration:none;padding:2px 0}.toc a.l1{font-weight:600;margin-top:7px}.toc a.l2{padding-left:20px;font-size:9.5pt}\n' +
+    '.toc .dots{flex:1;border-bottom:1px dotted #8c959f;margin:0 6px}.toc a::after{content:target-counter(attr(href), page)}\n' +
+    '.hint,#zoom,footer,nav{display:none !important}\n';
+}
+
 function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
-function renderHtml(page, title, otherHref, en) {
+// Mã chạy trong trang chỉ khi in (/export): đánh số chương / mục, dựng mục lục, đưa sơ đồ rộng sang trang ngang, rồi dàn trang.
+const PRINT_JS = [
+  'const escH = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\\"": "&quot;" })[c]);',
+  // Mỗi tài liệu = 1 chương; mục ## / ### / #### đánh lại số theo chương (bỏ số cũ trong .md)
+  'function numberHeadings() { let ch = 0; secs.forEach(s => { const h1 = s.querySelector("h1.doc"); if (!h1) return; ch++; h1.textContent = ch + ". " + h1.textContent;',
+  '  const cnt = [0, 0, 0]; let top = null;',
+  '  s.querySelectorAll(".md h2, .md h3, .md h4").forEach((h, k) => { let lv = +h.tagName[1] - 2; if (top === null) top = lv; lv = Math.max(0, lv - top);',
+  '    for (let j = 0; j < lv; j++) if (!cnt[j]) cnt[j] = 1; cnt[lv]++; for (let j = lv + 1; j < 3; j++) cnt[j] = 0;',
+  '    const tn = document.createTreeWalker(h, NodeFilter.SHOW_TEXT).nextNode(); if (tn) tn.nodeValue = tn.nodeValue.replace(/^\\s*\\d+(?:\\.\\d+)*\\.?\\s+/, "");',
+  '    h.insertAdjacentText("afterbegin", ch + "." + cnt.slice(0, lv + 1).join(".") + " "); h.dataset.lv = lv; if (!h.id) h.id = s.id + "-h" + k; }); }); }',
+  // Mục lục: chương + mục cấp 1, số trang do Paged.js điền (target-counter)
+  'function buildToc() { const box = document.getElementById("toc"); if (!box) return; const grps = new Set(Array.from(secs).map(s => s.dataset.grp)); let last = null; let html = "";',
+  '  const row = (id, t, l) => \'<a class="l\' + l + \'" href="#\' + id + \'"><span class="t">\' + escH(t) + \'</span><span class="dots"></span></a>\';',
+  '  secs.forEach(s => { const h1 = s.querySelector("h1.doc"); if (!h1) return; if (grps.size > 1 && s.dataset.grp !== last) { last = s.dataset.grp; html += \'<div class="grp">\' + escH(last) + "</div>"; }',
+  '    html += row(s.id, h1.textContent, 1); s.querySelectorAll(\'.md [data-lv="0"]\').forEach(h => { html += row(h.id, h.textContent, 2); }); });',
+  '  box.innerHTML = html; }',
+  // Sơ đồ: dùng kích thước thật, thu vừa khổ; rộng quá và nằm ngang → trang riêng, xoay 90°
+  'async function fitDiagrams() { const imgs = Array.from(document.querySelectorAll(".dg img")); await Promise.all(imgs.map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));',
+  '  document.querySelectorAll(".dg").forEach(el => { const svg = el.querySelector("svg"); let w = 0, h = 0, fig = svg;',
+  '    if (svg) { const vb = svg.viewBox && svg.viewBox.baseVal; if (vb && vb.width) { svg.setAttribute("width", vb.width); svg.setAttribute("height", vb.height); svg.style.maxWidth = ""; w = vb.width; h = vb.height; } }',
+  '    else { fig = el.querySelector("img"); if (fig) { w = fig.naturalWidth; h = fig.naturalHeight; } }',
+  '    if (!(fig && w > 1050 && w > h * 1.2)) return;',
+  // Rất dài (vd BPMN): cắt thành n phần, mỗi phần 1 trang xoay, chồng nhau ~4% để nối mạch
+  '    // Vùng xoay ~945 x 680 px: chỉ cắt khi cả hình phải thu dưới 55% mà chiều cao còn chỗ phóng; mỗi phần nhắm cỡ ~75%',
+  '    const fit = Math.min(945 / w, 680 / h); const n = svg && fit < 0.55 && 680 / h > fit * 1.3 ? Math.min(4, Math.ceil(w / (945 / Math.min(0.75, 680 / h)))) : 1;',
+  '    if (n > 1) { const vb = svg.viewBox.baseVal, sw = vb.width / n, ov = sw * 0.04;',
+  '      for (let i = n - 1; i >= 0; i--) { const c = i ? el.cloneNode(false) : el; const sv = i ? svg.cloneNode(true) : svg; const x0 = Math.max(vb.x, vb.x + i * sw - ov), x1 = Math.min(vb.x + vb.width, vb.x + (i + 1) * sw + ov);',
+  '        sv.setAttribute("viewBox", x0 + " " + vb.y + " " + (x1 - x0) + " " + vb.height); sv.setAttribute("width", x1 - x0);',
+  '        if (i) { c.appendChild(sv); el.after(c); } makeWide(c, sv, (i + 1) + " / " + n); } }',
+  '    else makeWide(el, fig, ""); keepCaption(el); }); }',
+  'function makeWide(el, fig, part) { el.classList.add("wide"); const rot = document.createElement("div"); rot.className = "rot"; fig.parentNode.insertBefore(rot, fig); rot.appendChild(fig);',
+  '  if (part) rot.insertAdjacentHTML("beforeend", \'<div class="part">\' + part + "</div>"); }',
+  'function keepCaption(el) { const caps = []; let p = el.previousElementSibling;',
+  '  const isCap = n => /^H[1-4]$/.test(n.tagName) || (n.tagName === "P" && n.children.length === 1 && n.firstElementChild.tagName === "STRONG" && n.textContent.trim() === n.firstElementChild.textContent.trim()) || (n.tagName === "UL" && n.children.length <= 2 && n.textContent.length < 160);',
+  '  while (p && caps.length < 4 && isCap(p)) { caps.unshift(p); p = p.previousElementSibling; }',
+  '  if (!p) { let q = el.parentNode.previousElementSibling; while (q && q.classList.contains("meta")) q = q.previousElementSibling; if (q && q.matches("h1.doc")) { caps.unshift(q); el.classList.add("first"); } }',
+  '  if (!caps.length) return; const cap = document.createElement("div"); cap.className = "cap"; caps.forEach(c => cap.appendChild(c)); el.insertBefore(cap, el.firstChild); el.classList.add("hascap"); }',
+  'async function paginate() { await fitDiagrams(); buildToc(); window.PagedConfig = { auto: false };',
+  '  const ok = await new Promise(r => { const s = document.createElement("script"); s.src = "__PAGED__"; s.onload = () => r(true); s.onerror = () => r(false); document.head.appendChild(s); });',
+  '  if (ok && window.PagedPolyfill) await window.PagedPolyfill.preview(); else document.body.insertAdjacentHTML("beforeend", \'<div class="error">Paged.js</div>\'); }'
+].join('\n') + '\n';
+
+// pr (chỉ render-export.js truyền): bản để in PDF — bỏ thanh mục lục bên trái, thêm trang bìa + mục lục ở đầu
+function renderHtml(page, title, otherHref, en, pr) {
   const t = page.t;
   const tocHtml = page.toc.map(function (x) {
     if (x.group !== undefined) return '<div class="grp">' + esc(x.group) + '</div>';
     return '<a href="#' + x.id + '">' + esc(x.title) + (x.status ? ' <span class="st st-' + esc(x.status) + '">' + esc(x.status) + '</span>' : '') + '</a>';
   }).join('\n');
   const secHtml = page.sections.map(function (s) {
-    return '<section id="' + s.id + '"' + (s.pri ? ' class="pri"' : '') + '><h1 class="doc">' + esc(s.title) + '</h1><div class="meta">' + s.meta + '</div>' +
+    return '<section id="' + s.id + '"' + (s.pri ? ' class="pri"' : '') + (pr ? ' data-grp="' + esc(s.grp) + '"' : '') + '><h1 class="doc">' + esc(s.title) + '</h1><div class="meta">' + s.meta + '</div>' +
       (s.empty ? '<p class="hint">' + esc(s.empty) + '</p>' : '<div class="md"></div>') + '</section>';
   }).join('\n');
   const data = { md: page.sections.map(function (s) { return s.empty ? '' : s.md; }), dg: page.diagrams };
@@ -312,17 +397,20 @@ function renderHtml(page, title, otherHref, en) {
     '.dg{overflow:auto;text-align:center;cursor:zoom-in;margin:8px 0}.dg:not(.bp) svg,.dg img{max-width:100%;height:auto}.dg.bp{height:420px;cursor:default;border:1px solid #eaeef2}\n' +
     '.error{color:#cf222e;background:#ffebe9;border:1px solid #ff8182;border-radius:6px;padding:10px;white-space:pre-wrap;font-family:monospace;text-align:left}\n' +
     '.hint{font-size:12px;color:#57606a}#zoom{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9;overflow:auto;padding:24px;box-sizing:border-box}#zoom div{background:#fff;padding:16px;border-radius:8px;min-width:fit-content}#zoom svg,#zoom img{max-width:none;height:auto}\n' +
-    'footer{font-size:12px;color:#8c959f;margin-left:290px;padding:0 32px 24px}\n</style>\n' +
+    'footer{font-size:12px;color:#8c959f;margin-left:290px;padding:0 32px 24px}\n' + (pr ? printCss(pr) : '') + '</style>\n' +
     (hasBpmn ? '<link rel="stylesheet" href="' + D.BPMN_CDN + '/assets/diagram-js.css">\n<link rel="stylesheet" href="' + D.BPMN_CDN + '/assets/bpmn-js.css">\n<link rel="stylesheet" href="' + D.BPMN_CDN + '/assets/bpmn-font/css/bpmn-embedded.css">\n' : '') +
-    '</head>\n<body>\n<nav><h2>' + esc(title) + '</h2>' + (otherHref ? '<a class="lang" href="' + esc(otherHref) + '">' + t.other + '</a>' : '') +
-    '<div class="hint">' + esc(t.zoom) + '</div>\n' + tocHtml + '\n</nav>\n<main>\n' + secHtml + '\n</main>\n<footer>' + esc(t.note) + '</footer>\n<div id="zoom"><div></div></div>\n' +
+    '</head>\n<body>\n' + (pr ? '<main>\n' + pr.cover + '\n' + secHtml + '\n</main>\n' :
+    '<nav><h2>' + esc(title) + '</h2>' + (otherHref ? '<a class="lang" href="' + esc(otherHref) + '">' + t.other + '</a>' : '') +
+    '<div class="hint">' + esc(t.zoom) + '</div>\n' + tocHtml + '\n</nav>\n<main>\n' + secHtml + '\n</main>\n<footer>' + esc(t.note) + '</footer>\n') + '<div id="zoom"><div></div></div>\n' +
     '<script id="data" type="application/json">' + json + '</script>\n' +
     '<script src="' + MARKED_CDN + '"></script>\n' +
     '<script type="module">\n' +
     'const data = JSON.parse(document.getElementById("data").textContent);\n' +
     'const secs = document.querySelectorAll("section");\n' +
+    'const PR = ' + (pr ? 'true' : 'false') + ';\n' + (pr ? PRINT_JS.replace('__PAGED__', PAGED_CDN) : '') +
     'if (!window.marked) { document.querySelectorAll(".md").forEach(el => { el.className = "error"; el.textContent = ' + JSON.stringify(t.offline) + '; }); }\n' +
     'else secs.forEach((s, i) => { const el = s.querySelector(".md"); if (el) el.innerHTML = marked.parse(data.md[i]); });\n' +
+    'if (PR) numberHeadings();\n' +
     // Mã truy vết: chỗ định nghĩa = ô đầu dòng bảng hoặc đầu tiêu đề; lần đầu xuất hiện thắng
     'const RE = /\\b(?:FR|NFR|BR|MSG|US|TC|SCR|DEC|Q)-\\d+\\b|\\bF\\d\\.\\d{2}\\b/g;\n' +
     'const defs = {};\n' +
@@ -359,10 +447,12 @@ function renderHtml(page, title, otherHref, en) {
     '    el.classList.add("bp");\n' +
     '    const ok = window.BpmnJS || await new Promise(r => { const s = document.createElement("script"); s.src = "' + D.BPMN_CDN + '/bpmn-navigated-viewer.production.min.js"; s.onload = () => r(true); s.onerror = () => r(false); document.head.appendChild(s); });\n' +
     '    if (!ok || !window.BpmnJS || !d.xml) { el.className = "error"; el.textContent = ' + JSON.stringify(t.offline) + '; continue; }\n' +
-    '    try { const v = new BpmnJS({ container: el }); await v.importXML(d.xml); const c = v.get("canvas"); const bb = c.getActiveLayer().getBBox(); const sc = Math.max(0.6, Math.min(1, (el.clientWidth - 40) / bb.width)); el.style.height = Math.ceil(bb.height * sc + 40) + "px"; c.resized(); c.viewbox({ x: bb.x - 20 / sc, y: bb.y - 20 / sc, width: el.clientWidth / sc, height: el.clientHeight / sc }); } catch (e) { el.className = "error"; el.textContent = ' + JSON.stringify(t.err) + '; }\n' +
+    '    try { const v = new BpmnJS({ container: el }); await v.importXML(d.xml); if (PR) { const r = await v.saveSVG(); el.classList.remove("bp"); el.innerHTML = r.svg; continue; } const c = v.get("canvas"); const bb = c.getActiveLayer().getBBox(); const sc = Math.max(0.6, Math.min(1, (el.clientWidth - 40) / bb.width)); el.style.height = Math.ceil(bb.height * sc + 40) + "px"; c.resized(); c.viewbox({ x: bb.x - 20 / sc, y: bb.y - 20 / sc, width: el.clientWidth / sc, height: el.clientHeight / sc }); } catch (e) { el.className = "error"; el.textContent = ' + JSON.stringify(t.err) + '; }\n' +
     '  }\n' +
     '}\n' +
     'if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }\n' +
+    'if (PR) await paginate();\n' +
+    'document.body.dataset.ready = "1";\n' +
     '</script>\n</body>\n</html>\n';
 }
 
@@ -400,6 +490,21 @@ function featureEntries(feature, t, en, srs, outFile) {
   return entries;
 }
 
+// Danh sách tài liệu của 1 trang: feature = 1 feature (kèm phần SRS của nó); không ghi = cả sản phẩm. Dùng chung với render-export.js
+function entriesFor(feature, en, out) {
+  const t = en ? UI.en : UI.vi;
+  const srs = findSrs();
+  if (feature) return featureEntries(feature, t, en, srs, out);
+  const prodDocs = ['project-profile.md', 'product-scope.md', 'feature-list.md'].map(function (n) { return path.join(DOCS, '_product', n); }).filter(fs.existsSync);
+  let entries = prodDocs.map(function (f) { return { file: f, group: t.product }; });
+  if (srs) entries.push({ file: srs, group: t.product });
+  walkMd(path.join(DOCS, '_product', 'diagrams')).forEach(function (f) { entries.push({ file: f, group: t.product }); });
+  features().forEach(function (fe) { entries = entries.concat(featureEntries(fe, t, en, null, out)); });
+  const gl = path.join(DOCS, '_shared', 'glossary.md');
+  if (fs.existsSync(gl)) entries.push({ file: gl, group: t.glossary });
+  return entries;
+}
+
 function write(outFile, page, title, otherHref, en) {
   fs.writeFileSync(outFile, renderHtml(page, title, otherHref, en), 'utf8');
   console.log('  → ' + path.relative(ROOT, outFile).replace(/\\/g, '/') + ' · ' + page.sections.length + ' mục · ' + page.diagrams.length + ' sơ đồ');
@@ -434,27 +539,19 @@ function main() {
     if (!featureDocs(feature).length) { console.log('❌ Feature ' + feature + ' chưa có tài liệu nào.'); process.exit(1); }
     console.log('📄 Preview feature ' + feature);
     [false, true].forEach(function (en) {
-      const t = en ? UI.en : UI.vi;
       const out = path.join(DOCS, feature, feature + '-preview' + (en ? '.en' : '') + '.html');
-      const page = buildPage({ out: out, en: en, docs: featureEntries(feature, t, en, srs, out) });
+      const page = buildPage({ out: out, en: en, docs: entriesFor(feature, en, out) });
       write(out, page, feature + ' — Preview', feature + '-preview' + (en ? '' : '.en') + '.html', en);
     });
     return;
   }
   console.log('📄 Preview cả sản phẩm (' + slug + ')');
   [false, true].forEach(function (en) {
-    const t = en ? UI.en : UI.vi;
     const out = path.join(DOCS, '_product', slug + '-preview' + (en ? '.en' : '') + '.html');
-    const prodDocs = ['project-profile.md', 'product-scope.md', 'feature-list.md'].map(function (n) { return path.join(DOCS, '_product', n); }).filter(fs.existsSync);
-    let entries = prodDocs.map(function (f) { return { file: f, group: t.product }; });
-    if (srs) entries.push({ file: srs, group: t.product });
-    walkMd(path.join(DOCS, '_product', 'diagrams')).forEach(function (f) { entries.push({ file: f, group: t.product }); });
-    features().forEach(function (fe) { entries = entries.concat(featureEntries(fe, t, en, null, out)); });
-    const gl = path.join(DOCS, '_shared', 'glossary.md');
-    if (fs.existsSync(gl)) entries.push({ file: gl, group: t.glossary });
-    const page = buildPage({ out: out, en: en, docs: entries });
+    const page = buildPage({ out: out, en: en, docs: entriesFor(null, en, out) });
     write(out, page, slug.toUpperCase() + ' — Preview', slug + '-preview' + (en ? '' : '.en') + '.html', en);
   });
 }
 
-main();
+if (require.main === module) main();
+module.exports = { UI: UI, DOCS: DOCS, ROOT: ROOT, SKIP_DIRS: SKIP_DIRS, entriesFor: entriesFor, buildPage: buildPage, renderHtml: renderHtml, features: features, featureDocs: featureDocs, findSrs: findSrs, productSlug: productSlug, readRaw: readRaw, splitFm: splitFm, esc: esc };

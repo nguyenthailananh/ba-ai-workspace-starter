@@ -665,7 +665,10 @@ function layoutBpmn(g) {
         a.down = true; z.down = true;
         f.wp = [[a.cx, ab], [a.cx, yb], [z.cx, yb], [z.cx, zb]];
         if (f.name) f.label = [a.cx + 6, yb - 16, lw(f.name), 14];
-      } else if (a.t.gw) {
+      } else if (a.t.gw && !g.nodes.some(function (m) {
+        // Cổng ra đường dọc ngay tại cột của nó — chỉ đi được khi không có bước khác cùng cột chắn giữa 2 hàng
+        return m !== a && m.col === a.col && m.cy > Math.min(a.cy, z.cy) - 1 && m.cy < Math.max(a.cy, z.cy) + 1 && m.cy !== a.cy;
+      })) {
         const dn = z.cy > a.cy;
         if (dn) a.down = true; else a.up = true;
         f.wp = [[a.cx, dn ? ab : at], [a.cx, z.cy], [zl, z.cy]];
@@ -744,6 +747,12 @@ function bpmnLabel(b) {
 }
 
 function bpmnXml(g) {
+  // Dựng lại mũi tên vào / ra của từng bước — script khác (render-preview) gọi thẳng parseBpmn → bpmnXml, không qua bước kiểm tra
+  g.nodes.forEach(function (n) { n.inc = []; n.out = []; });
+  g.flows.forEach(function (f) {
+    const a = g.nodeMap[f.from], z = g.nodeMap[f.to];
+    if (a && z && !g.extMap[f.from] && !g.extMap[f.to]) { a.out.push(f); z.inc.push(f); }
+  });
   layoutBpmn(g);
   const P = [];
   P.push('<?xml version="1.0" encoding="UTF-8"?>');

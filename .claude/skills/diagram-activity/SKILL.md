@@ -89,7 +89,7 @@ flowchart TD
 ## Các bước
 
 1. Đọc nguồn. Chưa có Discovery Note → dừng, gợi ý `/feature-discovery`.
-2. Liệt kê luồng sẽ vẽ (mỗi luồng 1 dòng: tên, điểm bắt đầu / kết thúc, vai trò, số nhánh) và luồng **không** vẽ kèm lý do. Gọi lẻ: hỏi điểm chưa rõ (tối đa 5 câu / vòng).
+2. Liệt kê luồng sẽ vẽ (mỗi luồng 1 dòng: tên, điểm bắt đầu / kết thúc, vai trò, số nhánh) và luồng **không** vẽ kèm lý do. Danh sách **không** vẽ chỉ nói trong chat lúc xin duyệt — **không** ghi vào file sơ đồ (người đọc tài liệu không cần biết cái gì không vẽ). Gọi lẻ: hỏi điểm chưa rõ (tối đa 5 câu / vòng).
 3. Xin duyệt (gọi lẻ) hoặc để skill gọi gộp duyệt (chạy chuỗi) — `diagram-correctness.md` mục 3.
 4. Ghi VI + EN → kiểm tra (mục 4 của rule) → báo 4 mức + đường dẫn HTML.
 5. Gọi lẻ: BA xem HTML, sửa tối đa 3 lần.
@@ -99,5 +99,5 @@ flowchart TD
 - Mọi bước đánh số trong Discovery Note / FRD có trên sơ đồ.
 - Mọi quy tắc kiểm tra (`BR`) làm rẽ nhánh đều có hình thoi quyết định.
 - Mọi thông báo lỗi (`MSG-01…09`) của luồng có nhánh tương ứng.
-- Mọi tình huống ở mục Ngoại lệ thuộc luồng này có nhánh, hoặc ghi rõ "không vẽ vì …".
+- Mọi tình huống ở mục Ngoại lệ thuộc luồng này có nhánh, hoặc nêu lý do không vẽ khi xin duyệt (trong chat, không ghi vào file).
 - Cột "Ai làm" đúng vai trò thực hiện từng bước (đối chiếu "user làm gì / hệ thống làm gì" trong nguồn).

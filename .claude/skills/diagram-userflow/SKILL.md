@@ -84,4 +84,4 @@ Dưới đoạn "Cách đọc": "Ô xanh = điểm bắt đầu · ô đỏ = k�
 - Mỗi mũi tên trên các hình flow có đúng 1 dòng trong bảng chuyển màn; mỗi dòng bảng (trừ dòng đi ra feature khác) có trên ít nhất 1 hình.
 - Mọi màn hình thuộc ít nhất 1 flow; mọi chức năng Must / Should của feature có màn hình.
 - Mỗi flow có ≥ 1 ô bắt đầu (xanh) và ≥ 1 ô kết thúc (đỏ); số trên mũi tên đi đúng thứ tự luồng chính.
-- Mọi `MSG` lỗi và mọi tình huống ngoại lệ trong Discovery Note có nhánh hoặc ghi rõ "không vẽ vì …".
+- Mọi `MSG` lỗi và mọi tình huống ngoại lệ trong Discovery Note có nhánh, hoặc nêu lý do không vẽ khi xin duyệt (trong chat, không ghi vào file sơ đồ).

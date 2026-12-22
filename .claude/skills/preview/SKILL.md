@@ -79,5 +79,5 @@ Xử lý ⚠️ "Còn sơ đồ ASCII":
 
 ## Không làm
 
-- Không xuất PDF / Word (để dành cho skill xuất gói tài liệu gửi stakeholder).
+- Không xuất PDF — gửi stakeholder thì dùng `/export` (cùng cách chọn tài liệu, thêm trang bìa, khổ A4).
 - Không đổi trạng thái hay nội dung tài liệu.

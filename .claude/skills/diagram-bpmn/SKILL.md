@@ -115,7 +115,7 @@ Mã (`S`, `T1`, `G1`, `PAY`…) chỉ chữ, số, `_`, không dấu. Mã bướ
 ## Các bước
 
 1. Đọc nguồn. Chưa có `product-scope.md` → dừng, gợi ý `/product-scope`.
-2. Liệt kê quy trình sẽ vẽ (mỗi quy trình 1 dòng: tên, ai khởi động, kết thúc ở đâu, các làn, các khung ngoài) và quy trình **không** vẽ kèm lý do. Gọi lẻ: hỏi điểm chưa rõ (tối đa 5 câu / vòng).
+2. Liệt kê quy trình sẽ vẽ (mỗi quy trình 1 dòng: tên, ai khởi động, kết thúc ở đâu, các làn, các khung ngoài) và quy trình **không** vẽ kèm lý do. Danh sách **không** vẽ chỉ nói trong chat lúc xin duyệt — **không** ghi vào file sơ đồ (người đọc tài liệu không cần biết cái gì không vẽ). Gọi lẻ: hỏi điểm chưa rõ (tối đa 5 câu / vòng).
 3. Xin duyệt (gọi lẻ) hoặc để skill gọi gộp duyệt (chạy chuỗi) — `diagram-correctness.md` mục 3.
 4. Ghi VI + EN → kiểm tra (mục 4 của rule). Mức 1: mở HTML, hình hiện không có khung đỏ → báo 4 mức + đường dẫn HTML.
 5. Gọi lẻ: BA xem HTML, sửa tối đa 3 lần.
