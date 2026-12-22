@@ -210,8 +210,15 @@ function inlineLinked(body, src, docMap) {
     }
     const blocks = [];
     raw.replace(/^```(mermaid|plantuml|puml|bpmn)[ \t]*\n[\s\S]*?^```[ \t]*$/gm, function (b) { blocks.push(b); return b; });
-    return blocks.length ? blocks.join('\n\n') + '\n\n' + linkLine : linkLine;
+    return blocks.length ? blocks.join('\n\n') : linkLine;
   });
+}
+
+// Ghi chú xám (blockquote: xem dạng hình, nguồn, viết ngày, cách làm việc…) là chuyện của người viết, người đọc không cần → bỏ.
+// Riêng dòng "> Sơ đồ:" chưa vẽ được (sơ đồ là mục khác trong trang) giữ thành dòng chữ thường để bấm nhảy tới.
+function dropNotes(body) {
+  return body.split('\n').filter(function (l) { return !/^>/.test(l) || /^>\s*(?:Sơ đồ|Diagram)\s*:/.test(l); })
+    .map(function (l) { return l.replace(/^>\s*/, ''); }).join('\n').replace(/\n{3,}/g, '\n\n');
 }
 
 // Cây ASCII (├── / └──, vd cây chức năng) là danh sách phân cấp, không phải sơ đồ — giữ nguyên dạng chữ.
@@ -250,6 +257,7 @@ function buildPage(opts) {
     if (d.transform) body = d.transform(body);
     const base = src || d.base;
     if (base) body = inlineLinked(inlineAscii(body, base), base, docMap);
+    body = dropNotes(body);
     asciiLeft(body).forEach(function (h) { ascii.push(path.relative(ROOT, base || '').replace(/\\/g, '/') + ' — "' + h + '"'); });
     if (base) {
       const htmlFile = base.replace(/\.md$/, '.html');
@@ -264,7 +272,6 @@ function buildPage(opts) {
     const meta = [];
     if (fm.status) meta.push('<span class="st st-' + fm.status + '">' + fm.status + '</span>');
     if (fm.updated) meta.push(t.updated + ': ' + fm.updated);
-    if (src) meta.push(t.file + ': <a href="' + encodeURI(path.relative(outDir, src).replace(/\\/g, '/')) + '">' + path.relative(ROOT, src).replace(/\\/g, '/') + '</a>');
     if (d.note) meta.push(d.note);
     if (d.group !== lastGroup) { toc.push({ group: d.group }); lastGroup = d.group; }
     toc.push({ id: slugId(i), title: title, status: fm.status || d.status || '' });

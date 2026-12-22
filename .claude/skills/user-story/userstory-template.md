@@ -11,7 +11,7 @@ sources:
 
 # {Tên feature} — User Stories
 
-> Bản nháp backlog: đủ để đội phát triển đọc và ước lượng, cần refinement trước khi nhận việc.
+Bản nháp backlog: đủ để đội phát triển đọc và ước lượng, cần refinement trước khi nhận việc.
 
 ## 1. Bảng tổng
 

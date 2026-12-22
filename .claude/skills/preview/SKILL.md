@@ -52,6 +52,7 @@ Mỗi sơ đồ chỉ có 1 bản gốc trong `diagrams/`; tài liệu khác ch�
 | Cây (dòng bắt đầu bằng `├──` / `└──`, vd cây chức năng) | **Giữ dạng chữ** — cây là danh sách phân cấp; không tính là sơ đồ ASCII, không báo ⚠️ |
 | Khối ASCII cũ có dòng `> …: [x.html](…)` ngay dưới | Thay bằng sơ đồ thật (tương thích tài liệu cũ) |
 | Khối ASCII không có sơ đồ thật | Script báo ⚠️ — xử lý như dưới |
+| Dòng ghi chú `> …` khác (xem dạng hình / bảng, nguồn, viết ngày, chia đợt, cách làm việc…) | **Bỏ** — ghi chú cho người viết, người đọc cuối không cần. Thông tin người đọc cần thì phải nằm trong nội dung chính của tài liệu, không để trong `>` |
 
 Xử lý ⚠️ "Còn sơ đồ ASCII":
 1. Đã có sơ đồ thật cùng nội dung → đề xuất **bỏ khối ASCII**, thay bằng dòng `> Sơ đồ: …`, cả bản VI và EN. Xin BA duyệt rồi sửa.
@@ -65,12 +66,13 @@ Xử lý ⚠️ "Còn sơ đồ ASCII":
 | Xử lý hết ⚠️ "Còn sơ đồ ASCII" (bỏ ASCII trùng sơ đồ thật, hoặc ghi rõ khối nào chưa có sơ đồ thật) rồi mới báo xong | Báo xong mà không nói gì về ⚠️ |
 | ASCII trùng sơ đồ thật → bỏ, thay bằng dòng link (qua BA duyệt) | Giữ cả ASCII lẫn sơ đồ thật — vẽ lặp |
 | Sai nội dung → sửa `.md` nguồn (qua skill) rồi chạy lại | Sửa chữ trong HTML cho "đẹp" |
+| Trang chỉ có nội dung cho người đọc cuối: không ghi chú xám `>`, không đường dẫn file, không chuyện đã sửa gì / làm việc thế nào | Đưa ghi chú làm việc, nguồn, ngày viết, đường dẫn file `.md` vào trang |
 | Báo rõ trang cần Internet lần đầu (tải thư viện vẽ markdown, Mermaid, BPMN; ảnh PlantUML lấy từ plantuml.com) | Hứa trang mở offline được |
 
 ## Trang có gì
 
 - Mục lục trái theo nhóm (Sản phẩm / từng feature / Thuật ngữ), nhãn trạng thái `draft` / `in-review` / `approved`.
-- Mỗi tài liệu: tiêu đề, trạng thái, ngày cập nhật, link về file `.md`.
+- Mỗi tài liệu: tiêu đề, trạng thái, ngày cập nhật.
 - Mọi sơ đồ là hình thật, mỗi sơ đồ vẽ 1 lần (trừ cây chức năng — giữ dạng chữ; luồng chưa có sơ đồ thật — giữ ASCII). Sơ đồ Mermaid / PlantUML / BPMN vẽ ngay trong trang; BPMN rộng hơn khung thì kéo ngang để xem; bấm để phóng to (Esc đóng); link "Mở hình riêng" sang HTML của file sơ đồ.
 - Mã truy vết thành link: chỗ định nghĩa là ô đầu dòng bảng hoặc đầu tiêu đề; **SRS được ưu tiên** làm chỗ định nghĩa FR / BR / NFR / MSG; bấm mã → nhảy tới và tô vàng dòng đó.
 - Link giữa các tài liệu có trong trang → nhảy trong trang; link ra ngoài → đường dẫn tới file thật.
