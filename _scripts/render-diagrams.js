@@ -49,12 +49,13 @@ function parseDoc(text) {
   }
   let title = '';
   let heading = '';
+  let hLevel = 0;
   const blocks = [];
   for (; i < lines.length; i++) {
     const h = lines[i].match(/^(#{1,6})\s+(.*)$/);
     if (h) {
       if (h[1].length === 1 && !title) title = h[2].trim();
-      else heading = h[2].trim();
+      else { heading = h[2].trim(); hLevel = h[1].length; }
       continue;
     }
     const f = lines[i].match(/^```(mermaid|plantuml|puml|bpmn)\s*$/);
@@ -62,7 +63,7 @@ function parseDoc(text) {
     const start = i + 1;
     const code = [];
     for (i = i + 1; i < lines.length && !/^```\s*$/.test(lines[i]); i++) code.push(lines[i]);
-    blocks.push({ lang: f[1] === 'puml' ? 'plantuml' : f[1], code: code.join('\n'), line: start + 1, heading: heading });
+    blocks.push({ lang: f[1] === 'puml' ? 'plantuml' : f[1], code: code.join('\n'), line: start + 1, heading: heading, hLevel: hLevel });
   }
   return { fm: fm, title: title, blocks: blocks };
 }
@@ -110,6 +111,11 @@ function lintFlowchart(lines, base, out) {
     const ln = base + k;
     let l = raw.trim();
     if (!l || l.indexOf('%%') === 0) return;
+    // Hình đặc biệt: id@{ shape: sm-circ } (bắt đầu), fr-circ (kết thúc), cross-circ (kết thúc nhánh), fork (thanh song song)
+    const sh = l.match(new RegExp('^(' + ID + ')@\\{\\s*shape:\\s*([\\w-]+)', 'u'));
+    if (sh) { nodes[sh[1]] = nodes[sh[1]] || { decision: false, line: ln }; nodes[sh[1]].shape = '@' + sh[2]; }
+    const cl = l.match(/^class\s+([^\s]+)\s+([\w-]+)\s*;?$/);
+    if (cl) { cl[1].split(',').forEach(function (id) { nodes[id] = nodes[id] || { decision: false, line: ln }; nodes[id].cls = cl[2]; }); return; }
     if (/^subgraph\b/.test(l)) {
       const m = l.match(/^subgraph\s+[^\[]*\[(.*)\]\s*$/);
       if (m && !/^".*"$/.test(m[1].trim()) && !SAFE_LABEL.test(m[1])) issue(out, 'error', 'label', ln, 'Tên nhóm (subgraph) có ký tự đặc biệt nhưng chưa đặt trong ngoặc kép', 'subgraph id["' + m[1] + '"]');
@@ -117,8 +123,10 @@ function lintFlowchart(lines, base, out) {
     }
     if (SKIP.test(l)) return;
     // Nhãn trên mũi tên |...|
+    const lineLabels = [];
     l = l.replace(/\|([^|]*)\|/g, function (m0, lab) {
       checkLabel(lab, ln, 'Nhãn mũi tên', '|"' + lab.replace(/^"|"$/g, '') + '"|');
+      lineLabels.push(lab.trim().replace(/^"|"$/g, ''));
       return '|_|';
     });
     if (/(^|\s)--\s+[^\s>\-|][^>]*-->/.test(l) || /(^|\s)-\.\s+[^>]*\.->/.test(l)) {
@@ -157,12 +165,17 @@ function lintFlowchart(lines, base, out) {
       }
       if (!nodes[id]) nodes[id] = { decision: op[0] === '{', line: ln };
       else if (op[0] === '{') nodes[id].decision = true;
+      if (!nodes[id].shape) nodes[id].shape = op[0];
       rest += l.slice(pos, m.index) + id;
       pos = end;
       re.lastIndex = end;
     }
     rest += l.slice(pos);
-    rest = rest.replace(/:::[\w-]+/g, '');
+    rest = rest.replace(new RegExp('(' + ID + '):::([\\w-]+)', 'gu'), function (m0, id, c) {
+      nodes[id] = nodes[id] || { decision: false, line: ln };
+      nodes[id].cls = c;
+      return id;
+    });
     // Tách theo mũi tên
     const arrow = /\s*<?(?:-{2,}|={2,}|-\.+-|~{3})(?:>|o\b|x\b)?\s*(\|_\|)?\s*/g;
     const segs = [];
@@ -172,7 +185,7 @@ function lintFlowchart(lines, base, out) {
     while ((a = arrow.exec(rest)) !== null) {
       if (a[0] === '') { arrow.lastIndex++; continue; }
       segs.push(rest.slice(last, a.index));
-      labeled.push(!!a[1]);
+      labeled.push(a[1] ? (lineLabels.shift() || ' ') : null);
       last = arrow.lastIndex;
     }
     segs.push(rest.slice(last));
@@ -196,12 +209,16 @@ function lintFlowchart(lines, base, out) {
   }
 
   out.edges = edges;
+  out.nodes = nodes;
   if (!edges.length) return;
   Object.keys(nodes).forEach(function (id) {
     const outE = edges.filter(function (e) { return e.from === id; });
     const inE = edges.filter(function (e) { return e.to === id; });
+    nodes[id].outE = outE; nodes[id].inE = inE;
     if (nodes[id].decision) {
-      if (outE.length < 2) issue(out, 'error', 'struct', nodes[id].line, 'Nút quyết định `' + id + '` chỉ có ' + outE.length + ' nhánh ra', 'thêm nhánh còn lại (vd Có / Không)');
+      // Hình thoi 1 ra, ≥ 2 vào = nút gộp (merge) — hợp lệ
+      if (outE.length < 2 && inE.length >= 2 && outE.length === 1) return;
+      if (outE.length < 2) issue(out, 'error', 'struct', nodes[id].line, 'Nút quyết định `' + id + '` chỉ có ' + outE.length + ' nhánh ra', 'thêm nhánh còn lại (vd [Có] / [Không]); nếu là nút gộp thì phải có ≥ 2 mũi tên vào');
       else if (outE.some(function (e) { return !e.labeled; })) issue(out, 'warn', 'struct', nodes[id].line, 'Nhánh ra từ nút quyết định `' + id + '` chưa có nhãn', 'ghi nhãn từng nhánh, vd -->|"Có"|');
     }
     if (!outE.length && !inE.length) issue(out, 'warn', 'struct', nodes[id].line, 'Nút `' + id + '` không nối với nút nào', 'nối vào luồng hoặc bỏ');
@@ -227,7 +244,9 @@ function lintState(lines, base, out) {
     else if (t[1] !== '[*]') states[t[1]].toEnd = true;
     if (t[1] === '[*]' && t[2] !== '[*]') states[t[2]].fromStart = true;
   });
-  if (!hasStart) issue(out, 'warn', 'struct', base, 'Chưa có trạng thái bắt đầu `[*] --> …`', 'thêm [*] --> {trạng thái đầu}');
+  // UML: trạng thái đầu giả (●) và trạng thái kết thúc (◉) — bắt buộc
+  if (!hasStart) issue(out, 'error', 'struct', base, 'Thiếu điểm bắt đầu ● `[*] --> …`', 'thêm [*] --> {trạng thái đầu}');
+  if (!Object.keys(states).some(function (s) { return states[s].toEnd; })) issue(out, 'error', 'struct', base, 'Thiếu điểm kết thúc ◉ `… --> [*]`', 'thêm {trạng thái cuối} --> [*]');
   Object.keys(states).forEach(function (s) {
     const st = states[s];
     if (st.composite) return;
@@ -240,12 +259,23 @@ function lintSequence(lines, base, out) {
   const declared = {};
   const used = {};
   let depth = 0;
+  let numbered = false;
   lines.forEach(function (raw, k) {
     const ln = base + k;
     const l = raw.trim();
     if (!l || l.indexOf('%%') === 0) return;
-    const d = l.match(/^(participant|actor)\s+(\S+)/);
-    if (d) { declared[d[2]] = true; return; }
+    if (/^autonumber\b/.test(l)) { numbered = true; return; }
+    const d = l.match(/^(participant|actor)\s+(\S+)(?:\s+as\s+(.*))?$/);
+    if (d) {
+      declared[d[2]] = true;
+      // UML: con người là actor (hình người), hệ thống / dịch vụ là participant
+      if (d[1] === 'participant' && /^(Người dùng|User)\b/i.test((d[3] || d[2]).trim())) issue(out, 'warn', 'struct', ln, '`' + d[2] + '` là con người nhưng khai báo participant', 'actor ' + d[2] + ' as ' + (d[3] || d[2]).trim());
+      return;
+    }
+    // UML: khối alt / opt / loop / else có điều kiện; Mermaid tự vẽ [ ] quanh điều kiện nên không viết [ ] trong mã
+    const fr = l.match(/^(alt|opt|loop|break|critical|else|option)\b\s*(.*)$/);
+    if (fr && /^\[.*\]$/.test(fr[2].trim())) issue(out, 'warn', 'label', ln, 'Điều kiện của `' + fr[1] + '` đã có [ ] — Mermaid tự thêm [ ] khi vẽ, hình sẽ hiện [[…]]', fr[1] + ' ' + fr[2].trim().slice(1, -1));
+    else if (fr && !fr[2].trim() && /^(alt|opt|loop|else)$/.test(fr[1])) issue(out, 'warn', 'struct', ln, '`' + fr[1] + '` chưa ghi điều kiện', fr[1] + ' ' + (fr[1] === 'else' ? 'Ngược lại' : 'điều kiện'));
     if (/^(alt|opt|loop|par|critical|break|rect|box)\b/.test(l)) { depth++; return; }
     if (l === 'end') { depth--; if (depth < 0) { issue(out, 'error', 'struct', ln, 'Thừa `end` (không có alt/opt/loop tương ứng)', ''); depth = 0; } return; }
     const m = l.match(/^([^\s:+-]+?)\s*(?:<<)?-{1,2}(?:>>|>|x|\))[+-]?\s*([^\s:]+)\s*:(.*)$/);
@@ -256,6 +286,7 @@ function lintSequence(lines, base, out) {
     }
   });
   if (depth > 0) issue(out, 'error', 'struct', base, 'Thiếu ' + depth + ' dòng `end` cho alt/opt/loop', 'thêm `end`');
+  if (!numbered) issue(out, 'warn', 'struct', base, 'Tin nhắn chưa đánh số', 'thêm dòng `autonumber` ngay sau sequenceDiagram');
   Object.keys(used).forEach(function (p) {
     if (!declared[p]) issue(out, 'warn', 'struct', used[p], '`' + p + '` chưa khai báo participant/actor', 'thêm `participant ' + p + ' as Tên hiển thị` ở đầu');
   });
@@ -287,40 +318,59 @@ function lintMermaid(b, docType) {
   else if (b.kind === 'sequenceDiagram') lintSequence(lines, b.line, out);
   else if (b.kind === 'erDiagram') lintEr(lines, b.line, out);
   else if (b.kind === 'mindmap') lintMindmap(lines, b.line, out);
-  if (docType === 'diagram-context' && b.kind === 'flowchart') lintContextLayout(lines, b.line, out);
-  if ((docType === 'diagram-flows' || docType === 'diagram-userflow') && b.kind === 'flowchart') {
-    const code = lines.join('\n');
-    if (!/shape:\s*sm-circ/.test(code)) issue(out, 'warn', 'struct', b.line, 'Thiếu điểm bắt đầu chuẩn UML (chấm đen ●)', 'thêm: BD@{ shape: sm-circ } + style BD fill:#222,stroke:#222, rồi BD --> {bước / màn đầu}');
-    if (!/shape:\s*fr-circ/.test(code)) issue(out, 'warn', 'struct', b.line, 'Thiếu điểm kết thúc chuẩn UML (vòng tròn ◉)', 'thêm: KT@{ shape: fr-circ }, rồi {điểm cuối} --> KT');
-  }
+  if (b.kind === 'flowchart' && docType === 'diagram-activity') lintActivity(b.line, out);
+  if (b.kind === 'flowchart' && docType === 'diagram-userflow') lintUserflow(lines, b.line, out);
   delete out.edges;
+  delete out.nodes;
   return out;
 }
 
-// Sơ đồ context: giữ hình thoáng, không chồng chữ (diagram-context/SKILL.md)
-const CTX_MAX_EDGES = 8;
-const CTX_MAX_LINE = 28;
-function lintContextLayout(lines, base, out) {
-  const edges = out.edges || [];
-  const pairs = {};
-  edges.forEach(function (e) {
-    const k = [e.from, e.to].sort().join(' ↔ ');
-    (pairs[k] = pairs[k] || []).push(e);
-  });
-  Object.keys(pairs).forEach(function (k) {
-    if (pairs[k].length > 1) issue(out, 'warn', 'struct', pairs[k][1].line, 'Có ' + pairs[k].length + ' mũi tên giữa ' + k + ' — nhãn sẽ chồng lên nhau', 'gộp thành 1 mũi tên (2 chiều dùng <-->), nhãn tóm tắt, chi tiết để bảng');
-  });
-  if (edges.length > CTX_MAX_EDGES) issue(out, 'warn', 'struct', base, 'Sơ đồ có ' + edges.length + ' mũi tên (tối đa ' + CTX_MAX_EDGES + ') — dễ rối', 'gộp mũi tên cùng cặp nút hoặc tách thành 2 mục');
-  lines.forEach(function (raw, k) {
-    const re = /\|"([^"]*)"\|/g;
-    let m;
-    while ((m = re.exec(raw)) !== null) {
-      const parts = m[1].split(/<br\s*\/?>/);
-      if (parts.length > 2 || parts.some(function (p) { return p.trim().length > CTX_MAX_LINE; })) {
-        issue(out, 'warn', 'struct', base + k, 'Nhãn mũi tên dài: "' + m[1] + '"', 'tối đa 2 dòng, mỗi dòng ≤ ' + CTX_MAX_LINE + ' ký tự; chi tiết để bảng');
-      }
+// Activity theo UML 2.5 (diagram-activity/SKILL.md)
+//   ● bắt đầu: id@{ shape: sm-circ } · ◉ kết thúc: id@{ shape: fr-circ } · ⊗ kết thúc 1 nhánh: id@{ shape: cross-circ }
+//   bước = ô bo góc id("…") · quyết định / gộp = hình thoi id{"…"} · song song = id@{ shape: fork }
+//   nhánh ra từ quyết định ghi điều kiện trong [ ] · nhiều mũi tên vào 1 bước → thêm hình thoi gộp
+function lintActivity(base, out) {
+  const nodes = out.nodes || {};
+  const ids = Object.keys(nodes);
+  const of = function (s) { return ids.filter(function (id) { return nodes[id].shape === s; }); };
+  const starts = of('@sm-circ');
+  const ends = of('@fr-circ');
+  const flowEnds = of('@cross-circ');
+  if (!starts.length) issue(out, 'error', 'struct', base, 'Thiếu điểm bắt đầu ● (UML initial node)', 'BD@{ shape: sm-circ } + style BD fill:#222,stroke:#222, rồi BD --> {bước đầu}');
+  if (starts.length > 1) issue(out, 'warn', 'struct', base, 'Có ' + starts.length + ' điểm bắt đầu ●', 'activity nên có 1 điểm bắt đầu');
+  if (!ends.length) issue(out, 'error', 'struct', base, 'Thiếu điểm kết thúc ◉ (UML activity final)', 'KT1@{ shape: fr-circ }, rồi {bước cuối} --> KT1');
+  ids.forEach(function (id) {
+    const n = nodes[id];
+    const inE = n.inE || [], outE = n.outE || [];
+    if (starts.indexOf(id) >= 0 && inE.length) issue(out, 'error', 'struct', n.line, 'Điểm bắt đầu `' + id + '` có mũi tên đi vào', 'bỏ mũi tên vào');
+    if ((ends.indexOf(id) >= 0 || flowEnds.indexOf(id) >= 0) && outE.length) issue(out, 'error', 'struct', n.line, 'Điểm kết thúc `' + id + '` có mũi tên đi ra', 'bỏ mũi tên ra');
+    if (n.shape && n.shape[0] !== '@' && n.shape !== '(' && n.shape !== '{') {
+      issue(out, 'warn', 'struct', n.line, 'Bước `' + id + '` vẽ hình `' + n.shape + '…` — UML vẽ bước bằng ô bo góc', id + '("…")');
+    }
+    if (n.decision && outE.length >= 2) {
+      outE.forEach(function (e) {
+        if (e.labeled && !/^\[.*\]$/.test(e.labeled.trim())) issue(out, 'warn', 'struct', e.line, 'Nhánh `' + e.from + ' → ' + e.to + '` ghi "' + e.labeled + '" — UML ghi điều kiện trong [ ]', '-->|"[' + e.labeled + ']"|');
+      });
+    }
+    // Nhiều mũi tên vào 1 bước = UML hiểu là chờ đủ mọi nhánh (join ngầm)
+    if (!n.decision && n.shape !== '@fork' && n.shape !== '@fr-circ' && n.shape !== '@cross-circ' && inE.length >= 2) {
+      issue(out, 'warn', 'struct', n.line, 'Bước `' + id + '` có ' + inE.length + ' mũi tên đi vào — UML hiểu là phải chờ đủ mọi nhánh', 'thêm hình thoi gộp M1{" "} trước `' + id + '`: các nhánh --> M1, M1 --> ' + id);
     }
   });
+}
+
+// User flow (diagram-userflow/SKILL.md): điểm bắt đầu tô xanh (startNode), kết thúc tô đỏ (endNode)
+function lintUserflow(lines, base, out) {
+  const nodes = out.nodes || {};
+  const code = lines.join('\n');
+  const ids = Object.keys(nodes);
+  const starts = ids.filter(function (id) { return nodes[id].cls === 'startNode'; });
+  const ends = ids.filter(function (id) { return nodes[id].cls === 'endNode'; });
+  if (!/^\s*classDef\s+startNode\b/m.test(code) || !starts.length) issue(out, 'error', 'struct', base, 'Chưa tô màu điểm bắt đầu', 'classDef startNode fill:#DCFCE7,stroke:#16A34A,color:#14532D + BD(["Bắt đầu"]):::startNode --> {màn đầu}');
+  if (!/^\s*classDef\s+endNode\b/m.test(code) || !ends.length) issue(out, 'error', 'struct', base, 'Chưa tô màu điểm kết thúc', 'classDef endNode fill:#FEE2E2,stroke:#DC2626,color:#7F1D1D + KT1(["Xong: …"]):::endNode');
+  if (/shape:\s*(sm-circ|fr-circ)/.test(code)) issue(out, 'warn', 'struct', base, 'User flow dùng ký hiệu UML ● / ◉', 'bỏ ● / ◉, dùng ô tô màu startNode / endNode');
+  starts.forEach(function (id) { if ((nodes[id].inE || []).length) issue(out, 'error', 'struct', nodes[id].line, 'Điểm bắt đầu `' + id + '` có mũi tên đi vào', 'bỏ mũi tên vào'); });
+  ends.forEach(function (id) { if ((nodes[id].outE || []).length) issue(out, 'error', 'struct', nodes[id].line, 'Điểm kết thúc `' + id + '` có mũi tên đi ra', 'bỏ mũi tên ra'); });
 }
 
 const UC_MAX = 8;
@@ -347,8 +397,14 @@ function lintPlantuml(b) {
     if (ucCount > UC_MAX) issue(out, 'warn', 'struct', b.line, 'Hình có ' + ucCount + ' use case (tối đa ' + UC_MAX + ') — đường nối sẽ chồng chéo', 'tách mỗi nhóm chức năng 1 mục');
     if (actorCount > UC_MAX_ACTORS) issue(out, 'warn', 'struct', b.line, 'Hình có ' + actorCount + ' vai trò (tối đa ' + UC_MAX_ACTORS + ')', 'chỉ giữ vai trò liên quan tới nhóm chức năng của mục này');
     if (boxes > 1) issue(out, 'warn', 'struct', b.line, 'Có ' + boxes + ' khung lồng nhau', 'mỗi mục 1 khung ranh giới; tách module ra mục riêng');
+    // UML: vai trò vẽ hình người que (mặc định); kiểu awesome / hollow không phải ký hiệu UML
+    nonEmpty.forEach(function (x) {
+      if (/^skinparam\s+actorStyle\s+(awesome|hollow)\b/i.test(x.t)) issue(out, 'warn', 'struct', x.ln, 'Vai trò vẽ kiểu `' + x.t.split(/\s+/)[2] + '` — không phải hình người chuẩn UML', 'bỏ dòng này (mặc định là hình người que)');
+      if (/^\w+\s*-->\s*\w+\s*$/.test(x.t) || /^\w+\s*<--\s*\w+\s*$/.test(x.t)) issue(out, 'warn', 'struct', x.ln, 'Vai trò nối use case bằng mũi tên — UML dùng đường thẳng không mũi tên', x.t.replace(/<?--?>?/, '--'));
+    });
   }
   if (isActivity) {
+    issue(out, 'warn', 'struct', b.line, 'Activity / swimlane vẽ bằng PlantUML không còn dùng', 'vẽ lại bằng /diagram-activity (Mermaid, chuẩn UML)');
     const pairs = [
       [/^if\s*\(/, /^endif\b|^end if\b/, 'if', 'endif'],
       [/^while\s*\(/, /^endwhile\b|^end while\b/, 'while', 'endwhile'],
@@ -380,7 +436,6 @@ function lintPlantuml(b) {
     if (laneCount > 0) {
       const firstStep = nonEmpty.findIndex(function (x) { return x.t === 'start' || x.t[0] === ':'; });
       if (firstStep >= 0 && firstStep < firstLaneAt) issue(out, 'warn', 'struct', nonEmpty[firstStep].ln, 'Bước đầu tiên nằm ngoài lane', 'đặt |Vai trò| trước start');
-      if (laneCount < 3) issue(out, 'warn', 'struct', b.line, 'Swimlane chỉ có ' + laneCount + ' vai trò', 'cân nhắc /diagram-activity (Mermaid) — diagram-selection.md mục 2');
     }
   }
   return out;
@@ -421,8 +476,11 @@ const BPMN_TYPES = {
   'user': { tag: 'userTask', w: 110, h: 70 },
   'service': { tag: 'serviceTask', w: 110, h: 70 },
   'send': { tag: 'sendTask', w: 110, h: 70 },
+  'receive': { tag: 'receiveTask', w: 110, h: 70 },
   'xor': { tag: 'exclusiveGateway', w: 50, h: 50, gw: true },
-  'and': { tag: 'parallelGateway', w: 50, h: 50, gw: true }
+  'and': { tag: 'parallelGateway', w: 50, h: 50, gw: true },
+  // Cổng chờ sự kiện: nhánh nào tới trước (tin nhắn / hết giờ) thì đi nhánh đó — mỗi nhánh ra phải tới 1 sự kiện message / timer
+  'event': { tag: 'eventBasedGateway', w: 50, h: 50, gw: true }
 };
 const BPMN_MAX_NODES = 20;
 const BPMN_MAX_LANES = 5;
@@ -430,7 +488,7 @@ const BPMN_MAX_LABEL = 40;
 const BPMN_CDN = 'https://cdn.jsdelivr.net/npm/bpmn-js@17.11.1/dist';
 
 function parseBpmn(b) {
-  const g = { pool: '', lanes: [], laneMap: {}, nodes: [], nodeMap: {}, flows: [], issues: [] };
+  const g = { pool: '', lanes: [], laneMap: {}, externals: [], extMap: {}, nodes: [], nodeMap: {}, flows: [], msgs: [], issues: [] };
   const out = g.issues;
   const ID = /^[A-Za-z_][A-Za-z0-9_]*$/;
   b.code.split('\n').forEach(function (raw, k) {
@@ -438,7 +496,7 @@ function parseBpmn(b) {
     const l = raw.trim();
     if (!l || /^(%%|#)/.test(l)) return;
     if ((l.match(/"/g) || []).length % 2) { issue(out, 'error', 'label', ln, 'Ngoặc kép không khớp', 'mỗi nhãn nằm trong đúng 1 cặp "…", không lồng ngoặc kép'); return; }
-    if (/[<>&]/.test(l.replace(/->/g, ''))) issue(out, 'warn', 'label', ln, 'Nhãn có ký tự < > &', 'viết bằng chữ: "nhỏ hơn", "và"');
+    if (/[<>&]/.test(l.replace(/~>|->/g, ''))) issue(out, 'warn', 'label', ln, 'Nhãn có ký tự < > &', 'viết bằng chữ: "nhỏ hơn", "và"');
     let m;
     if ((m = l.match(/^pool\s+"([^"]*)"$/))) { g.pool = m[1]; return; }
     if ((m = l.match(/^lane\s+(\S+)\s+"([^"]*)"$/))) {
@@ -446,6 +504,16 @@ function parseBpmn(b) {
       if (g.laneMap[m[1]]) issue(out, 'error', 'struct', ln, 'Làn `' + m[1] + '` khai báo 2 lần', 'đổi mã');
       const lane = { id: m[1], name: m[2], line: ln };
       g.lanes.push(lane); g.laneMap[m[1]] = lane; return;
+    }
+    // Khung riêng thu gọn (hộp đen) cho bên ngoài sản phẩm — khai báo trước các làn → nằm trên, sau → nằm dưới
+    if ((m = l.match(/^external\s+(\S+)\s+"([^"]*)"$/))) {
+      if (!ID.test(m[1])) issue(out, 'error', 'struct', ln, 'Mã khung `' + m[1] + '` không hợp lệ', 'chỉ chữ, số, _ (không dấu), bắt đầu bằng chữ');
+      if (g.extMap[m[1]] || g.laneMap[m[1]]) issue(out, 'error', 'struct', ln, 'Mã `' + m[1] + '` khai báo 2 lần', 'đổi mã');
+      const ex = { id: m[1], name: m[2], line: ln, pos: g.lanes.length ? 'bottom' : 'top' };
+      g.externals.push(ex); g.extMap[m[1]] = ex; return;
+    }
+    if ((m = l.match(/^(\S+)\s*~>\s*(\S+)(?:\s+"([^"]*)")?$/))) {
+      g.msgs.push({ id: 'Msg_' + (g.msgs.length + 1), from: m[1], to: m[2], name: m[3] || '', line: ln }); return;
     }
     if ((m = l.match(/^(\S+)\s*:\s*([a-z-]+)\s+(\S+)(?:\s+"([^"]*)")?$/))) {
       const t = BPMN_TYPES[m[2]];
@@ -461,7 +529,7 @@ function parseBpmn(b) {
     if ((m = l.match(/^(\S+)\s*->\s*(\S+)(?:\s+"([^"]*)")?$/))) {
       g.flows.push({ id: 'Flow_' + (g.flows.length + 1), from: m[1], to: m[2], name: m[3] || '', line: ln }); return;
     }
-    issue(out, 'error', 'struct', ln, 'Không hiểu dòng: `' + l + '`', 'dùng: pool "…" · lane L "…" · L: task T1 "…" · T1 -> T2 "nhãn"');
+    issue(out, 'error', 'struct', ln, 'Không hiểu dòng: `' + l + '`', 'dùng: pool "…" · lane L "…" · external X "…" · L: task T1 "…" · T1 -> T2 "nhãn" · T1 ~> X "tin nhắn"');
   });
   return g;
 }
@@ -474,16 +542,36 @@ function lintBpmn(b) {
   if (!g.lanes.length) issue(out, 'error', 'struct', b.line, 'Chưa khai báo làn nào', 'thêm lane U "Người dùng" …');
   if (g.lanes.length > BPMN_MAX_LANES) issue(out, 'warn', 'struct', b.line, g.lanes.length + ' làn (> ' + BPMN_MAX_LANES + ') — khó đọc', 'gộp vai trò hoặc tách quy trình');
   if (g.nodes.length > BPMN_MAX_NODES) issue(out, 'warn', 'struct', b.line, g.nodes.length + ' bước (> ' + BPMN_MAX_NODES + ') — khó đọc', 'gom bước, chi tiết để ở FRD');
+  g.lanes.forEach(function (L) {
+    if (/^Dịch vụ\s|\bservice$/i.test(L.name)) issue(out, 'warn', 'struct', L.line, 'Làn "' + L.name + '" là bên ngoài sản phẩm — BPMN vẽ bên ngoài là khung riêng', 'external ' + L.id + ' "' + L.name + '", trao đổi bằng ~>');
+  });
   g.nodes.forEach(function (n) {
-    if (!g.laneMap[n.lane]) issue(out, 'error', 'struct', n.line, 'Bước `' + n.id + '` nằm ở làn `' + n.lane + '` chưa khai báo', 'thêm lane ' + n.lane + ' "…"');
-    if (g.laneMap[n.id]) issue(out, 'error', 'struct', n.line, 'Mã `' + n.id + '` trùng mã làn', 'đổi mã');
+    if (g.extMap[n.lane]) { issue(out, 'error', 'struct', n.line, 'Bước `' + n.id + '` đặt trong khung ngoài `' + n.lane + '` — khung ngoài là hộp đen', 'bỏ bước này, thay bằng mũi tên tin nhắn: {bước} ~> ' + n.lane + ' "…"'); n.lane = g.lanes.length ? g.lanes[0].id : n.lane; }
+    else if (!g.laneMap[n.lane]) issue(out, 'error', 'struct', n.line, 'Bước `' + n.id + '` nằm ở làn `' + n.lane + '` chưa khai báo', 'thêm lane ' + n.lane + ' "…"');
+    if (g.laneMap[n.id] || g.extMap[n.id]) issue(out, 'error', 'struct', n.line, 'Mã `' + n.id + '` trùng mã làn / khung', 'đổi mã');
   });
   g.flows.forEach(function (f) {
     const a = g.nodeMap[f.from], z = g.nodeMap[f.to];
+    if (g.extMap[f.from] || g.extMap[f.to]) { issue(out, 'error', 'struct', f.line, 'Mũi tên luồng `->` không được đi qua ranh giới khung (BPMN)', 'dùng mũi tên tin nhắn: ' + f.from + ' ~> ' + f.to); return; }
     if (!a) issue(out, 'error', 'struct', f.line, 'Mũi tên từ bước `' + f.from + '` chưa khai báo', 'khai báo bước hoặc sửa mã');
     if (!z) issue(out, 'error', 'struct', f.line, 'Mũi tên tới bước `' + f.to + '` chưa khai báo', 'khai báo bước hoặc sửa mã');
     if (a && z) { a.out.push(f); z.inc.push(f); }
   });
+  const msgUse = {};
+  g.msgs.forEach(function (f) {
+    const ea = g.extMap[f.from], ez = g.extMap[f.to];
+    const na = g.nodeMap[f.from], nz = g.nodeMap[f.to];
+    f.ok = false;
+    if ((!ea && !na) || (!ez && !nz)) { issue(out, 'error', 'struct', f.line, 'Mũi tên tin nhắn `' + f.from + ' ~> ' + f.to + '` có đầu chưa khai báo', 'khai báo bước / khung hoặc sửa mã'); return; }
+    if (!!ea === !!ez) { issue(out, 'error', 'struct', f.line, 'Mũi tên tin nhắn phải nối 1 bước với 1 khung ngoài', 'trong cùng khung dùng `->`'); return; }
+    const n = na || nz;
+    if (n.t.gw) { issue(out, 'error', 'struct', f.line, 'Mũi tên tin nhắn không nối vào cổng `' + n.id + '`', 'nối vào bước (task) hoặc sự kiện'); return; }
+    if (nz && nz.t.ev && nz.t.def !== 'messageEventDefinition') issue(out, 'warn', 'struct', f.line, 'Tin nhắn tới sự kiện `' + nz.id + '` không phải loại nhận tin', 'đổi `' + nz.id + '` thành start-message / message');
+    if (f.name.length > 24) issue(out, 'warn', 'label', f.line, 'Nhãn tin nhắn dài ' + f.name.length + ' ký tự (> 24) — dễ đè nhau', 'rút gọn, chi tiết để ở bảng');
+    msgUse[(ea || ez).id] = true;
+    f.ok = true; f.node = n; f.ext = ea || ez; f.toExt = !!ez;
+  });
+  g.externals.forEach(function (x) { if (!msgUse[x.id]) issue(out, 'warn', 'struct', x.line, 'Khung ngoài `' + x.id + '` không có tin nhắn nào', 'thêm {bước} ~> ' + x.id + ' "…" hoặc bỏ khung'); });
   if (!g.nodes.some(function (n) { return n.t.tag === 'startEvent'; })) issue(out, 'error', 'struct', b.line, 'Thiếu sự kiện bắt đầu', 'thêm L: start S "…"');
   if (!g.nodes.some(function (n) { return n.t.tag === 'endEvent'; })) issue(out, 'error', 'struct', b.line, 'Thiếu sự kiện kết thúc', 'thêm L: end E "…"');
   g.nodes.forEach(function (n) {
@@ -494,6 +582,7 @@ function lintBpmn(b) {
     if (tag !== 'endEvent' && !n.out.length) issue(out, 'error', 'struct', n.line, 'Bước `' + n.id + '` không có mũi tên đi ra (ngõ cụt)', 'nối tiếp hoặc thêm end');
     if (n.t.gw) {
       if (n.out.length < 2 && n.inc.length < 2) issue(out, 'error', 'struct', n.line, 'Cổng `' + n.id + '` chỉ 1 vào 1 ra', 'cổng tách phải có ≥ 2 nhánh ra, cổng gộp ≥ 2 nhánh vào');
+      if (n.type === 'event') n.out.forEach(function (f) { const z = g.nodeMap[f.to]; if (z && !(z.type === 'message' || z.type === 'timer' || z.type === 'receive')) issue(out, 'error', 'struct', f.line, 'Nhánh ra từ cổng chờ sự kiện `' + n.id + '` phải tới sự kiện message / timer', 'đổi `' + f.to + '` thành message hoặc timer'); });
       if (n.type === 'xor' && n.out.length >= 2) {
         if (!n.name) issue(out, 'warn', 'struct', n.line, 'Cổng quyết định `' + n.id + '` chưa có câu hỏi', 'đặt tên dạng câu hỏi, vd "Hợp lệ?"');
         if (n.out.some(function (f) { return !f.name; })) issue(out, 'error', 'struct', n.line, 'Nhánh ra từ cổng `' + n.id + '` chưa có nhãn', 'ghi nhãn từng nhánh: ' + n.id + ' -> X "Có"');
@@ -503,8 +592,12 @@ function lintBpmn(b) {
   return out;
 }
 
+const BPMN_EXT_H = 60, BPMN_EXT_GAP = 50;
 function layoutBpmn(g) {
-  const COLW = 150, ROWH = 120, X0 = 90, Y0 = 0;
+  const COLW = 150, ROWH = 120, X0 = 90;
+  const tops = g.externals.filter(function (x) { return x.pos === 'top'; });
+  const bottoms = g.externals.filter(function (x) { return x.pos !== 'top'; });
+  const Y0 = tops.length * (BPMN_EXT_H + BPMN_EXT_GAP);
   // Bỏ mũi tên quay lui (vòng lặp) khi xếp cột
   const state = {}, back = {};
   function dfs(n) {
@@ -591,6 +684,43 @@ function layoutBpmn(g) {
       if (f.name) f.label = [Math.min(a.cx, z.cx) + 8, yb - 16, lw(f.name), 14];
     }
   });
+  // Khung ngoài (hộp đen) trên / dưới khung sản phẩm; mũi tên tin nhắn thẳng đứng từ bước tới khung
+  tops.forEach(function (x, i) { x.y = i * (BPMN_EXT_H + BPMN_EXT_GAP); });
+  bottoms.forEach(function (x, i) { x.y = Y0 + (y - Y0) + BPMN_EXT_GAP + i * (BPMN_EXT_H + BPMN_EXT_GAP); });
+  const perNode = {};
+  g.msgs.forEach(function (f) {
+    const n = g.nodeMap[f.from] || g.nodeMap[f.to];
+    const x = g.extMap[f.to] || g.extMap[f.from];
+    f.wp = []; f.label = null;
+    if (!n || !x || (g.nodeMap[f.from] && g.nodeMap[f.to])) return;
+    f.node = n; f.ext = x; f.toExt = !!g.extMap[f.to];
+    (perNode[n.id] = perNode[n.id] || []).push(f);
+  });
+  Object.keys(perNode).forEach(function (id) {
+    const list = perNode[id];
+    list.forEach(function (f, i) {
+      const n = f.node, X = f.ext;
+      const below = X.y > n.cy;
+      const px = Math.round(n.cx + (i - (list.length - 1) / 2) * 16);
+      const yn = below ? n.cy + n.t.h / 2 : n.cy - n.t.h / 2;
+      const yx = below ? X.y : X.y + BPMN_EXT_H;
+      if (below) n.down = true; else n.up = true;
+      // Có bước khác cùng cột nằm giữa bước và khung ngoài → đi vòng qua khe giữa 2 cột, không cắt qua ô
+      const lo = Math.min(yn, yx), hi = Math.max(yn, yx);
+      const blocked = g.nodes.some(function (m) { return m !== n && Math.abs(m.cx - px) < m.t.w / 2 + 4 && m.cy + m.t.h / 2 > lo && m.cy - m.t.h / 2 < hi; });
+      let lx = px;
+      if (blocked) {
+        lx = Math.round(n.cx + COLW / 2 - 6 - 8 * take('m' + n.col));
+        const yj = below ? yn + 12 : yn - 12;
+        const path = [[px, yn], [px, yj], [lx, yj], [lx, yx]];
+        f.wp = f.toExt ? path : path.slice().reverse();
+      } else f.wp = f.toExt ? [[px, yn], [px, yx]] : [[px, yx], [px, yn]];
+      if (f.name) {
+        const ly = below ? X.y - 18 - 16 * (n.col % 2) : X.y + BPMN_EXT_H + 4 + 16 * (n.col % 2);
+        f.label = [lx + 4, ly, lw(f.name), 14];
+      }
+    });
+  });
   // Tên cổng / sự kiện: tránh phía có mũi tên dọc
   g.nodes.forEach(function (n) {
     const top = n.cy - n.t.h / 2, bot = n.cy + n.t.h / 2, W = 120, H = 28;
@@ -600,7 +730,9 @@ function layoutBpmn(g) {
     else if (!n.down) n.label = [n.cx - W / 2, bot + 4, W, H];
     else n.label = [n.cx + 8, top - H - 2, W, H];
   });
-  g.width = width; g.height = height;
+  g.width = width;
+  g.poolY = Y0; g.poolH = height;
+  g.height = Y0 + height + (bottoms.length ? bottoms.length * (BPMN_EXT_H + BPMN_EXT_GAP) : 0);
   return g;
 }
 
@@ -616,7 +748,14 @@ function bpmnXml(g) {
   const P = [];
   P.push('<?xml version="1.0" encoding="UTF-8"?>');
   P.push('<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn">');
-  P.push('  <bpmn:collaboration id="Collaboration_1"><bpmn:participant id="Participant_1" name="' + xmlEsc(g.pool) + '" processRef="Process_1" /></bpmn:collaboration>');
+  const pid = function (x) { return 'Participant_' + x.id; };
+  const ref = function (id) { return g.extMap[id] ? pid(g.extMap[id]) : id; };
+  const msgs = g.msgs.filter(function (f) { return f.node; });
+  P.push('  <bpmn:collaboration id="Collaboration_1">');
+  P.push('    <bpmn:participant id="Participant_1" name="' + xmlEsc(g.pool) + '" processRef="Process_1" />');
+  g.externals.forEach(function (x) { P.push('    <bpmn:participant id="' + pid(x) + '" name="' + xmlEsc(x.name) + '" />'); });
+  msgs.forEach(function (f) { P.push('    <bpmn:messageFlow id="' + f.id + '"' + (f.name ? ' name="' + xmlEsc(f.name) + '"' : '') + ' sourceRef="' + ref(f.from) + '" targetRef="' + ref(f.to) + '" />'); });
+  P.push('  </bpmn:collaboration>');
   P.push('  <bpmn:process id="Process_1" isExecutable="false">');
   P.push('    <bpmn:laneSet id="LaneSet_1">');
   g.lanes.forEach(function (L) {
@@ -637,7 +776,10 @@ function bpmnXml(g) {
   });
   P.push('  </bpmn:process>');
   P.push('  <bpmndi:BPMNDiagram id="BPMNDiagram_1"><bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_1">');
-  P.push('    <bpmndi:BPMNShape id="Participant_1_di" bpmnElement="Participant_1" isHorizontal="true"><dc:Bounds x="0" y="0" width="' + g.width + '" height="' + g.height + '" /></bpmndi:BPMNShape>');
+  P.push('    <bpmndi:BPMNShape id="Participant_1_di" bpmnElement="Participant_1" isHorizontal="true"><dc:Bounds x="0" y="' + g.poolY + '" width="' + g.width + '" height="' + g.poolH + '" /></bpmndi:BPMNShape>');
+  g.externals.forEach(function (x) {
+    P.push('    <bpmndi:BPMNShape id="' + pid(x) + '_di" bpmnElement="' + pid(x) + '" isHorizontal="true"><dc:Bounds x="0" y="' + x.y + '" width="' + g.width + '" height="' + BPMN_EXT_H + '" /></bpmndi:BPMNShape>');
+  });
   g.lanes.forEach(function (L) {
     P.push('    <bpmndi:BPMNShape id="Lane_' + L.id + '_di" bpmnElement="Lane_' + L.id + '" isHorizontal="true"><dc:Bounds x="30" y="' + L.y + '" width="' + (g.width - 30) + '" height="' + L.h + '" /></bpmndi:BPMNShape>');
   });
@@ -646,6 +788,10 @@ function bpmnXml(g) {
     P.push('    <bpmndi:BPMNShape id="' + n.id + '_di" bpmnElement="' + n.id + '"' + (n.type === 'xor' ? ' isMarkerVisible="true"' : '') + '><dc:Bounds x="' + x + '" y="' + y + '" width="' + n.t.w + '" height="' + n.t.h + '" />' + bpmnLabel(n.label) + '</bpmndi:BPMNShape>');
   });
   g.flows.forEach(function (f) {
+    if (!f.wp.length) return;
+    P.push('    <bpmndi:BPMNEdge id="' + f.id + '_di" bpmnElement="' + f.id + '">' + f.wp.map(function (p) { return '<di:waypoint x="' + Math.round(p[0]) + '" y="' + Math.round(p[1]) + '" />'; }).join('') + bpmnLabel(f.label) + '</bpmndi:BPMNEdge>');
+  });
+  msgs.forEach(function (f) {
     if (!f.wp.length) return;
     P.push('    <bpmndi:BPMNEdge id="' + f.id + '_di" bpmnElement="' + f.id + '">' + f.wp.map(function (p) { return '<di:waypoint x="' + Math.round(p[0]) + '" y="' + Math.round(p[1]) + '" />'; }).join('') + bpmnLabel(f.label) + '</bpmndi:BPMNEdge>');
   });

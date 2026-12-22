@@ -52,7 +52,7 @@ sources:
 
 **Quy tắc:** BR-xx — {tóm tắt 1 dòng}; BR-yy — {…}
 
-**Sơ đồ:** {[tên mục](../diagrams/{feature}-flows.md#…) | —}
+**Sơ đồ:** {[Activity — tên mục](../diagrams/{feature}-activity.md#…) · [Sequence — …](../diagrams/{feature}-sequence.md#…) · [State — …](../diagrams/{feature}-state.md#…) | —}
 
 **Truy vết**
 

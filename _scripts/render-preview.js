@@ -12,7 +12,7 @@ const D = require('./render-diagrams.js');
 const ROOT = path.resolve(__dirname, '..');
 const DOCS = path.join(ROOT, 'docs');
 const MARKED_CDN = 'https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js';
-const SKIP_DIRS = ['_product', '_shared', 'cr', 'meetings'];
+const SKIP_DIRS = ['_product', '_shared', 'meetings'];
 
 const UI = {
   vi: {
@@ -33,7 +33,7 @@ const UI = {
   }
 };
 
-const CODE_RE = /\b(?:FR|NFR|BR|MSG|US|TC|SCR|DEC|Q|CR)-\d+\b|\bF\d\.\d{2}\b/g;
+const CODE_RE = /\b(?:FR|NFR|BR|MSG|US|TC|SCR|DEC|Q)-\d+\b|\bF\d\.\d{2}\b/g;
 
 // ---------- Đọc file ----------
 
@@ -67,7 +67,7 @@ function walkMd(dir) {
 // ---------- Chọn tài liệu ----------
 
 // Thứ tự theo quy trình; file không khớp nhóm nào xếp cuối
-const FEATURE_ORDER = [/[\\/]discovery[\\/]/, /-userflow\.md$/, /[\\/]wireframes[\\/]/, /[\\/]userstories[\\/]/, /[\\/]frd[\\/]/, /-flows\.md$/, /-states\.md$/, /[\\/]test[\\/]/];
+const FEATURE_ORDER = [/[\\/]discovery[\\/]/, /-userflow\.md$/, /[\\/]wireframes[\\/]/, /[\\/]userstories[\\/]/, /[\\/]frd[\\/]/, /-activity\.md$/, /-sequence\.md$/, /-state\.md$/, /[\\/]test[\\/]/];
 function rank(f) { for (let i = 0; i < FEATURE_ORDER.length; i++) if (FEATURE_ORDER[i].test(f)) return i; return FEATURE_ORDER.length; }
 
 function featureDocs(feature) {
@@ -152,7 +152,8 @@ function relLink(fromFile, outDir, docMap, en) {
     if (/^(https?:|mailto:|#)/.test(href)) return all;
     const parts = href.split('#');
     const abs = path.resolve(path.dirname(fromFile), decodeURI(parts[0]));
-    const key = abs.replace(/\.en\.md$/, '.md');
+    // Link tới tài liệu (kể cả trang HTML của sơ đồ) đã có mục trong trang này → nhảy tới mục đó
+    const key = abs.replace(/\.en\.md$/, '.md').replace(/(\.en)?\.html$/, '.md');
     if (docMap[key]) return '[' + text + '](#' + docMap[key] + ')';
     let target = abs;
     if (en && /\.md$/.test(abs) && !/\.en\.md$/.test(abs) && fs.existsSync(abs.replace(/\.md$/, '.en.md'))) target = abs.replace(/\.md$/, '.en.md');
@@ -193,6 +194,26 @@ function inlineAscii(body, src) {
   });
 }
 
+// Dòng "> Sơ đồ: [x.html](…/x.html) — mục N" (EN: "> Diagram: … — section N") → vẽ sơ đồ thật của x.md ngay trên dòng đó.
+// x.md đã là một mục trong trang này → chỉ giữ link (relLink đổi thành link trong trang), không vẽ lặp.
+function inlineLinked(body, src, docMap) {
+  return body.replace(/^>\s*(?:Sơ đồ|Diagram)\s*:[^\n]*?\]\(([^)\s#]+\.html)(?:#[^)]*)?\)[^\n]*$/gm, function (linkLine, href) {
+    const md = path.resolve(path.dirname(src), decodeURI(href)).replace(/\.html$/, '.md');
+    if (docMap[md.replace(/\.en\.md$/, '.md')] || !fs.existsSync(md)) return linkLine;
+    let raw = readRaw(md);
+    const sec = linkLine.match(/(?:mục|section)\s+(\d+)(?:\.(\d+))?/i);
+    if (sec) {
+      const head = sec[2] ? '### ' + sec[1] + '\\.' + sec[2] + '\\b' : '## ' + sec[1] + '\\.';
+      const m = raw.match(new RegExp('^' + head + '[^\\n]*\\n[\\s\\S]*?(?=^#{2,3} |(?![\\s\\S]))', 'm'));
+      if (!m) return linkLine;
+      raw = m[0];
+    }
+    const blocks = [];
+    raw.replace(/^```(mermaid|plantuml|puml|bpmn)[ \t]*\n[\s\S]*?^```[ \t]*$/gm, function (b) { blocks.push(b); return b; });
+    return blocks.length ? blocks.join('\n\n') + '\n\n' + linkLine : linkLine;
+  });
+}
+
 // Cây ASCII (├── / └──, vd cây chức năng) là danh sách phân cấp, không phải sơ đồ — giữ nguyên dạng chữ.
 function isTree(inner) {
   const lines = inner.split('\n').filter(function (l) { return l.trim(); });
@@ -228,7 +249,7 @@ function buildPage(opts) {
     if (src) { const s = splitFm(readRaw(src)); fm = s.fm; body = s.body; }
     if (d.transform) body = d.transform(body);
     const base = src || d.base;
-    if (base) body = inlineAscii(body, base);
+    if (base) body = inlineLinked(inlineAscii(body, base), base, docMap);
     asciiLeft(body).forEach(function (h) { ascii.push(path.relative(ROOT, base || '').replace(/\\/g, '/') + ' — "' + h + '"'); });
     if (base) {
       const htmlFile = base.replace(/\.md$/, '.html');
@@ -296,13 +317,13 @@ function renderHtml(page, title, otherHref, en) {
     'if (!window.marked) { document.querySelectorAll(".md").forEach(el => { el.className = "error"; el.textContent = ' + JSON.stringify(t.offline) + '; }); }\n' +
     'else secs.forEach((s, i) => { const el = s.querySelector(".md"); if (el) el.innerHTML = marked.parse(data.md[i]); });\n' +
     // Mã truy vết: chỗ định nghĩa = ô đầu dòng bảng hoặc đầu tiêu đề; lần đầu xuất hiện thắng
-    'const RE = /\\b(?:FR|NFR|BR|MSG|US|TC|SCR|DEC|Q|CR)-\\d+\\b|\\bF\\d\\.\\d{2}\\b/g;\n' +
+    'const RE = /\\b(?:FR|NFR|BR|MSG|US|TC|SCR|DEC|Q)-\\d+\\b|\\bF\\d\\.\\d{2}\\b/g;\n' +
     'const defs = {};\n' +
     'const mark = (el, c) => { if (!defs[c]) { defs[c] = "c-" + c; el.id = el.id || defs[c]; if (el.id !== defs[c]) defs[c] = el.id; } };\n' +
     '// SRS định nghĩa trước, rồi tới các tài liệu khác\n' +
     '[".pri .md", ".md"].forEach(sc => {\n' +
-    'document.querySelectorAll(sc + " h2," + sc + " h3," + sc + " h4").forEach(h => { const m = h.textContent.trim().match(/^(?:[\\d.]+\\s+)?((?:FR|NFR|BR|MSG|US|TC|SCR|DEC|Q|CR)-\\d+|F\\d\\.\\d{2})\\b/); if (m) mark(h, m[1]); });\n' +
-    'document.querySelectorAll(sc + " tr").forEach(tr => { const td = tr.querySelector("td"); if (!td) return; const c = td.textContent.trim(); if (/^(?:(?:FR|NFR|BR|MSG|US|TC|SCR|DEC|Q|CR)-\\d+|F\\d\\.\\d{2})$/.test(c)) mark(tr, c); });\n' +
+    'document.querySelectorAll(sc + " h2," + sc + " h3," + sc + " h4").forEach(h => { const m = h.textContent.trim().match(/^(?:[\\d.]+\\s+)?((?:FR|NFR|BR|MSG|US|TC|SCR|DEC|Q)-\\d+|F\\d\\.\\d{2})\\b/); if (m) mark(h, m[1]); });\n' +
+    'document.querySelectorAll(sc + " tr").forEach(tr => { const td = tr.querySelector("td"); if (!td) return; const c = td.textContent.trim(); if (/^(?:(?:FR|NFR|BR|MSG|US|TC|SCR|DEC|Q)-\\d+|F\\d\\.\\d{2})$/.test(c)) mark(tr, c); });\n' +
     '});\n' +
     'const walker = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT);\n' +
     'const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);\n' +
@@ -376,7 +397,14 @@ function write(outFile, page, title, otherHref, en) {
   fs.writeFileSync(outFile, renderHtml(page, title, otherHref, en), 'utf8');
   console.log('  → ' + path.relative(ROOT, outFile).replace(/\\/g, '/') + ' · ' + page.sections.length + ' mục · ' + page.diagrams.length + ' sơ đồ');
   page.ascii.forEach(function (a) {
-    console.log('    ⚠️ Còn sơ đồ ASCII: ' + a + '\n       → sửa: thêm dòng "> Xem dạng hình: [x.html](…/x.html) — mục N" ngay dưới khối, trỏ tới sơ đồ thật');
+    console.log('    ⚠️ Còn sơ đồ ASCII: ' + a + '\n       → sửa: đã có sơ đồ thật thì bỏ khối ASCII, thay bằng dòng "> Sơ đồ: [x.html](…/x.html) — mục N"');
+  });
+}
+
+// Xoá bản preview cũ trước khi sinh mới — trang luôn là bản mới, không sót nội dung của tài liệu đã xoá / đổi tên
+function cleanOld(files) {
+  files.forEach(function (f) {
+    if (fs.existsSync(f)) { fs.unlinkSync(f); console.log('  🗑 Xoá bản cũ: ' + path.relative(ROOT, f).replace(/\\/g, '/')); }
   });
 }
 
@@ -384,6 +412,13 @@ function main() {
   const feature = process.argv[2];
   const srs = findSrs();
   const slug = productSlug(srs);
+  const outsOf = function (dir, name) { return [path.join(dir, name + '-preview.html'), path.join(dir, name + '-preview.en.html')]; };
+  if (feature && fs.existsSync(path.join(DOCS, feature)) && SKIP_DIRS.indexOf(feature) < 0) cleanOld(outsOf(path.join(DOCS, feature), feature));
+  if (!feature) {
+    cleanOld(outsOf(path.join(DOCS, '_product'), slug));
+    // feature không còn tài liệu nào → bỏ luôn preview cũ của nó
+    features().forEach(function (fe) { if (!featureDocs(fe).length) cleanOld(outsOf(path.join(DOCS, fe), fe)); });
+  }
   if (feature) {
     if (!fs.existsSync(path.join(DOCS, feature)) || SKIP_DIRS.indexOf(feature) >= 0) {
       console.log('❌ Không thấy feature: ' + feature + '. Có: ' + features().join(', '));

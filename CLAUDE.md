@@ -4,7 +4,7 @@
 
 Workspace tài liệu BA (không phải code). AI trao đổi bằng **tiếng Việt**. Người dùng là IT BA — dùng ngôn ngữ nghiệp vụ, không hỏi chi tiết kỹ thuật.
 
-**Luôn tuân theo:** `.claude/rules/working-agreement.md` (cách làm việc) · `.claude/rules/bilingual-docs.md` (song ngữ) · `.claude/rules/change-request.md` (sửa tài liệu đã `approved`).
+**Luôn tuân theo:** `.claude/rules/working-agreement.md` (cách làm việc) · `.claude/rules/bilingual-docs.md` (song ngữ).
 
 ## Sản phẩm
 
@@ -17,7 +17,7 @@ Slug sản phẩm `{product}` = `{slug-ngắn}` (dùng trong tên file cấp s�
 
 ## Workflow
 
-Discovery → Product Scope → Feature List → Sơ đồ tổng → SRS → User flow → Wireframe → User Story → FRD (+ sơ đồ luồng) → Test case → CR → Lịch sử / Phiên bản.
+Discovery → Product Scope → Feature List → Sơ đồ tổng → SRS → User flow → Wireframe → User Story → FRD (+ sơ đồ luồng) → Test case → Lịch sử / Phiên bản.
 Mỗi bước đọc output bước trước làm nguồn; mã `BR / MSG / Q / DEC` giữ nguyên xuyên suốt để truy vết.
 
 ## Nơi lưu
@@ -36,7 +36,6 @@ Mỗi bước đọc output bước trước làm nguồn; mã `BR / MSG / Q / D
 | Wireframe | `docs/{feature}/wireframes/` |
 | FRD | `docs/{feature}/frd/` |
 | Test case | `docs/{feature}/test/testcases/` |
-| Change Request | `docs/cr/CR-YYYYMMDD-NNN.md` |
 | Biên bản họp | `docs/meetings/` |
 | Phiên bản bộ tài liệu | `CHANGELOG.md` + git tag `docs-vX.Y.Z` |
 
@@ -50,13 +49,11 @@ Frontmatter mọi tài liệu: `type`, `feature`, `status` (`draft → in-review
 | `/feature-discovery` | Discovery | `docs/{feature}/discovery/` | Hoàn thiện |
 | `/product-scope` | Product Scope | `docs/_product/product-scope.md` | Hoàn thiện |
 | `/feature-list` | Feature List | `docs/_product/feature-list.md` | Hoàn thiện |
-| `/diagram-context` | Sơ đồ tổng | `docs/_product/diagrams/{product}-context.md` | Hoàn thiện |
 | `/diagram-usecase` | Sơ đồ tổng | `docs/_product/diagrams/{product}-usecase.md` | Hoàn thiện |
-| `/diagram-bpmn` | Sơ đồ tổng | `docs/_product/diagrams/{product}-process.md` | Hoàn thiện |
-| `/diagram-activity` | FRD | `docs/{feature}/diagrams/{feature}-flows.md` | Hoàn thiện |
-| `/diagram-swimlane` | FRD | `docs/{feature}/diagrams/{feature}-flows.md` | Hoàn thiện |
-| `/diagram-sequence` | FRD | `docs/{feature}/diagrams/{feature}-flows.md` | Hoàn thiện |
-| `/diagram-state` | FRD | `docs/{feature}/diagrams/{feature}-states.md` | Hoàn thiện |
+| `/diagram-bpmn` | Sơ đồ tổng | `docs/_product/diagrams/{product}-bpmn.md` | Hoàn thiện |
+| `/diagram-activity` | FRD | `docs/{feature}/diagrams/{feature}-activity.md` | Hoàn thiện |
+| `/diagram-sequence` | FRD | `docs/{feature}/diagrams/{feature}-sequence.md` | Hoàn thiện |
+| `/diagram-state` | FRD | `docs/{feature}/diagrams/{feature}-state.md` | Hoàn thiện |
 | `/diagram-erd` | Sơ đồ tổng | `docs/_product/diagrams/{product}-erd.md` | Hoàn thiện |
 | `/diagram-userflow` | User flow | `docs/{feature}/diagrams/{feature}-userflow.md` | Hoàn thiện |
 | `/srs` | SRS | `docs/_product/srs/` | Hoàn thiện |
@@ -66,9 +63,9 @@ Frontmatter mọi tài liệu: `type`, `feature`, `status` (`draft → in-review
 | `/test-cases` | Test case | `docs/{feature}/test/testcases/` | Hoàn thiện |
 | `/preview` | Xem tài liệu (bất cứ lúc nào) | `docs/_product/{product}-preview.html` (không ghi feature) · `docs/{feature}/{feature}-preview.html` | Hoàn thiện |
 
-**Sơ đồ:** Discovery, Product Scope, Feature List vẽ ASCII. Từ đó trở đi mỗi loại sơ đồ có skill riêng (bảng trên): SRS chỉ có sơ đồ tổng (context, use case, quy trình BPMN, ERD — theo IEEE 29148); user flow vẽ sau SRS, trước wireframe; sơ đồ luồng / trạng thái / sequence của từng chức năng thuộc FRD. Chọn theo `.claude/rules/diagram-selection.md`, viết / kiểm tra theo `.claude/rules/diagram-correctness.md`; Mermaid / PlantUML, xem bằng HTML sinh từ `node _scripts/render-diagrams.js <file.md>`.
+**Sơ đồ:** Discovery, Product Scope, Feature List vẽ ASCII. Từ đó trở đi mỗi loại sơ đồ có skill riêng (bảng trên), vẽ **đúng chuẩn chung**: activity, sequence, state, use case theo UML 2.5; quy trình theo BPMN 2.0; ERD theo crow's foot; user flow tô màu điểm bắt đầu (xanh) / kết thúc (đỏ). File và tiêu đề sơ đồ ghi đúng tên loại (`-bpmn`, `-activity`, `-sequence`, `-state`…). SRS chỉ có sơ đồ tổng (use case, BPMN, ERD — theo IEEE 29148); user flow vẽ sau SRS, trước wireframe; activity / sequence / state của từng chức năng thuộc FRD. **Mỗi sơ đồ chỉ có 1 bản gốc** — tài liệu khác chỉ đặt dòng `> Sơ đồ: [x.html](…)`, không chép lại (kể cả ASCII). Chọn theo `.claude/rules/diagram-selection.md`, viết / kiểm tra theo `.claude/rules/diagram-correctness.md`; Mermaid / PlantUML, xem bằng HTML sinh từ `node _scripts/render-diagrams.js <file.md>`.
 
-**Xem tổng thể:** `/preview` (cả sản phẩm) hoặc `/preview <feature>` sinh 1 trang HTML gom mọi tài liệu — mục lục, sơ đồ vẽ thật (không còn ASCII), mã truy vết bấm được (`node _scripts/render-preview.js [feature]`).
+**Xem tổng thể:** `/preview` (cả sản phẩm) hoặc `/preview <feature>` sinh 1 trang HTML gom mọi tài liệu — mục lục, sơ đồ vẽ thật (vẽ tại dòng `> Sơ đồ:`, không vẽ lặp), mã truy vết bấm được (`node _scripts/render-preview.js [feature]`).
 
 **Test case:** review bằng HTML sinh từ `node _scripts/render-testcases.js docs/{feature}/test/testcases` (bảng lọc được, bấm để mở bước; đồng thời kiểm mã trùng, số bước, câu thông báo khớp SRS).
 
@@ -78,7 +75,6 @@ Skill ở trạng thái **Khung** chưa có nội dung lõi: khi được gọi,
 
 - Hook `.claude/hooks/doc-history.js` tự ghi 1 dòng vào `docs/_shared/history.md` + `.en.md` sau mỗi lần AI tạo/sửa file `docs/**/*.md` (bỏ qua `*.en.md`). Ghi chú qua biến `DOC_NOTE` / `DOC_NOTE_EN`.
 - Mốc phiên bản ghi tay vào `CHANGELOG.md` + `.en.md`, gắn git tag `docs-vX.Y.Z`.
-- Tài liệu đã `approved` không sửa thẳng: lập Change Request trong `docs/cr/` theo `.claude/rules/change-request.md`. Hook `.claude/hooks/approved-guard.js` chặn mọi lần sửa file `approved` khi chưa có CR.
 
 ## Git
 

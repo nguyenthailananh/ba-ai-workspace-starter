@@ -1,6 +1,8 @@
 # Diagram Correctness — vẽ đúng, không chỉ vẽ ra hình
 
-Rule chung cho **mọi skill sơ đồ**: `/diagram-context`, `/diagram-usecase`, `/diagram-bpmn`, `/diagram-activity`, `/diagram-swimlane`, `/diagram-sequence`, `/diagram-state`, `/diagram-erd`, `/diagram-userflow`. Mỗi `SKILL.md` của các skill đó trỏ về file này; quy tắc riêng của từng loại nằm trong `SKILL.md` của loại đó.
+Rule chung cho **mọi skill sơ đồ**: `/diagram-usecase`, `/diagram-bpmn`, `/diagram-erd`, `/diagram-activity`, `/diagram-sequence`, `/diagram-state`, `/diagram-userflow`. Mỗi `SKILL.md` của các skill đó trỏ về file này; quy tắc riêng của từng loại (ký hiệu theo chuẩn UML 2.5 / BPMN 2.0 / crow's foot) nằm trong `SKILL.md` của loại đó.
+
+**Vẽ đúng chuẩn chung:** activity, sequence, state, use case theo **UML 2.5** (OMG); quy trình theo **BPMN 2.0** (OMG); ERD theo ký hiệu **crow's foot**. User flow không có chuẩn quốc tế — theo quy ước trong `/diagram-userflow` (tô màu điểm bắt đầu / kết thúc). Không tự chế ký hiệu; ký hiệu nào chuẩn có thì dùng đúng ký hiệu đó.
 
 ## 1. Cấu trúc file sơ đồ
 
@@ -8,7 +10,7 @@ Mỗi file cố định (xem cột "File đầu ra" ở `diagram-selection.md`) 
 
 ````markdown
 ---
-type: diagram-{flows | states | erd | userflow | context | usecase | process}
+type: diagram-{activity | sequence | state | usecase | bpmn | erd | userflow}
 feature: {feature | _product}
 status: draft
 updated: {YYYY-MM-DD}
@@ -16,13 +18,13 @@ sources:
   - {tài liệu nguồn}
 ---
 
-# {Feature} — {Flows | States | …}
+# {Feature} — {Activity | Sequence | State | Use case | BPMN | ERD | User flow}
 
 > Xem dạng hình: [{tên file}.html]({tên file}.html)
 
 ## 1. {Tên sơ đồ}
 
-- **Loại:** {activity | swimlane | sequence | …} — {lý do chọn, theo diagram-selection.md}
+- **Loại:** {activity | sequence | state | use case | BPMN | ERD | user flow} — {lý do chọn, theo diagram-selection.md}
 - **Phạm vi:** {bắt đầu … kết thúc …}
 - **Liên quan:** {F1.01, BR-xx, MSG-xx, DEC-xx}
 
@@ -40,6 +42,7 @@ sources:
 - [ ] Q-xx: …
 ````
 
+- Tiêu đề file (`#`) và tên file ghi **đúng tên loại sơ đồ** (vd `pfa-bpmn.md` — "BPMN"), không ghi tên chung chung ("Quy trình", "Flows").
 - Bản EN `{tên file}.en.md`: cùng số mục, cùng id nút; chỉ dịch nhãn theo glossary; mã `F/BR/MSG/Q/DEC` giữ nguyên; câu thông báo trên app giữ tiếng Việt.
 - HTML (`.html`, `.en.html`) **sinh bằng script**, không viết tay: `node _scripts/render-diagrams.js <file.md>`.
 
@@ -59,7 +62,17 @@ Nội dung chung:
 - Nhãn bằng từ nghiệp vụ, ≤ 6 từ / dòng. Giải thích dài để ở bảng dưới sơ đồ.
 - Gắn mã lên bước / nhánh khi có: `"Báo lỗi MSG-01"`, `"Lưu (BR-03)"`.
 - Chưa có căn cứ → nhãn có `[giả định]` hoặc `(Q-xx)`.
-- Tên vai trò theo `diagram-selection.md` mục 6.
+- Tên vai trò theo `diagram-selection.md` mục 7.
+
+### Đánh số bước — mọi sơ đồ luồng
+
+Mọi sơ đồ activity và user flow đều đánh số bước, kể cả luồng ngắn — để người đọc theo được thứ tự và đối chiếu với bảng:
+- Luồng chính: `1.`, `2.`, `3.`… ở đầu nhãn bước (activity) hoặc nhãn mũi tên (user flow): `A("1. Mở form thêm")`, `S01 -->|"1. Bấm +"| S02`.
+- Nhánh rẽ từ bước n: `na`, `nb` (vd `"3a. Báo MSG-01"`), giống cách đánh số luồng thay thế trong FRD.
+- Bảng dưới sơ đồ dùng cùng số ở cột `#`.
+- Sequence: dòng `autonumber` (script nhắc nếu thiếu).
+- Nhánh rẽ tiếp tục nhiều bước: `na1`, `na2`… (vd `"3b1. Chọn thay thế, xác nhận"`), giống bước con trong FRD (`C2a1`).
+- Hình thoi quyết định của activity cũng mang số khi nằm trên luồng chính (`V1{"6. Số tiền hợp lệ?"}`); hình thoi gộp trống không đánh số.
 
 ## 3. Hai cách chạy
 
@@ -96,15 +109,15 @@ Một sơ đồ có thể qua đủ 3 mức máy kiểm mà vẫn chữ chồng 
 
 | Nguyên tắc | Áp dụng | Cách làm |
 |---|---|---|
-| Ít phần tử mỗi hình | Mọi loại | Context ≤ 8 mũi tên · use case ≤ 8 use case, ≤ 3 vai trò · BPMN ≤ 20 bước, ≤ 5 làn · user flow / activity > 12 mũi tên → thêm hình nhỏ theo flow / nhánh, giữ hình tổng |
-| Một cặp nút — một mũi tên | Context, luồng module | Gộp các trao đổi cùng cặp nút; 2 chiều dùng `<-->`. User flow / activity được nhiều mũi tên giữa 2 nút nếu là hành động khác nhau, nhưng gộp các mũi tên lỗi cùng quay về 1 màn |
+| Ít phần tử mỗi hình | Mọi loại | Use case ≤ 8 use case, ≤ 3 vai trò · BPMN ≤ 20 bước, ≤ 5 làn · activity > 12 mũi tên → tách thành nhiều mục theo nhánh · user flow mỗi flow 1 hình, **không** vẽ thêm hình tổng |
+| Gộp mũi tên lỗi | User flow, activity | Được nhiều mũi tên giữa 2 nút nếu là hành động khác nhau, nhưng gộp các mũi tên lỗi cùng quay về 1 màn / 1 bước |
 | Nhãn ngắn, chi tiết xuống bảng | Mọi loại | Nhãn ≤ 2 dòng; liệt kê đủ dữ liệu / điều kiện ở bảng dưới sơ đồ |
-| Điều chưa chốt ghi trong nút | Context, luồng module | `M2["F2 Thanh toán<br/>Trả góp? (Q-xx)"]` thay vì thêm mũi tên chỉ để hỏi |
+| Điều chưa chốt ghi trong nút | Mọi loại | `T1("Trả góp? (Q-xx)")` thay vì thêm mũi tên chỉ để hỏi |
 | Không lồng khung | Use case | 1 khung ranh giới mỗi hình; nhiều module → nhiều mục |
 | Thứ tự khai báo = bố cục | Mọi loại | Khai báo theo trái → phải / trên → dưới; vai trò phụ, dịch vụ ngoài khai báo cuối để nằm bên phải |
 | Phần tử dùng chung | Use case, user flow | Lặp lại ở mỗi hình cần nó, giữ nguyên mã và tên — không kéo đường sang hình khác |
 
-Script cảnh báo được một phần (context: mũi tên trùng cặp, nhãn dài, > 8 mũi tên; use case: quá nhiều use case / vai trò, khung lồng). Phần còn lại AI tự soi khi xem HTML.
+Script cảnh báo được một phần (use case: quá nhiều use case / vai trò, khung lồng; BPMN: quá nhiều bước / làn, nhãn dài). Phần còn lại AI tự soi khi xem HTML.
 
 Cách xếp hình Mermaid đặt chung trong script: **Mermaid 13, cấu hình mặc định** — cùng bản với mermaid.live, nên HTML phải ra hình giống hệt khi dán mã vào mermaid.live (đường góc vuông, nhãn có khung). Không thêm `%%{init}%%`, khoảng cách, `layout` hay `look` riêng cho từng sơ đồ. Hình trong HTML chồng chéo mà mermaid.live vẽ gọn → lỗi ở bản / cấu hình Mermaid trong script (kiểm `MERMAID_CDN`, `mermaid.initialize`), **không** sửa file sơ đồ.
 
@@ -114,5 +127,6 @@ Quy tắc nào trong bảng ĐÚNG/SAI của các skill **có** trong script th�
 
 - Mermaid vẽ trong trình duyệt bằng Mermaid 13 (cần Internet để tải thư viện) — HTML là bản chuẩn để BA duyệt. GitHub / VS Code Markdown Preview dùng bản Mermaid riêng nên bố cục có thể khác HTML; khác bố cục không phải lỗi.
 - Đối chiếu nhanh: mở https://mermaid.live, dán mã một sơ đồ — hình phải giống HTML.
+- Script chụp được hình để tự soi: `msedge --headless=new --screenshot=… file:///…/x.html` (Edge có sẵn trên Windows).
 - PlantUML lấy ảnh từ server plantuml.com — nội dung sơ đồ được gửi ra ngoài; chấp nhận được vì repo public.
 - Lỗi chỉ thấy ở chỗ hiển thị (vd `<br/>` hiện thành chữ) mà script báo sạch → lỗi nằm ở chỗ hiển thị, **không** sửa file sơ đồ cho "né lỗi".

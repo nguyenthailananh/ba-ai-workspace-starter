@@ -25,7 +25,7 @@ FRD **chi tiết hoá**, không thêm yêu cầu mới: mọi bước, nhánh, g
 | `docs/_product/diagrams/{product}-erd.md` | Nhóm thông tin + thông tin chính — mục "Dữ liệu" chi tiết hoá thành trường |
 | `docs/{feature}/discovery/{feature}-discovery.md` mục 8 | Kiểm tra dữ liệu & giới hạn (khi SRS chỉ tóm tắt) |
 | `docs/{feature}/wireframes/` (nếu có) | Tên nút / ô để gọi đúng tên trong luồng. Chưa có → dùng tên trong user flow, không chờ |
-| `docs/{feature}/diagrams/{feature}-flows.md`, `{feature}-states.md` (nếu có) | Dùng lại, không vẽ lại |
+| `docs/{feature}/diagrams/{feature}-activity.md`, `-sequence.md`, `-state.md` (nếu có) | Dùng lại, không vẽ lại |
 | `docs/_shared/glossary.md` | Thuật ngữ |
 | `docs/{feature}/frd/{feature}-frd.md` (nếu đã có) | Chế độ cập nhật |
 
@@ -56,7 +56,7 @@ Không sinh mã mới. Dùng lại `F`, `FR`, `BR`, `MSG`, `US`, `AC`, `SCR`, `Q
 | Luồng chính | Bước đánh số, mỗi bước 1 hành động của 1 tác nhân; ghi `SCR-xx` ở bước đổi màn |
 | Rẽ nhánh & ngoại lệ | `{bước}{chữ}. {điều kiện}:` rồi các bước xử lý + nơi quay về / kết thúc; ghi `MSG`, `BR` |
 | Quy tắc | BR áp dụng — mã + tóm tắt 1 dòng, không chép lại SRS |
-| Sơ đồ | Link tới mục trong `{feature}-flows.md` / `-states.md` nếu có; chưa có → "—" |
+| Sơ đồ | Link tới mục trong `{feature}-activity.md` / `-sequence.md` / `-state.md` nếu có, ghi đúng tên loại ("Activity — …", "Sequence — …", "State — …"); chưa có → "—" |
 | Truy vết | FR · US + AC (`US-01 AC-3`) · SCR |
 
 ## Quy tắc riêng — ĐÚNG / SAI
@@ -79,20 +79,19 @@ FRD là nơi có sơ đồ luồng chi tiết (`.claude/rules/diagram-selection.
 
 | Gặp ở chức năng | Sơ đồ | Skill | File |
 |---|---|---|---|
-| Luồng 1–2 tác nhân có ≥ 3 điểm rẽ nhánh | Activity | `/diagram-activity` | `{feature}-flows.md` |
-| ≥ 3 tác nhân, hoặc qua lại nhiều giữa tác nhân (vd lịch tự động → app → dịch vụ thông báo đẩy → người dùng) | Swimlane | `/diagram-swimlane` | `{feature}-flows.md` |
-| Gọi dịch vụ ngoài có chờ / hết giờ / lỗi | Sequence | `/diagram-sequence` | `{feature}-flows.md` |
-| Đối tượng có ≥ 3 trạng thái | State | `/diagram-state` | `{feature}-states.md` |
+| Luồng có ≥ 3 điểm rẽ nhánh — 1 hay nhiều tác nhân (vai trò ghi ở cột "Ai làm" của bảng bước) | Activity (UML) | `/diagram-activity` | `{feature}-activity.md` |
+| Gọi dịch vụ ngoài có chờ / hết giờ / lỗi | Sequence (UML) | `/diagram-sequence` | `{feature}-sequence.md` |
+| Đối tượng có ≥ 3 trạng thái | State (UML) | `/diagram-state` | `{feature}-state.md` |
 
-Chức năng ≤ 5 bước, không rẽ nhánh → không vẽ (`diagram-selection.md` mục 2). Các skill sơ đồ chạy chuỗi: không hỏi lại điều đã có trong FRD, BA duyệt gộp 1 lần (`diagram-correctness.md` mục 3). Vẽ xong → điền link vào mục "Sơ đồ" của chức năng, cả bản EN. Ngoại lệ: chức năng có ≥ 3 điểm rẽ nhánh được nhúng thẳng activity vào mục đó (`diagram-selection.md` mục 4) — vẫn gọi `/diagram-activity` để vẽ và kiểm tra.
+Chức năng ≤ 5 bước, không rẽ nhánh → không vẽ (`diagram-selection.md` mục 2). Các skill sơ đồ chạy chuỗi: không hỏi lại điều đã có trong FRD, BA duyệt gộp 1 lần (`diagram-correctness.md` mục 3). Vẽ xong → điền link vào mục "Sơ đồ" của chức năng, cả bản EN. Không chép sơ đồ vào FRD — mục "Sơ đồ" chỉ có link (`diagram-selection.md` mục 4); trang `/preview` tự vẽ hình.
 
 ## Các bước
 
 ### Bước 1 — Chuẩn bị
 
-1. Đọc `CLAUDE.md`, `.claude/rules/working-agreement.md`, `.claude/rules/bilingual-docs.md`, `.claude/rules/change-request.md`.
+1. Đọc `CLAUDE.md`, `.claude/rules/working-agreement.md`, `.claude/rules/bilingual-docs.md`.
 2. Kiểm đầu vào; thiếu → dừng, gợi ý skill tương ứng.
-3. Chế độ: **Tạo mới** hoặc **Cập nhật** (đã có FRD → so với SRS / user story / user flow hiện tại, liệt kê điểm lệch theo chức năng; chỉ làm phần lệch; cho xem thay đổi của bản VI). FRD đã `approved` → đi qua Change Request.
+3. Chế độ: **Tạo mới** hoặc **Cập nhật** (đã có FRD → so với SRS / user story / user flow hiện tại, liệt kê điểm lệch theo chức năng; chỉ làm phần lệch; cho xem thay đổi của bản VI).
 
 ### Bước 2 — Dựng nháp, hỏi chỗ thiếu
 

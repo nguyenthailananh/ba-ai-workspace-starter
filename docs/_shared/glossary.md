@@ -14,11 +14,10 @@ links: []
 | BA | Business Analyst | Chuyên viên phân tích nghiệp vụ | |
 | SRS | Software Requirements Specification | Đặc tả yêu cầu phần mềm | |
 | FRD | Functional Requirements Document | Tài liệu yêu cầu chức năng | |
-| CR | Change Request | Yêu cầu thay đổi sau khi tài liệu đã chốt | |
 
 ## Mã định danh
 
-Mã giữ nguyên qua mọi tài liệu (Discovery, SRS, User Story, Test case, CR) để truy vết. Đánh số tiếp nối trong toàn dự án.
+Mã giữ nguyên qua mọi tài liệu (Discovery, SRS, User Story, Test case) để truy vết. Đánh số tiếp nối trong toàn dự án.
 
 | Mã | Ý nghĩa | Ví dụ |
 |---|---|---|

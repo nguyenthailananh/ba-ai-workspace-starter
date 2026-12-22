@@ -13,7 +13,7 @@ Test case **kiểm tra** đặc tả, không **tạo ra** đặc tả: mọi k�
 
 ## Vị trí trong quy trình
 
-`/user-story` → `/frd` (+ sơ đồ luồng) → **`/test-cases`** → (CR khi có thay đổi)
+`/user-story` → `/frd` (+ sơ đồ luồng) → **`/test-cases`**
 
 ## Đầu vào
 
@@ -22,7 +22,7 @@ Test case **kiểm tra** đặc tả, không **tạo ra** đặc tả: mọi k�
 | `docs/{feature}/frd/{feature}-frd.md` | **Nguồn chính:** luồng chính + rẽ nhánh (mỗi nhánh ≥ 1 TC), mục Dữ liệu (giới hạn → giá trị biên), mục Thông báo (câu nguyên văn), bảng chuyển trạng thái |
 | `docs/{feature}/userstories/{feature}-userstories.md` | AC — mỗi AC ≥ 1 TC; bảng ví dụ trong AC → dữ liệu test |
 | `docs/_product/srs/{product}-srs.md` | Bảng lỗi & ngoại lệ (mỗi dòng của feature ≥ 1 TC), NFR đo được (thời gian chờ …), MSG |
-| `docs/{feature}/diagrams/{feature}-states.md` (nếu có) | Chuyển hợp lệ + chuyển bị cấm → TC trạng thái; cách dựng điều kiện trước |
+| `docs/{feature}/diagrams/{feature}-state.md` (nếu có) | Chuyển hợp lệ + chuyển bị cấm → TC trạng thái; cách dựng điều kiện trước |
 | `docs/{feature}/diagrams/{feature}-userflow.md` | `SCR-xx`, tên nút / màn theo user flow |
 | `docs/{feature}/wireframes/` (nếu có) | Tên nút / ô chính xác. Chưa có → dùng tên trong FRD / user flow, không chờ |
 | `docs/{feature}/discovery/{feature}-discovery.md` mục 8 | Giới hạn dữ liệu khi FRD chỉ tóm tắt |
@@ -116,7 +116,7 @@ Không viết TC "cho đủ": 2 TC cùng thao tác, cùng kết quả → gộp.
 
 ### Bước 1 — Chuẩn bị
 
-1. Đọc `CLAUDE.md`, `.claude/rules/working-agreement.md`, `.claude/rules/bilingual-docs.md`, `.claude/rules/change-request.md`.
+1. Đọc `CLAUDE.md`, `.claude/rules/working-agreement.md`, `.claude/rules/bilingual-docs.md`.
 2. Kiểm đầu vào; thiếu → dừng, gợi ý skill tương ứng.
 3. Chế độ:
    - **Tạo mới** — chưa có file.
@@ -128,7 +128,6 @@ Không viết TC "cho đủ": 2 TC cùng thao tác, cùng kết quả → gộp.
      | Đồng bộ | FRD / user story đổi sau khi viết TC (so `updated`) — mặc định khi "cập nhật" | Liệt kê theo TC: thêm (nhánh / AC mới), sửa (kết quả / dữ liệu đổi), bỏ (nhánh bị bỏ → "Đã bỏ"); chỉ làm phần lệch |
      | Làm lại | Chỉ khi BA nói rõ "làm lại từ đầu" | Viết lại toàn bộ; mã cũ giữ "Đã bỏ", TC mới cấp số mới |
    - In 1 dòng so ngày: "FRD cập nhật {ngày} · user story {ngày} · test case {ngày}"; nguồn mới hơn test case → cảnh báo, đề xuất Đồng bộ.
-   - File test case đã `approved` → đi qua Change Request.
 
 ### Bước 2 — Dựng kế hoạch phủ, hỏi chỗ thiếu
 

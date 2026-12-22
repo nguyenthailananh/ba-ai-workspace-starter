@@ -16,11 +16,10 @@ source: glossary.md
 | BA | Business Analyst | Business analysis specialist | |
 | SRS | Software Requirements Specification | Software requirements specification | |
 | FRD | Functional Requirements Document | Functional requirements document | |
-| CR | Change Request | A change requested after documents are approved | |
 
 ## Identifier codes
 
-Codes stay unchanged across all documents (Discovery, SRS, User Story, Test case, CR) for traceability. Numbered continuously across the project.
+Codes stay unchanged across all documents (Discovery, SRS, User Story, Test case) for traceability. Numbered continuously across the project.
 
 | Code | Meaning | Example |
 |---|---|---|

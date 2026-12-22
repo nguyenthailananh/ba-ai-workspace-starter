@@ -50,7 +50,7 @@ Mỗi vòng là **1 tin nhắn**, tối đa 5 điểm cần BA quyết. Mở đ�
 
 1. **Tự kiểm** trước khi xin ghi:
    - Mỗi luồng có bước đánh số (user làm gì / hệ thống làm gì).
-   - Luồng có rẽ nhánh hoặc gọi dịch vụ ngoài có hình ASCII.
+   - Luồng có rẽ nhánh hoặc gọi dịch vụ ngoài có hình ASCII. Sau này đã vẽ sơ đồ thật (activity / sequence) cùng nội dung → bỏ hình ASCII, thay bằng dòng `> Sơ đồ: [x.html](…) — mục N` (`diagram-selection.md` mục 4).
    - Mọi giới hạn có con số; mọi thông báo là câu nguyên văn.
    - Mọi `BR`, `MSG`, `Q`, `DEC` có mã.
    - Thiếu → liệt kê chỗ thiếu, hỏi BA "bổ sung hay ghi Q-xx?".

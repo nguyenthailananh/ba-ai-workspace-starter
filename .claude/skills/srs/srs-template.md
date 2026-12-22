@@ -42,23 +42,11 @@ Xem [glossary.md](../../_shared/glossary.md). Thuật ngữ riêng của SRS: {�
 
 ### 2.1 Bối cảnh sản phẩm
 
-{Sản phẩm đứng giữa ai và dịch vụ ngoài nào.}
+{Sản phẩm đứng giữa ai và dịch vụ ngoài nào; các module nối nhau thế nào (trỏ product-scope mục 3).}
 
-**Bối cảnh và luồng module** (nguồn: [{product}-context.md](../diagrams/{product}-context.md))
+**BPMN — quy trình tổng** (nguồn: [{product}-bpmn.md](../diagrams/{product}-bpmn.md)) · {chưa có}
 
-```
-{Bản ASCII tóm tắt sơ đồ bối cảnh + luồng module — xem SKILL.md "Nhúng bản ASCII + link HTML". Chưa có sơ đồ → xoá khối, ghi "chưa có".}
-```
-
-> Xem chi tiết: [{product}-context.html](../diagrams/{product}-context.html)
-
-**Quy trình nghiệp vụ tổng** (nguồn: [{product}-process.md](../diagrams/{product}-process.md))
-
-```
-{Bản ASCII tóm tắt từng quy trình BPMN: "Vai trò : bước → bước".}
-```
-
-> Xem chi tiết: [{product}-process.html](../diagrams/{product}-process.html)
+> Sơ đồ: [{product}-bpmn.html](../diagrams/{product}-bpmn.html)
 
 ### 2.2 Tác nhân
 
@@ -81,13 +69,9 @@ Xem [glossary.md](../../_shared/glossary.md). Thuật ngữ riêng của SRS: {�
 
 ## 3. Yêu cầu chức năng
 
-**Ai làm được việc gì (cả sản phẩm)** (nguồn: [{product}-usecase.md](../diagrams/{product}-usecase.md))
+**Use case — ai làm được việc gì** (nguồn: [{product}-usecase.md](../diagrams/{product}-usecase.md)) · {chưa có}
 
-```
-{Bản ASCII tóm tắt use case: 1 hộp ranh giới, việc gom theo nhóm, vai trò bên trái, dịch vụ ngoài bên phải.}
-```
-
-> Xem chi tiết: [{product}-usecase.html](../diagrams/{product}-usecase.html)
+> Sơ đồ: [{product}-usecase.html](../diagrams/{product}-usecase.html)
 
 Luồng chi tiết, trạng thái và lần gọi dịch vụ ngoài của từng chức năng thuộc FRD, không đưa vào SRS.
 
@@ -131,13 +115,9 @@ Nhóm dùng: Hiệu năng · Khả dụng · Bảo mật & riêng tư · Dữ li
 |---|---|---|---|
 | {Nhóm thông tin, vd Đơn hàng} | {thông tin chính, vd mã, ngày, tổng tiền, trạng thái} | {BR-xx} | F1 |
 
-**Sơ đồ dữ liệu cả sản phẩm** (nguồn: [{product}-erd.md](../diagrams/{product}-erd.md)) · {chưa có}
+**ERD — nhóm thông tin cả sản phẩm** (nguồn: [{product}-erd.md](../diagrams/{product}-erd.md)) · {chưa có}
 
-```
-{Bản ASCII tóm tắt ERD: cây quan hệ từ nhóm gốc, "├─1:n─ NHOM (nhãn)".}
-```
-
-> Xem chi tiết: [{product}-erd.html](../diagrams/{product}-erd.html)
+> Sơ đồ: [{product}-erd.html](../diagrams/{product}-erd.html)
 
 ## 6. Dịch vụ bên ngoài
 
