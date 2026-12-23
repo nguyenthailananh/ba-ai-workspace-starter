@@ -234,7 +234,7 @@ function isTree(inner) {
 // Đồng thời kiểm số (n) trên hình khớp bảng phần tử.
 function wireframeImages(body, src, issues) {
   W.check(body, path.relative(ROOT, src).replace(/\\/g, '/'), src).issues.forEach(function (p) { issues.push(p); });
-  return W.replaceBlocks(body, src);
+  return W.stateImages(W.replaceBlocks(body, src), src);
 }
 
 // Khối ``` không ngôn ngữ còn ký tự vẽ khung → sơ đồ ASCII chưa có bản vẽ thật.

@@ -65,6 +65,7 @@ const CSS =
   '.wfa .x-vf::before{left:50%;width:1.5px;top:0;bottom:0}.wfa .x-vd::before{left:50%;width:1.5px;top:50%;bottom:0}.wfa .x-vu::before{left:50%;width:1.5px;top:0;bottom:50%}' +
   '.wfa .x-hf::after{top:50%;height:1.5px;left:0;right:0}.wfa .x-hr::after{top:50%;height:1.5px;left:50%;right:0}.wfa .x-hl::after{top:50%;height:1.5px;left:0;right:50%}' +
   '.wfa .x-hf::before{display:none}.wfa .bt{background:#e8e8e8;border-radius:4px;box-shadow:0 0 0 1px #c4c4c4}' +
+  '.wfstates{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0}.wfstates figure{margin:0;width:220px;text-align:center;font-size:12px;color:#57606a}.wfstates img{width:100%;height:auto;border:1px solid #d0d7de;border-radius:6px}' +
   '.wfimg{margin:10px 0}.wfimg img{width:375px;max-width:100%;height:auto;border:1px solid #d0d7de;border-radius:8px}' +
   '.wfa .ic{display:inline-block;width:3ch;height:1.6em;vertical-align:top;position:relative}' +
   '.wfa .ic::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#cfcfcf;top:50%;left:50%;transform:translate(-50%,-50%)}';
@@ -108,6 +109,10 @@ function check(md, rel, src) {
     if (a.length) issues.push(`❌ ${at}: số ${a.join(', ')} có trên hình, thiếu dòng trong bảng phần tử`);
     if (b.length) issues.push(`❌ ${at}: số ${b.join(', ')} có trong bảng phần tử, thiếu trên hình`);
   }
+  if (src) stateLinks(md).forEach(label => {
+    const k = stateKey(label);
+    if (k && !fs.existsSync(path.join(path.dirname(src), 'img', k + '.png'))) issues.push(`⚠️ ${rel}: frame "${label}" có link Figma nhưng chưa tải ảnh img/${k}.png`);
+  });
   return { count, issues };
 }
 
@@ -127,6 +132,28 @@ function figmaImage(src, scr) {
   if (!src || !scr) return null;
   const p = path.join(path.dirname(src), 'img', scr.toLowerCase() + '.png');
   return fs.existsSync(p) ? p : null;
+}
+
+// Ảnh frame trạng thái phụ: link Figma "[SCR-xx — Tên trạng thái](…figma.com…)" trong bảng → img/scr-xx-{tên trạng thái không dấu}.png
+function stateKey(label) {
+  const m = label.match(/^(SCR-\d+)\s*[—-]\s*(.+)$/);
+  if (!m) return null;
+  return m[1].toLowerCase() + '-' + m[2].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+const STATE_LINK = /\[(SCR-\d+\s*[—-][^\]]+)\]\(https:\/\/(?:www\.)?figma\.com\/[^)]+\)/g;
+function stateLinks(text) { const o = []; let m; const re = new RegExp(STATE_LINK.source, 'g'); while ((m = re.exec(text))) o.push(m[1].trim()); return o; }
+
+// Sau mỗi bảng có link frame trạng thái phụ → thêm 1 hàng ảnh các trạng thái đó (ảnh đã tải về img/)
+function stateImages(body, src) {
+  if (!src) return body;
+  return body.replace(/((?:^\|[^\n]*\n?)+)/gm, table => {
+    const figs = stateLinks(table).map(label => {
+      const k = stateKey(label);
+      const p = k && path.join(path.dirname(src), 'img', k + '.png');
+      return p && fs.existsSync(p) ? '<figure><img src="data:image/png;base64,' + fs.readFileSync(p).toString('base64') + '" alt="' + esc(label) + '"><figcaption>' + esc(label) + '</figcaption></figure>' : '';
+    }).filter(Boolean);
+    return figs.length ? table.replace(/\n?$/, '\n') + '\n<div class="wfstates">' + figs.join('') + '</div>\n' : table;
+  });
 }
 
 // Thay mọi khối wireframe ASCII trong nội dung Markdown bằng hình (cho /preview, /export). src = đường dẫn file .md (để tìm img/).
@@ -164,7 +191,7 @@ function main() {
     errs += r.issues.filter(i => i.startsWith('❌')).length;
     warns += r.issues.filter(i => i.startsWith('⚠️')).length;
     const blocks = [];
-    replaceBlocks(md, f).replace(/<div class="wf(?:img|a)">.*?<\/div><\/div>|<div class="wfimg">.*?<\/div>/g, x => { blocks.push(x); return x; });
+    stateImages(replaceBlocks(md, f), f).replace(/<div class="wfstates">.*?<\/div>(?=\n)/g, x => { blocks.push(x); return ''; }).replace(/<div class="wf(?:img|a)">.*?<\/div><\/div>|<div class="wfimg">.*?<\/div>/g, x => { blocks.push(x); return x; });
     const out = path.join(os.tmpdir(), path.basename(f, '.md') + '.wireframes.html');
     fs.writeFileSync(out, '<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{padding:20px}.wfa{margin:0 24px 24px 0;display:inline-block;vertical-align:top}' + CSS +
       '</style></head><body>' + blocks.join('') + '</body></html>');
@@ -174,5 +201,5 @@ function main() {
   if (errs) process.exit(1);
 }
 
-module.exports = { asciiToHtml, replaceBlocks, check, isFrame, CSS };
+module.exports = { stateImages, asciiToHtml, replaceBlocks, check, isFrame, CSS };
 if (require.main === module) main();

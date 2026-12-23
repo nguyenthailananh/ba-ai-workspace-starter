@@ -121,7 +121,7 @@ Quy tắc:
    - Mỗi frame dựng bằng auto-layout dọc (lề 16); thanh tab và nút nổi đặt `ABSOLUTE` ở đáy.
 7. **Tự soi:** vẽ xong, gộp frame vào Section và chụp 1 ảnh cả Section (`screenshot({scale: 0.55})`) trong cùng lệnh `use_figma`. Soi chữ đè, lệch khung, câu thông báo sai chữ; sửa đúng chỗ, không vẽ lại cả flow.
 8. **Ghi link:** link frame = `https://www.figma.com/design/{fileKey}/?node-id={id, đổi ":" thành "-"}`; ghi vào dòng `> Figma:` của từng màn và mục lục.
-9. **Tải ảnh frame về repo** — đây là hình `/preview`, `/export` hiện cho màn đó (BA chốt 2026-12-23). Mỗi màn chỉ tải frame **trạng thái chính** (frame `SCR-xx {Tên màn}`): `download_assets` (`defaultFormat: png`, `defaultScale: 2`, cùng `sessionId`) → lệnh trả link tạm → `curl -f -L -o docs/{feature}/wireframes/img/scr-xx.png "{link}"` ngay (link hết hạn nhanh). Mỗi màn tốn **1 lượt đọc** của gói (Starter ~20 / tháng) — báo BA số lượt sẽ dùng trước khi tải. Sửa frame trên Figma → tải lại ảnh màn đó. Ảnh commit cùng file `.md`; bản EN dùng chung ảnh (nhãn Figma tiếng Việt).
+9. **Tải ảnh frame về repo** — đây là hình `/preview`, `/export` hiện cho màn đó (BA chốt 2026-12-23). Tải frame **trạng thái chính** (`SCR-xx {Tên màn}` → `img/scr-xx.png`, hiện thay hình ASCII) và các frame **trạng thái phụ / hộp thông báo** (`SCR-xx — {trạng thái}` → `img/scr-xx-{trạng thái viết không dấu, nối bằng -}.png`, vd `SCR-01 — Mất mạng` → `scr-01-mat-mang.png`; hiện thành 1 hàng ảnh dưới bảng trạng thái, khớp theo chữ của link `Figma: [SCR-xx — …](…)` trong bảng): `download_assets` (`defaultFormat: png`, `defaultScale: 2`, cùng `sessionId`) → lệnh trả link tạm → `curl -f -L -o docs/{feature}/wireframes/img/{tên ảnh}.png "{link}"` ngay (link hết hạn nhanh). Mỗi frame tốn **1 lượt đọc** của gói (Starter ~20 / tháng) — báo BA số lượt sẽ dùng trước khi tải. Sửa frame trên Figma → tải lại ảnh màn đó. Ảnh commit cùng file `.md`; bản EN dùng chung ảnh (nhãn Figma tiếng Việt).
 
 ## Các bước
 
@@ -150,7 +150,7 @@ Tự kiểm (mục dưới), sửa chỗ sai, rồi xin ghi: liệt kê file s�
 
 1. Ghi VI + EN. Bản EN: cùng số mục, cùng ASCII (dịch nhãn theo glossary, giữ nguyên số phần tử), câu thông báo giữ tiếng Việt + cột bản dịch.
    Chạy `node _scripts/render-wireframes.js docs/{feature}/wireframes` — kiểm số `(n)` trên hình khớp bảng phần tử, khung đủ rộng; có ❌ thì sửa và chạy lại. Script in đường dẫn trang xem thử (hình vẽ từ ASCII) — mở để soi trước khi báo xong.
-2. Vẽ Figma nếu có kết nối (mục "Vẽ lên Figma"), rồi tải ảnh frame trạng thái chính của từng màn về `img/` (bước 9). Script báo ⚠️ màn nào có link Figma mà chưa có ảnh.
+2. Vẽ Figma nếu có kết nối (mục "Vẽ lên Figma"), rồi tải ảnh frame trạng thái chính của từng màn về `img/` (bước 9). Script báo ⚠️ màn / trạng thái nào có link Figma mà chưa có ảnh.
 3. Báo: file đã ghi, số màn / phần tử / trạng thái, Figma đã vẽ hay chưa, `Q-xx` mới.
 4. **Dò lan** theo `SCR`, `MSG`, `FR` sang user story, FRD, test case: chỗ nào lệch (vd FRD ghi trường mà wireframe không có), sửa bằng skill nào. Không tự sửa.
 5. Gợi ý bước tiếp: flow tiếp theo chưa vẽ, hoặc `/user-story {feature}` khi đã vẽ đủ flow.
