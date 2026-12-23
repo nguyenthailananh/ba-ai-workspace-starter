@@ -45,25 +45,25 @@ Frontmatter mọi tài liệu: `type`, `feature`, `status` (`draft → in-review
 
 ## Skill
 
-| Lệnh | Bước | Đầu ra | Trạng thái |
-|---|---|---|---|
-| `/feature-discovery` | Discovery | `docs/{feature}/discovery/` | Hoàn thiện |
-| `/product-scope` | Product Scope | `docs/_product/product-scope.md` | Hoàn thiện |
-| `/feature-list` | Feature List | `docs/_product/feature-list.md` | Hoàn thiện |
-| `/diagram-usecase` | Sơ đồ tổng | `docs/_product/diagrams/{product}-usecase.md` | Hoàn thiện |
-| `/diagram-bpmn` | Sơ đồ tổng | `docs/_product/diagrams/{product}-bpmn.md` | Hoàn thiện |
-| `/diagram-activity` | FRD | `docs/{feature}/diagrams/{feature}-activity.md` | Hoàn thiện |
-| `/diagram-sequence` | FRD | `docs/{feature}/diagrams/{feature}-sequence.md` | Hoàn thiện |
-| `/diagram-state` | FRD | `docs/{feature}/diagrams/{feature}-state.md` | Hoàn thiện |
-| `/diagram-erd` | Sơ đồ tổng | `docs/_product/diagrams/{product}-erd.md` | Hoàn thiện |
-| `/diagram-userflow` | User flow | `docs/{feature}/diagrams/{feature}-userflow.md` | Hoàn thiện |
-| `/srs` | SRS | `docs/_product/srs/` | Hoàn thiện |
-| `/wireframe` | Wireframe | `docs/{feature}/wireframes/` | Hoàn thiện |
-| `/user-story` | User Story | `docs/{feature}/userstories/` | Hoàn thiện |
-| `/frd` | FRD | `docs/{feature}/frd/` | Hoàn thiện |
-| `/test-cases` | Test case | `docs/{feature}/test/testcases/` | Hoàn thiện |
-| `/preview` | Xem tài liệu (bất cứ lúc nào) | `docs/_product/{product}-preview.html` (không ghi feature) · `docs/{feature}/{feature}-preview.html` | Hoàn thiện |
-| `/export` | Gửi stakeholder (bất cứ lúc nào) | `docs/exports/{ngày}-{product}-package.pdf` (không ghi feature) · `docs/exports/{ngày}-{feature}-package.pdf` | Hoàn thiện |
+| Lệnh | Bước | Đầu ra |
+|---|---|---|
+| `/feature-discovery` | Discovery | `docs/{feature}/discovery/` |
+| `/product-scope` | Product Scope | `docs/_product/product-scope.md` |
+| `/feature-list` | Feature List | `docs/_product/feature-list.md` |
+| `/diagram-usecase` | Sơ đồ tổng | `docs/_product/diagrams/{product}-usecase.md` |
+| `/diagram-bpmn` | Sơ đồ tổng | `docs/_product/diagrams/{product}-bpmn.md` |
+| `/diagram-activity` | FRD | `docs/{feature}/diagrams/{feature}-activity.md` |
+| `/diagram-sequence` | FRD | `docs/{feature}/diagrams/{feature}-sequence.md` |
+| `/diagram-state` | FRD | `docs/{feature}/diagrams/{feature}-state.md` |
+| `/diagram-erd` | Sơ đồ tổng | `docs/_product/diagrams/{product}-erd.md` |
+| `/diagram-userflow` | User flow | `docs/{feature}/diagrams/{feature}-userflow.md` |
+| `/srs` | SRS | `docs/_product/srs/` |
+| `/wireframe` | Wireframe | `docs/{feature}/wireframes/` |
+| `/user-story` | User Story | `docs/{feature}/userstories/` |
+| `/frd` | FRD | `docs/{feature}/frd/` |
+| `/test-cases` | Test case | `docs/{feature}/test/testcases/` |
+| `/preview` | Xem tài liệu (bất cứ lúc nào) | `docs/_product/{product}-preview.html` (không ghi feature) · `docs/{feature}/{feature}-preview.html` |
+| `/export` | Gửi stakeholder (bất cứ lúc nào) | `docs/exports/{ngày}-{product}-package.pdf` (không ghi feature) · `docs/exports/{ngày}-{feature}-package.pdf` |
 
 **Sơ đồ:** Discovery, Product Scope, Feature List vẽ ASCII. Từ đó trở đi mỗi loại sơ đồ có skill riêng (bảng trên), vẽ **đúng chuẩn chung**: activity, sequence, state, use case theo UML 2.5; quy trình theo BPMN 2.0; ERD theo crow's foot; user flow tô màu điểm bắt đầu (xanh) / kết thúc (đỏ). File và tiêu đề sơ đồ ghi đúng tên loại (`-bpmn`, `-activity`, `-sequence`, `-state`…). SRS chỉ có sơ đồ tổng (use case, BPMN, ERD — theo IEEE 29148); user flow vẽ sau SRS, trước wireframe; activity / sequence / state của từng chức năng thuộc FRD. **Mỗi sơ đồ chỉ có 1 bản gốc** — tài liệu khác chỉ đặt dòng `> Sơ đồ: [x.html](…)`, không chép lại (kể cả ASCII). Chọn theo `.claude/rules/diagram-selection.md`, viết / kiểm tra theo `.claude/rules/diagram-correctness.md`; Mermaid / PlantUML, xem bằng HTML sinh từ `node _scripts/render-diagrams.js <file.md>`.
 
@@ -75,7 +75,7 @@ Frontmatter mọi tài liệu: `type`, `feature`, `status` (`draft → in-review
 
 **Test case:** review bằng HTML sinh từ `node _scripts/render-testcases.js docs/{feature}/test/testcases` (bảng lọc được, bấm để mở bước; đồng thời kiểm mã trùng, số bước, câu thông báo khớp SRS).
 
-Skill ở trạng thái **Khung** chưa có nội dung lõi: khi được gọi, báo BA và không tự viết tài liệu. Mỗi skill đọc đầu ra của các bước trước (xem mục "Đầu vào" trong `SKILL.md`).
+Mỗi skill đọc đầu ra của các bước trước (xem mục "Đầu vào" trong `SKILL.md`).
 
 ## Lịch sử & phiên bản
 

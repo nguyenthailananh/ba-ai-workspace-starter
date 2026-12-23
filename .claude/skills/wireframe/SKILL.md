@@ -35,7 +35,7 @@ Vẽ khung từng màn hình của một feature để BA, dev, tester thấy **
 
 Frontmatter: `type: wireframe` (file flow) / `type: wireframe-index` (mục lục), `feature`, `status: draft`, `updated`, `sources` (userflow, SRS, screen-patterns).
 
-Bảng phần tử từng màn là việc của skill này — `/frd` không viết, chỉ trỏ `SCR` (BA chốt 2026-12-20).
+Bảng phần tử từng màn là việc của skill này — `/frd` không viết, chỉ trỏ `SCR`.
 
 ## Mã định danh
 
@@ -105,7 +105,7 @@ Quy tắc:
 
 ## Vẽ lên Figma (tuỳ chọn)
 
-> Đã chạy thật 2026-12-22. Figma MCP chính thức `https://mcp.figma.com/mcp`, khai báo trong `.mcp.json`.
+> Figma MCP chính thức `https://mcp.figma.com/mcp`, khai báo trong `.mcp.json`.
 
 1. **Kiểm tra kết nối.** ToolSearch "figma" → có `mcp__figma__whoami` thì gọi để biết tài khoản và gói. Không có tool hoặc báo cần Authenticate → **không** dừng skill: ghi file `.md` bình thường, cột Figma ghi "chưa vẽ", báo BA vào `/mcp` → figma → Authenticate rồi chạy lại `/wireframe {feature} {n}`.
 2. **Giới hạn gói.** Gói Starter (miễn phí): lệnh **đọc** (`get_screenshot`, `get_metadata`, `get_design_context`…) chỉ ~20 lần / tháng; lệnh ghi (`create_new_file`, `use_figma` vẽ) không bị chặn khi chạy thử. → Không gọi `get_screenshot`; chụp ảnh bằng `await node.screenshot()` **bên trong** `use_figma`.
@@ -121,7 +121,7 @@ Quy tắc:
    - Mỗi frame dựng bằng auto-layout dọc (lề 16); thanh tab và nút nổi đặt `ABSOLUTE` ở đáy.
 7. **Tự soi:** vẽ xong, gộp frame vào Section và chụp 1 ảnh cả Section (`screenshot({scale: 0.55})`) trong cùng lệnh `use_figma`. Soi chữ đè, lệch khung, câu thông báo sai chữ; sửa đúng chỗ, không vẽ lại cả flow.
 8. **Ghi link:** link frame = `https://www.figma.com/design/{fileKey}/?node-id={id, đổi ":" thành "-"}`; ghi vào dòng `> Figma:` của từng màn và mục lục.
-9. **Tải ảnh frame về repo** — đây là hình `/preview`, `/export` hiện cho màn đó (BA chốt 2026-12-23). Tải frame **trạng thái chính** (`SCR-xx {Tên màn}` → `img/scr-xx.png`, hiện thay hình ASCII) và các frame **trạng thái phụ / hộp thông báo** (`SCR-xx — {trạng thái}` → `img/scr-xx-{trạng thái viết không dấu, nối bằng -}.png`, vd `SCR-01 — Mất mạng` → `scr-01-mat-mang.png`; hiện thành 1 hàng ảnh dưới bảng trạng thái, khớp theo chữ của link `Figma: [SCR-xx — …](…)` trong bảng): `download_assets` (`defaultFormat: png`, `defaultScale: 2`, cùng `sessionId`) → lệnh trả link tạm → `curl -f -L -o docs/{feature}/wireframes/img/{tên ảnh}.png "{link}"` ngay (link hết hạn nhanh). Mỗi frame tốn **1 lượt đọc** của gói (Starter ~20 / tháng) — báo BA số lượt sẽ dùng trước khi tải. Sửa frame trên Figma → tải lại ảnh màn đó. Ảnh commit cùng file `.md`; bản EN dùng chung ảnh (nhãn Figma tiếng Việt).
+9. **Tải ảnh frame về repo** — đây là hình `/preview`, `/export` hiện cho màn đó. Tải frame **trạng thái chính** (`SCR-xx {Tên màn}` → `img/scr-xx.png`, hiện thay hình ASCII) và các frame **trạng thái phụ / hộp thông báo** (`SCR-xx — {trạng thái}` → `img/scr-xx-{trạng thái viết không dấu, nối bằng -}.png`, vd `SCR-01 — Mất mạng` → `scr-01-mat-mang.png`; hiện thành 1 hàng ảnh dưới bảng trạng thái, khớp theo chữ của link `Figma: [SCR-xx — …](…)` trong bảng): `download_assets` (`defaultFormat: png`, `defaultScale: 2`, cùng `sessionId`) → lệnh trả link tạm → `curl -f -L -o docs/{feature}/wireframes/img/{tên ảnh}.png "{link}"` ngay (link hết hạn nhanh). Mỗi frame tốn **1 lượt đọc** của gói (Starter ~20 / tháng) — báo BA số lượt sẽ dùng trước khi tải. Sửa frame trên Figma → tải lại ảnh màn đó. Ảnh commit cùng file `.md`; bản EN dùng chung ảnh (nhãn Figma tiếng Việt).
 
 ## Các bước
 
@@ -171,4 +171,4 @@ Tự kiểm (mục dưới), sửa chỗ sai, rồi xin ghi: liệt kê file s�
 - Không cấp `SCR` mới, không sửa user flow, SRS, FRD — đề xuất, chờ BA.
 - Không viết user story, tiêu chí chấp nhận, test case.
 - Không chọn màu, font, icon, thư viện giao diện.
-- Không viết tay HTML / ảnh wireframe — `/preview`, `/export` lấy ảnh Figma đã tải, hoặc tự vẽ từ ASCII. Không đặt khối mô tả vẽ ảnh riêng trong file `.md` (BA chốt 2026-12-23: file chỉ giữ ASCII).
+- Không viết tay HTML / ảnh wireframe — `/preview`, `/export` lấy ảnh Figma đã tải, hoặc tự vẽ từ ASCII. Không đặt khối mô tả vẽ ảnh riêng trong file `.md` (file chỉ giữ ASCII).

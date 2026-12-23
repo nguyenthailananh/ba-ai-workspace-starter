@@ -45,7 +45,7 @@ File `.md` là bản gốc; HTML chỉ để xem, sửa `.md` rồi sinh lại.
 
 Cập nhật kèm (cả 2 bản): cột "Test case" ở `feature-list.md` mục 4 (✅ đủ TC, không còn TC chưa sẵn sàng · ◐ còn TC chưa sẵn sàng / chưa viết hết); mã `TC-xxx` vào bảng mã của `glossary.md` (lần chạy đầu).
 
-Có tham số F (`/test-cases expense-tracking F1.01 F1.02`) → chỉ làm các chức năng đó; file tổng cập nhật phần liên quan. Feature lớn nên làm theo đợt vài chức năng một lần.
+Có tham số F (`/test-cases {feature} F1.01 F1.02`) → chỉ làm các chức năng đó; file tổng cập nhật phần liên quan. Feature lớn nên làm theo đợt vài chức năng một lần.
 
 ## Mã định danh
 

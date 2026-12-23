@@ -1,6 +1,6 @@
 ---
 name: preview
-description: Sinh trang HTML xem tài liệu BA gom một chỗ — mục lục bên trái, trạng thái từng tài liệu, sơ đồ vẽ sẵn (bấm để phóng to), mã truy vết (FR / BR / MSG / US / TC / F…) bấm được để nhảy tới chỗ định nghĩa. `/preview` (không ghi gì) → preview CẤP SẢN PHẨM (chỉ tài liệu sản phẩm, không gồm tài liệu feature); `/preview <feature>` (vd `/preview expense-tracking`) → preview RIÊNG feature đó.
+description: Sinh trang HTML xem tài liệu BA gom một chỗ — mục lục bên trái, trạng thái từng tài liệu, sơ đồ vẽ sẵn (bấm để phóng to), mã truy vết (FR / BR / MSG / US / TC / F…) bấm được để nhảy tới chỗ định nghĩa. `/preview` (không ghi gì) → preview CẤP SẢN PHẨM (chỉ tài liệu sản phẩm, không gồm tài liệu feature); `/preview <feature>` (vd `/preview {feature}`) → preview RIÊNG feature đó.
 user-invocable: true
 argument-hint: "[feature — bỏ trống = preview tổng]"
 ---
@@ -22,13 +22,13 @@ Không phải một bước của quy trình — chạy **bất cứ lúc nào**
 
 | Lệnh | Gồm | File sinh ra |
 |---|---|---|
-| `/preview` | Cấp sản phẩm (project-profile, product-scope, feature-list, **SRS đầy đủ**, sơ đồ tổng) + glossary — **không** gồm tài liệu feature (BA chốt 2026-12-23) | `docs/_product/{product}-preview.html` + `.en.html` |
+| `/preview` | Cấp sản phẩm (project-profile, product-scope, feature-list, **SRS đầy đủ**, sơ đồ tổng) + glossary — **không** gồm tài liệu feature | `docs/_product/{product}-preview.html` + `.en.html` |
 | `/preview <feature>` | Discovery → **SRS phần của feature** → user flow → wireframe → user story → FRD → sơ đồ luồng / trạng thái → test case | `docs/{feature}/{feature}-preview.html` + `.en.html` |
 
 - **SRS phần của feature:** mục 3 (chỉ module F mà tài liệu feature dùng), mục 4 NFR, mục 7 Thông báo; mỗi bảng chỉ giữ dòng FR / BR / NFR / MSG mà tài liệu của feature nhắc tới. Kèm link sang SRS đầy đủ.
 - **Test case:** file tổng (bỏ ma trận phủ) + **bảng 1 dòng / TC** (mã, tiêu đề, loại, ưu tiên, sẵn sàng) + link sang trang test case HTML có lọc. Bước chi tiết xem ở trang đó.
 - Bản `.en.html` dùng file `.en.md`; tài liệu chưa có bản EN thì dùng bản VI.
-- **Ghi feature thế nào cũng được:** slug (`expense-tracking`), tên module (`Expense Tracking`, `expense tracking`) hoặc mã module (`F1`) → AI đổi về slug trong `CLAUDE.md` (`expense-tracking`, `ai-categorization`, `finance-analytics`, `ai-chatbot`; F1–F4 theo thứ tự đó) trước khi chạy script. Không khớp feature nào → **không** tự chạy preview tổng; báo và liệt kê các feature đang có.
+- **Ghi feature thế nào cũng được:** slug (vd `{feature-1}`), tên module hoặc mã module (`F1`) → AI đổi về slug trong mục **Sản phẩm** của `CLAUDE.md` (mã F1, F2… theo thứ tự feature ghi ở đó) trước khi chạy script. Không khớp feature nào → **không** tự chạy preview tổng; báo và liệt kê các feature đang có.
 
 ## Các bước
 

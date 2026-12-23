@@ -42,7 +42,7 @@ sources:
 - [ ] Q-xx: …
 ````
 
-- Tiêu đề file (`#`) và tên file ghi **đúng tên loại sơ đồ** (vd `pfa-bpmn.md` — "BPMN"), không ghi tên chung chung ("Quy trình", "Flows").
+- Tiêu đề file (`#`) và tên file ghi **đúng tên loại sơ đồ** (vd `{product}-bpmn.md` — "BPMN"), không ghi tên chung chung ("Quy trình", "Flows").
 - Bản EN `{tên file}.en.md`: cùng số mục, cùng id nút; chỉ dịch nhãn theo glossary; mã `F/BR/MSG/Q/DEC` giữ nguyên; câu thông báo trên app giữ tiếng Việt.
 - HTML (`.html`, `.en.html`) **sinh bằng script**, không viết tay: `node _scripts/render-diagrams.js <file.md>`.
 
