@@ -147,7 +147,7 @@ function stateLinks(text) { const o = []; let m; const re = new RegExp(STATE_LIN
 function stateImages(body, src) {
   if (!src) return body;
   return body.replace(/((?:^\|[^\n]*\n?)+)/gm, table => {
-    const figs = stateLinks(table).map(label => {
+    const figs = stateLinks(table).filter(label => body.indexOf('alt="' + esc(label) + '"') < 0).map(label => {
       const k = stateKey(label);
       const p = k && path.join(path.dirname(src), 'img', k + '.png');
       return p && fs.existsSync(p) ? '<figure><img src="data:image/png;base64,' + fs.readFileSync(p).toString('base64') + '" alt="' + esc(label) + '"><figcaption>' + esc(label) + '</figcaption></figure>' : '';
@@ -156,13 +156,32 @@ function stateImages(body, src) {
   });
 }
 
+// Hình ASCII phụ (không phải hình đầu) của mục SCR-xx ↔ ảnh trạng thái phụ: khớp theo thứ tự khi số hình phụ = số link trạng thái đã có ảnh trong mục
+function stateImageFor(md, idx, src) {
+  if (!src) return null;
+  const h = md.lastIndexOf('\n## ', idx);
+  if (h < 0 || !/^## [\d.]*\s*SCR-\d+\b/.test(md.slice(h + 1))) return null;
+  const nx = md.indexOf('\n## ', idx);
+  const sec = md.slice(h, nx < 0 ? md.length : nx);
+  const at = idx - h;
+  const extra = []; let m; const re = new RegExp(BLOCK_RE.source, 'gm'); let first = true;
+  while ((m = re.exec(sec))) { if (!isFrame(m[1])) continue; if (first) { first = false; continue; } extra.push(m.index); }
+  const labels = stateLinks(sec).filter(l => { const k = stateKey(l); return k && fs.existsSync(path.join(path.dirname(src), 'img', k + '.png')); });
+  const i = extra.indexOf(at);
+  if (i < 0 || extra.length !== labels.length) return null;
+  return { label: labels[i], file: path.join(path.dirname(src), 'img', stateKey(labels[i]) + '.png') };
+}
+
 // Thay mọi khối wireframe ASCII trong nội dung Markdown bằng hình (cho /preview, /export). src = đường dẫn file .md (để tìm img/).
+// Hình đầu của mục SCR-xx → ảnh Figma img/scr-xx.png; hình phụ → ảnh trạng thái phụ (xem stateImageFor); chưa có ảnh → vẽ từ ASCII.
 function replaceBlocks(body, src) {
   return body.replace(new RegExp(BLOCK_RE.source, 'gm'), (all, inner, off) => {
     if (!isFrame(inner)) return all;
     const scr = mainScreenOf(body, off);
     const img = figmaImage(src, scr);
     if (img) return '<div class="wfimg"><img src="data:image/png;base64,' + fs.readFileSync(img).toString('base64') + '" alt="' + esc(scr) + '"></div>';
+    const st = scr ? null : stateImageFor(body, off, src);
+    if (st) return '<div class="wfimg"><img src="data:image/png;base64,' + fs.readFileSync(st.file).toString('base64') + '" alt="' + esc(st.label) + '"></div>';
     return asciiToHtml(inner);
   });
 }
