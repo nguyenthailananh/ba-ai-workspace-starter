@@ -1,6 +1,6 @@
 ---
 name: preview
-description: Sinh trang HTML xem tài liệu BA gom một chỗ — mục lục bên trái, trạng thái từng tài liệu, sơ đồ vẽ sẵn (bấm để phóng to), mã truy vết (FR / BR / MSG / US / TC / F…) bấm được để nhảy tới chỗ định nghĩa. `/preview` (không ghi gì) → preview TỔNG cả sản phẩm; `/preview <feature>` (vd `/preview expense-tracking`) → preview RIÊNG feature đó.
+description: Sinh trang HTML xem tài liệu BA gom một chỗ — mục lục bên trái, trạng thái từng tài liệu, sơ đồ vẽ sẵn (bấm để phóng to), mã truy vết (FR / BR / MSG / US / TC / F…) bấm được để nhảy tới chỗ định nghĩa. `/preview` (không ghi gì) → preview CẤP SẢN PHẨM (chỉ tài liệu sản phẩm, không gồm tài liệu feature); `/preview <feature>` (vd `/preview expense-tracking`) → preview RIÊNG feature đó.
 user-invocable: true
 argument-hint: "[feature — bỏ trống = preview tổng]"
 ---
@@ -17,12 +17,12 @@ Không phải một bước của quy trình — chạy **bất cứ lúc nào**
 
 Đối số quyết định chế độ — **chỉ có 2 cách gọi**:
 
-- **`/preview`** (không ghi gì sau lệnh) → **preview tổng**: cả sản phẩm, gom mọi feature. Chỉ sinh file của sản phẩm.
+- **`/preview`** (không ghi gì sau lệnh) → **preview cấp sản phẩm**: chỉ tài liệu của sản phẩm, **không** gồm tài liệu của từng feature (xem bằng `/preview <feature>`). Chỉ sinh file của sản phẩm.
 - **`/preview <feature>`** (ghi rõ feature) → **preview riêng feature đó**. Chỉ sinh file của feature đó, không đụng preview tổng hay feature khác.
 
 | Lệnh | Gồm | File sinh ra |
 |---|---|---|
-| `/preview` | Cấp sản phẩm (project-profile, product-scope, feature-list, **SRS đầy đủ**, sơ đồ tổng) + **mọi feature** (từng tài liệu của feature) + glossary | `docs/_product/{product}-preview.html` + `.en.html` |
+| `/preview` | Cấp sản phẩm (project-profile, product-scope, feature-list, **SRS đầy đủ**, sơ đồ tổng) + glossary — **không** gồm tài liệu feature (BA chốt 2026-12-23) | `docs/_product/{product}-preview.html` + `.en.html` |
 | `/preview <feature>` | Discovery → **SRS phần của feature** → user flow → wireframe → user story → FRD → sơ đồ luồng / trạng thái → test case | `docs/{feature}/{feature}-preview.html` + `.en.html` |
 
 - **SRS phần của feature:** mục 3 (chỉ module F mà tài liệu feature dùng), mục 4 NFR, mục 7 Thông báo; mỗi bảng chỉ giữ dòng FR / BR / NFR / MSG mà tài liệu của feature nhắc tới. Kèm link sang SRS đầy đủ.
@@ -49,6 +49,7 @@ Mỗi sơ đồ chỉ có 1 bản gốc trong `diagrams/`; tài liệu khác ch�
 |---|---|
 | Khối ```mermaid / plantuml / bpmn``` (file sơ đồ) | Vẽ hình thật |
 | Dòng `> Sơ đồ: [x.html](…/x.html) — mục N` (EN: `> Diagram: … — section N`) | `x.md` **chưa** là một mục trong trang → vẽ sơ đồ của mục `N` (`## N.` hoặc `### N.M`) ngay trên dòng link; không ghi mục → mọi sơ đồ trong file. `x.md` **đã** là một mục trong trang → chỉ giữ link, bấm nhảy tới mục đó (không vẽ lặp) |
+| Wireframe ASCII (khối ```text có khung `┌─┐ … └─┘`, file trong `wireframes/`) | Vẽ thành hình màn hình (`_scripts/render-wireframes.js`): khung điện thoại xám, `(n)` → huy hiệu số tròn, `[ … ]` → nút nền xám. Không tính là sơ đồ ASCII. Số `(n)` lệch bảng phần tử → script in ❌ / ⚠️ dưới dòng file — báo BA, sửa bằng `/wireframe` |
 | Cây (dòng bắt đầu bằng `├──` / `└──`, vd cây chức năng) | **Giữ dạng chữ** — cây là danh sách phân cấp; không tính là sơ đồ ASCII, không báo ⚠️ |
 | Khối ASCII cũ có dòng `> …: [x.html](…)` ngay dưới | Thay bằng sơ đồ thật (tương thích tài liệu cũ) |
 | Khối ASCII không có sơ đồ thật | Script báo ⚠️ — xử lý như dưới |

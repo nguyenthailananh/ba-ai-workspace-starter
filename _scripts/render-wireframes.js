@@ -1,0 +1,146 @@
+#!/usr/bin/env node
+// Vẽ wireframe ASCII thành hình: khung điện thoại xám, số (n) thành huy hiệu tròn, nút [ … ] có nền, {o} thành biểu tượng tròn.
+// File .md giữ nguyên ASCII (bản gốc duy nhất); /preview và /export gọi module này để hiện hình thay cho khối chữ.
+// Dùng:  node _scripts/render-wireframes.js <file.md | thư mục> …
+//        → kiểm số (n) trên hình khớp bảng phần tử ngay dưới, sinh trang xem thử {tên file}.wireframes.html trong thư mục tạm.
+'use strict';
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+// Khối ```text là wireframe khi có khung ┌─┐ … └─┘
+const BLOCK_RE = /^```text[ \t]*\n([\s\S]*?)^```[ \t]*$/gm;
+function isFrame(inner) {
+  const l = inner.replace(/\n+$/, '').split('\n');
+  return l.length >= 3 && /^┌─+┐\s*$/.test(l[0]) && /^└─+┘\s*$/.test(l[l.length - 1]);
+}
+
+// Ký tự khung bên trong màn → nét liền (ký tự chữ để hở giữa các dòng): v = nét dọc (f cả ô, d nửa dưới, u nửa trên), h = nét ngang (f, r nửa phải, l nửa trái)
+const BOX = { '─': 'x-hf', '│': 'x-vf', '┌': 'x-vd x-hr', '┐': 'x-vd x-hl', '└': 'x-vu x-hr', '┘': 'x-vu x-hl', '├': 'x-vf x-hr', '┤': 'x-vf x-hl' };
+
+// Một dòng trong màn → HTML, giữ đúng số ký tự để các cột thẳng hàng
+function lineHtml(s) {
+  const out = [];
+  const re = /\((\d+)\)|\[[^\[\]]*\]|\{o\}|[─│┌┐└┘├┤]/g;
+  let last = 0, m;
+  while ((m = re.exec(s))) {
+    out.push(esc(s.slice(last, m.index)));
+    const w = m[0].length;
+    if (m[1]) out.push('<b class="n" style="width:' + w + 'ch"><span>' + m[1] + '</span></b>');
+    else if (m[0] === '{o}') out.push('<i class="ic"></i>');
+    else if (BOX[m[0]]) out.push('<i class="bx ' + BOX[m[0]] + '"></i>');
+    else out.push('<span class="bt">' + esc(m[0]) + '</span>');
+    last = m.index + w;
+  }
+  out.push(esc(s.slice(last)));
+  return out.join('') || ' ';
+}
+
+// Khối ASCII → HTML trên 1 dòng (không xuống dòng, để Markdown không cắt khối)
+function asciiToHtml(inner) {
+  const lines = inner.replace(/\n+$/, '').split('\n');
+  const body = lines.slice(1, -1).map(l => {
+    if (/^├─+┤\s*$/.test(l)) return '<div class="hr"></div>';
+    const t = l.replace(/^│/, '').replace(/│\s*$/, '');
+    if (/^═+$/.test(t.trim())) return '<div class="hr2"></div>';
+    return '<div class="l">' + lineHtml(t) + '</div>';
+  });
+  return '<div class="wfa"><div class="ph">' + body.join('') + '</div></div>';
+}
+
+const CSS =
+  '.wfa{margin:10px 0;font-family:Consolas,"Cascadia Mono","Courier New",monospace;font-size:13px;line-height:1.6;color:#333}' +
+  '.wfa .ph{display:inline-block;background:#fafafa;border:2px solid #9a9a9a;border-radius:24px;padding:18px 14px 20px}' +
+  '.wfa .l{white-space:pre;height:1.6em}' +
+  '.wfa .hr{border-top:1.5px solid #c8c8c8;margin:6px -14px}' +
+  '.wfa .hr2{border-top:2px solid #b0b0b0;margin:6px -14px 2px}' +
+  '.wfa .n{display:inline-block;position:relative;height:1.6em;vertical-align:top;text-align:center;z-index:0}.wfa .n span{color:#fff;font:700 11px/1.6em "Segoe UI",Arial,sans-serif;position:relative;top:-1px}' +
+  '.wfa .n::after{content:"";position:absolute;width:19px;height:19px;border-radius:50%;background:#3d3d3d;z-index:-1;top:50%;left:50%;transform:translate(-50%,-50%)}' +
+  '.wfa .bx{display:inline-block;width:1ch;height:1.6em;vertical-align:top;position:relative}' +
+  '.wfa .bx::before,.wfa .bx::after{content:"";position:absolute;background:#8a8a8a}' +
+  '.wfa .x-vf::before{left:50%;width:1.5px;top:0;bottom:0}.wfa .x-vd::before{left:50%;width:1.5px;top:50%;bottom:0}.wfa .x-vu::before{left:50%;width:1.5px;top:0;bottom:50%}' +
+  '.wfa .x-hf::after{top:50%;height:1.5px;left:0;right:0}.wfa .x-hr::after{top:50%;height:1.5px;left:50%;right:0}.wfa .x-hl::after{top:50%;height:1.5px;left:0;right:50%}' +
+  '.wfa .x-hf::before{display:none}.wfa .bt{background:#e8e8e8;border-radius:4px;box-shadow:0 0 0 1px #c4c4c4}' +
+  '.wfa .ic{display:inline-block;width:3ch;height:1.6em;vertical-align:top;position:relative}' +
+  '.wfa .ic::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#cfcfcf;top:50%;left:50%;transform:translate(-50%,-50%)}';
+
+// ---------- Kiểm ----------
+// Bảng phần tử đầu tiên sau khối (trước heading ## hoặc khối ```text tiếp theo); null = không có bảng
+function tableNums(md, fromIdx) {
+  const nums = []; let inTable = false;
+  for (const l of md.slice(fromIdx).split('\n')) {
+    if (/^## /.test(l) || /^```text/.test(l)) break;
+    if (/^\|\s*#\s*\|/.test(l)) { inTable = true; continue; }
+    if (inTable) { if (!l.startsWith('|')) break; const m = l.match(/^\|\s*(\d+)\s*\|/); if (m) nums.push(Number(m[1])); }
+  }
+  return inTable ? nums : null;
+}
+
+function check(md, rel) {
+  const issues = [];
+  let count = 0, m;
+  const re = new RegExp(BLOCK_RE.source, 'gm');
+  while ((m = re.exec(md))) {
+    if (!isFrame(m[1])) continue;
+    count++;
+    const at = rel + ':' + md.slice(0, m.index).split('\n').length;
+    const lens = m[1].replace(/\n+$/, '').split('\n').map(l => l.replace(/\s+$/, '').length);
+    if (Math.max.apply(null, lens) !== Math.min.apply(null, lens)) issues.push(`⚠️ ${at}: các dòng của khung không cùng độ rộng → viền hình bị lệch`);
+    const nums = []; m[1].replace(/\((\d+)\)/g, (x, d) => { nums.push(Number(d)); return x; });
+    if (!nums.length) continue;
+    const dup = nums.filter((n, i) => nums.indexOf(n) !== i);
+    if (dup.length) issues.push(`❌ ${at}: trùng số ${dup.join(', ')}`);
+    const miss = []; for (let i = 1; i <= Math.max.apply(null, nums); i++) if (nums.indexOf(i) < 0) miss.push(i);
+    if (miss.length) issues.push(`⚠️ ${at}: nhảy số — thiếu ${miss.join(', ')} trên hình`);
+    const tn = tableNums(md, m.index + m[0].length);
+    if (!tn) { issues.push(`❌ ${at}: hình có số (n) nhưng không thấy bảng phần tử "| # |" ngay dưới`); continue; }
+    const a = nums.filter(n => tn.indexOf(n) < 0), b = tn.filter(n => nums.indexOf(n) < 0);
+    if (a.length) issues.push(`❌ ${at}: số ${a.join(', ')} có trên hình, thiếu dòng trong bảng phần tử`);
+    if (b.length) issues.push(`❌ ${at}: số ${b.join(', ')} có trong bảng phần tử, thiếu trên hình`);
+  }
+  return { count, issues };
+}
+
+// Thay mọi khối wireframe ASCII trong nội dung Markdown bằng hình (cho /preview, /export)
+function replaceBlocks(body) {
+  return body.replace(new RegExp(BLOCK_RE.source, 'gm'), (all, inner) => isFrame(inner) ? asciiToHtml(inner) : all);
+}
+
+function readMd(f) { return fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'); }
+
+function main() {
+  const args = process.argv.slice(2);
+  if (!args.length) { console.log('Dùng: node _scripts/render-wireframes.js <file.md | thư mục> …'); process.exit(1); }
+  let files = [];
+  args.forEach(a => {
+    const p = path.resolve(a);
+    if (fs.existsSync(p) && fs.statSync(p).isDirectory()) files = files.concat(fs.readdirSync(p).filter(n => /\.md$/.test(n)).map(n => path.join(p, n)));
+    else files.push(p);
+  });
+  let screens = 0, errs = 0, warns = 0;
+  files.forEach(f => {
+    if (!fs.existsSync(f)) { console.log('❌ Không thấy file: ' + f); errs++; return; }
+    const rel = path.relative(process.cwd(), f).replace(/\\/g, '/');
+    const md = readMd(f);
+    const r = check(md, rel);
+    if (!r.count) return;
+    screens += r.count;
+    console.log('🖼  ' + rel + ' — ' + r.count + ' hình');
+    r.issues.forEach(i => console.log('  ' + i));
+    errs += r.issues.filter(i => i.startsWith('❌')).length;
+    warns += r.issues.filter(i => i.startsWith('⚠️')).length;
+    const blocks = [];
+    md.replace(new RegExp(BLOCK_RE.source, 'gm'), (all, inner) => { if (isFrame(inner)) blocks.push(asciiToHtml(inner)); return all; });
+    const out = path.join(os.tmpdir(), path.basename(f, '.md') + '.wireframes.html');
+    fs.writeFileSync(out, '<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{padding:20px}.wfa{margin:0 24px 24px 0;display:inline-block;vertical-align:top}' + CSS +
+      '</style></head><body>' + blocks.join('') + '</body></html>');
+    console.log('  → xem thử: ' + out);
+  });
+  console.log(`\n${screens} hình · ${errs} lỗi ❌ · ${warns} cảnh báo ⚠️`);
+  if (errs) process.exit(1);
+}
+
+module.exports = { asciiToHtml, replaceBlocks, check, isFrame, CSS };
+if (require.main === module) main();

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Sinh trang HTML xem tài liệu BA gom một chỗ (mục lục, sơ đồ vẽ sẵn, mã truy vết bấm được).
-// Dùng:  node _scripts/render-preview.js            → cả sản phẩm: docs/_product/{product}-preview.html + .en.html
+// Dùng:  node _scripts/render-preview.js            → cấp sản phẩm (không gồm tài liệu feature): docs/_product/{product}-preview.html + .en.html
 //        node _scripts/render-preview.js <feature>  → 1 feature: docs/{feature}/{feature}-preview.html + .en.html
 // Bản EN lấy file .en.md; thiếu bản EN thì dùng bản VI.
 // Markdown vẽ trong trình duyệt (marked), sơ đồ dùng chung cách vẽ với render-diagrams.js — cần Internet lần đầu.
@@ -8,6 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const D = require('./render-diagrams.js');
+const W = require('./render-wireframes.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const DOCS = path.join(ROOT, 'docs');
@@ -229,6 +230,13 @@ function isTree(inner) {
   return lines.length >= 3 && !/[├└]/.test(lines[0]) && lines.slice(1).every(function (l) { return /^[│ \t]*[├└]── /.test(l); });
 }
 
+// Wireframe: hình ASCII (khung ┌─┐) → hình màn hình vẽ sẵn (render-wireframes.js) — file .md giữ ASCII.
+// Đồng thời kiểm số (n) trên hình khớp bảng phần tử.
+function wireframeImages(body, src, issues) {
+  W.check(body, path.relative(ROOT, src).replace(/\\/g, '/')).issues.forEach(function (p) { issues.push(p); });
+  return W.replaceBlocks(body);
+}
+
 // Khối ``` không ngôn ngữ còn ký tự vẽ khung → sơ đồ ASCII chưa có bản vẽ thật.
 // Wireframe (thư mục wireframes/) dùng ASCII làm bản gốc của màn hình → không tính.
 function asciiLeft(body) {
@@ -250,6 +258,7 @@ function buildPage(opts) {
   const sections = [];
   const toc = [];
   const ascii = [];
+  const wf = [];
   let lastGroup = null;
 
   opts.docs.forEach(function (d, i) {
@@ -259,6 +268,7 @@ function buildPage(opts) {
     if (src) { const s = splitFm(readRaw(src)); fm = s.fm; body = s.body; }
     if (d.transform) body = d.transform(body);
     const base = src || d.base;
+    if (src && /[\\/]wireframes[\\/]/.test(src)) body = wireframeImages(body, src, wf);
     if (base) body = inlineLinked(inlineAscii(body, base), base, docMap);
     body = dropNotes(body);
     if (!/[\\/]wireframes[\\/]/.test(base || "")) asciiLeft(body).forEach(function (h) { ascii.push(path.relative(ROOT, base || '').replace(/\\/g, '/') + ' — "' + h + '"'); });
@@ -285,7 +295,7 @@ function buildPage(opts) {
     sections.push({ id: slugId(i), title: title, meta: meta.join(' · '), md: body, grp: d.group || '', empty: d.empty, pri: !!d.pri || /-srs\.md$/.test(src || '') });
   });
 
-  return { t: t, sections: sections, toc: toc, diagrams: diagrams, used: used, ascii: ascii };
+  return { t: t, sections: sections, toc: toc, diagrams: diagrams, used: used, ascii: ascii, wf: wf };
 }
 
 // Bản in (/export): khổ A4 như tài liệu thường — đầu trang (sản phẩm · tên chương), chân trang (ngày xuất · "Trang x / y"),
@@ -307,6 +317,7 @@ function printCss(pr) {
     '.md pre{white-space:pre;overflow:visible;font-size:8pt}a{color:#0969da;text-decoration:none}a.code{color:inherit;border-bottom:0}\n' +
     '.dg,.dg.bp{height:auto !important;overflow:visible;border:0;cursor:default;break-inside:avoid;text-align:center}\n' +
     '.dg svg,.dg img{max-width:100% !important;height:auto;max-height:240mm}\n' +
+    '.wfa{break-inside:avoid;font-size:9pt}\n' +
     // Sơ đồ rộng: trang riêng, xoay 90° để dùng chiều dài khổ A4 (Chrome không in được trang ngang lẫn trang dọc)
     '.dg.wide{break-before:page;break-after:page;position:relative;width:180mm;height:250mm;margin:0}\n' +
     '.dg.wide .rot{position:absolute;width:250mm;height:180mm;left:-35mm;top:35mm;transform:rotate(-90deg);display:flex;align-items:center;justify-content:center}\n' +
@@ -394,6 +405,7 @@ function renderHtml(page, title, otherHref, en, pr) {
     '.md pre{background:#f6f8fa;padding:10px;overflow:auto;border-radius:6px;font-size:12px}.md code{font-size:12px}.md blockquote{color:#57606a;border-left:3px solid #d0d7de;margin:8px 0;padding:0 12px}\n' +
     '.md h2{font-size:18px;border-bottom:1px solid #eaeef2;padding-bottom:4px}.md h3{font-size:16px}.md h4{font-size:14px}\n' +
     'a.code{color:#0969da;text-decoration:none;border-bottom:1px dotted #0969da}.target{background:#fff8c5 !important;transition:background 2s}\n' +
+    W.CSS + '\n' +
     '.dg{overflow:auto;text-align:center;cursor:zoom-in;margin:8px 0}.dg:not(.bp) svg,.dg img{max-width:100%;height:auto}.dg.bp{height:420px;cursor:default;border:1px solid #eaeef2}\n' +
     '.error{color:#cf222e;background:#ffebe9;border:1px solid #ff8182;border-radius:6px;padding:10px;white-space:pre-wrap;font-family:monospace;text-align:left}\n' +
     '.hint{font-size:12px;color:#57606a}#zoom{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9;overflow:auto;padding:24px;box-sizing:border-box}#zoom div{background:#fff;padding:16px;border-radius:8px;min-width:fit-content}#zoom svg,#zoom img{max-width:none;height:auto}\n' +
@@ -499,7 +511,7 @@ function entriesFor(feature, en, out) {
   let entries = prodDocs.map(function (f) { return { file: f, group: t.product }; });
   if (srs) entries.push({ file: srs, group: t.product });
   walkMd(path.join(DOCS, '_product', 'diagrams')).forEach(function (f) { entries.push({ file: f, group: t.product }); });
-  features().forEach(function (fe) { entries = entries.concat(featureEntries(fe, t, en, null, out)); });
+  // Preview sản phẩm chỉ gồm tài liệu cấp sản phẩm — tài liệu của từng feature xem ở preview riêng của feature
   const gl = path.join(DOCS, '_shared', 'glossary.md');
   if (fs.existsSync(gl)) entries.push({ file: gl, group: t.glossary });
   return entries;
@@ -511,6 +523,13 @@ function write(outFile, page, title, otherHref, en) {
   page.ascii.forEach(function (a) {
     console.log('    ⚠️ Còn sơ đồ ASCII: ' + a + '\n       → sửa: đã có sơ đồ thật thì bỏ khối ASCII, thay bằng dòng "> Sơ đồ: [x.html](…/x.html) — mục N"');
   });
+  wfIssues(page);
+}
+
+// Lỗi / cảnh báo của ảnh wireframe (mỗi file báo 1 lần dù có cả trang VI và EN)
+const wfSeen = {};
+function wfIssues(page) {
+  page.wf.forEach(function (p) { if (!wfSeen[p]) { wfSeen[p] = 1; console.log('    ' + p + ' (wireframe — kiểm lại: node _scripts/render-wireframes.js <file.md>)'); } });
 }
 
 // Xoá bản preview cũ trước khi sinh mới — trang luôn là bản mới, không sót nội dung của tài liệu đã xoá / đổi tên
@@ -545,7 +564,7 @@ function main() {
     });
     return;
   }
-  console.log('📄 Preview cả sản phẩm (' + slug + ')');
+  console.log('📄 Preview cấp sản phẩm (' + slug + ')');
   [false, true].forEach(function (en) {
     const out = path.join(DOCS, '_product', slug + '-preview' + (en ? '.en' : '') + '.html');
     const page = buildPage({ out: out, en: en, docs: entriesFor(null, en, out) });
@@ -554,4 +573,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { UI: UI, DOCS: DOCS, ROOT: ROOT, SKIP_DIRS: SKIP_DIRS, entriesFor: entriesFor, buildPage: buildPage, renderHtml: renderHtml, features: features, featureDocs: featureDocs, findSrs: findSrs, productSlug: productSlug, readRaw: readRaw, splitFm: splitFm, esc: esc };
+module.exports = { wfIssues: wfIssues, UI: UI, DOCS: DOCS, ROOT: ROOT, SKIP_DIRS: SKIP_DIRS, entriesFor: entriesFor, buildPage: buildPage, renderHtml: renderHtml, features: features, featureDocs: featureDocs, findSrs: findSrs, productSlug: productSlug, readRaw: readRaw, splitFm: splitFm, esc: esc };

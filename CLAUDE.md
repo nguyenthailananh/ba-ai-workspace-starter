@@ -67,9 +67,11 @@ Frontmatter mọi tài liệu: `type`, `feature`, `status` (`draft → in-review
 
 **Sơ đồ:** Discovery, Product Scope, Feature List vẽ ASCII. Từ đó trở đi mỗi loại sơ đồ có skill riêng (bảng trên), vẽ **đúng chuẩn chung**: activity, sequence, state, use case theo UML 2.5; quy trình theo BPMN 2.0; ERD theo crow's foot; user flow tô màu điểm bắt đầu (xanh) / kết thúc (đỏ). File và tiêu đề sơ đồ ghi đúng tên loại (`-bpmn`, `-activity`, `-sequence`, `-state`…). SRS chỉ có sơ đồ tổng (use case, BPMN, ERD — theo IEEE 29148); user flow vẽ sau SRS, trước wireframe; activity / sequence / state của từng chức năng thuộc FRD. **Mỗi sơ đồ chỉ có 1 bản gốc** — tài liệu khác chỉ đặt dòng `> Sơ đồ: [x.html](…)`, không chép lại (kể cả ASCII). Chọn theo `.claude/rules/diagram-selection.md`, viết / kiểm tra theo `.claude/rules/diagram-correctness.md`; Mermaid / PlantUML, xem bằng HTML sinh từ `node _scripts/render-diagrams.js <file.md>`.
 
-**Xem tổng thể:** `/preview` (cả sản phẩm) hoặc `/preview <feature>` sinh 1 trang HTML gom mọi tài liệu — mục lục, sơ đồ vẽ thật (vẽ tại dòng `> Sơ đồ:`, không vẽ lặp), mã truy vết bấm được (`node _scripts/render-preview.js [feature]`).
+**Xem tổng thể:** `/preview` (chỉ tài liệu cấp sản phẩm) hoặc `/preview <feature>` (tài liệu của feature) sinh 1 trang HTML — mục lục, sơ đồ vẽ thật (vẽ tại dòng `> Sơ đồ:`, không vẽ lặp), mã truy vết bấm được (`node _scripts/render-preview.js [feature]`).
 
-**Xuất gửi stakeholder:** `/export` (cả sản phẩm) hoặc `/export <feature>` xuất PDF khổ A4 — trang bìa, mục lục, nội dung như preview, bản VI + EN (`node _scripts/render-export.js [feature]`, cần Edge hoặc Chrome). `docs/exports/` không commit.
+**Xuất gửi stakeholder:** `/export` (cấp sản phẩm) hoặc `/export <feature>` xuất PDF khổ A4 — trang bìa, mục lục, nội dung như preview, bản VI + EN (`node _scripts/render-export.js [feature]`, cần Edge hoặc Chrome). `docs/exports/` không commit.
+
+**Wireframe:** file `.md` giữ hình ASCII (khung `┌─┐`, đánh số `(n)`); `/preview`, `/export` tự vẽ ASCII thành hình — khung điện thoại xám, số thành huy hiệu tròn. Kiểm số trên hình khớp bảng phần tử: `node _scripts/render-wireframes.js docs/{feature}/wireframes`.
 
 **Test case:** review bằng HTML sinh từ `node _scripts/render-testcases.js docs/{feature}/test/testcases` (bảng lọc được, bấm để mở bước; đồng thời kiểm mã trùng, số bước, câu thông báo khớp SRS).
 

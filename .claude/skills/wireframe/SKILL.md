@@ -1,6 +1,6 @@
 ---
 name: wireframe
-description: Vẽ wireframe low-fi cho một feature, mỗi lượt 1 flow theo user flow đã chốt — mỗi màn hình SCR-xx có hình ASCII khung mobile đánh số phần tử, bảng phần tử (ô, nút, bắt buộc, kiểm tra, trạng thái, điều hướng, lỗi MSG), trạng thái riêng và hộp thông báo hiện đè; câu chữ khớp SRS. Nếu Figma MCP đã kết nối thì vẽ thêm frame xám lên Figma và ghi link. Ghi vào `docs/{feature}/wireframes/{feature}-flow-{n}.md` + mục lục `{feature}-wireframes.md`. Dùng `/wireframe <feature> [số flow]`.
+description: Vẽ wireframe low-fi cho một feature, mỗi lượt 1 flow theo user flow đã chốt — mỗi màn hình SCR-xx có hình ASCII khung mobile đánh số phần tử, bảng phần tử (ô, nút, bắt buộc, kiểm tra, trạng thái, điều hướng, lỗi MSG), trạng thái riêng và hộp thông báo hiện đè; câu chữ khớp SRS. File .md giữ ASCII; /preview và /export tự vẽ ASCII thành hình (khung điện thoại xám, số thành huy hiệu tròn). Nếu Figma MCP đã kết nối thì vẽ thêm frame xám lên Figma và ghi link. Ghi vào `docs/{feature}/wireframes/{feature}-flow-{n}.md` + mục lục `{feature}-wireframes.md`. Dùng `/wireframe <feature> [số flow]`.
 user-invocable: true
 argument-hint: "<feature> [số flow]"
 ---
@@ -83,6 +83,7 @@ Khung mobile rộng **40 ký tự** (kể cả viền), dùng ký tự khung `�
 | `══════` | Thanh tab dưới cùng |
 
 Quy tắc:
+- Khung màn: dòng đầu `┌───┐`, dòng cuối `└───┘`, **mọi dòng cùng 40 ký tự** — `/preview`, `/export` nhận khối có khung này là wireframe và vẽ thành hình (script `_scripts/render-wireframes.js`): viền ngoài → khung điện thoại bo góc, `├──┤` → đường kẻ ngang, dòng `═══` → thanh tab, `(n)` → huy hiệu số tròn, `[ … ]` → nút / ô có nền xám, `{o}` → biểu tượng tròn, khung con `┌ ┐ └ ┘ │ ─` → nét liền. Khối không có khung (vd cây, danh sách) giữ dạng chữ.
 - Dữ liệu ví dụ **thật, đúng giới hạn SRS** (vd `85.000 đ`, `Ăn uống`, `22/12/2026`), không "Lorem", không "xxx".
 - Câu thông báo trên hình viết đúng từng chữ theo SRS kèm mã: `MSG-01 "Vui lòng nhập số tiền"`.
 - Một màn ≤ 30 dòng ASCII; dài hơn → vẽ phần đầu, ghi `⋮ (cuộn)` rồi phần cuối.
@@ -147,6 +148,7 @@ Tự kiểm (mục dưới), sửa chỗ sai, rồi xin ghi: liệt kê file s�
 ### Bước 5 — Ghi, vẽ Figma, báo xong
 
 1. Ghi VI + EN. Bản EN: cùng số mục, cùng ASCII (dịch nhãn theo glossary, giữ nguyên số phần tử), câu thông báo giữ tiếng Việt + cột bản dịch.
+   Chạy `node _scripts/render-wireframes.js docs/{feature}/wireframes` — kiểm số `(n)` trên hình khớp bảng phần tử, khung đủ rộng; có ❌ thì sửa và chạy lại. Script in đường dẫn trang xem thử (hình vẽ từ ASCII) — mở để soi trước khi báo xong.
 2. Vẽ Figma nếu có kết nối (mục "Vẽ lên Figma").
 3. Báo: file đã ghi, số màn / phần tử / trạng thái, Figma đã vẽ hay chưa, `Q-xx` mới.
 4. **Dò lan** theo `SCR`, `MSG`, `FR` sang user story, FRD, test case: chỗ nào lệch (vd FRD ghi trường mà wireframe không có), sửa bằng skill nào. Không tự sửa.
@@ -159,7 +161,8 @@ Tự kiểm (mục dưới), sửa chỗ sai, rồi xin ghi: liệt kê file s�
 - Mọi `MSG` trên hình có trong SRS, câu chữ khớp từng chữ; mọi `MSG` lỗi của các FR thuộc flow có chỗ hiện trên wireframe.
 - Mọi trường SRS yêu cầu cho chức năng của màn đều có trên hình, đúng bắt buộc; giới hạn ở cột "Kiểm tra" khớp SRS.
 - Mỗi màn có đủ trạng thái (có dữ liệu, trống, đang tải, lỗi / mất mạng) hoặc ghi rõ không áp dụng.
-- Số `(n)` trên hình khớp đủ dòng bảng phần tử, không thừa không thiếu.
+- Số `(n)` trên hình khớp đủ dòng bảng phần tử, không thừa không thiếu, không trùng (script bắt).
+- Khung màn mọi dòng cùng độ rộng (script cảnh báo).
 - Bản EN cùng số mục, cùng số phần tử mỗi màn.
 
 ## Không làm
@@ -167,4 +170,4 @@ Tự kiểm (mục dưới), sửa chỗ sai, rồi xin ghi: liệt kê file s�
 - Không cấp `SCR` mới, không sửa user flow, SRS, FRD — đề xuất, chờ BA.
 - Không viết user story, tiêu chí chấp nhận, test case.
 - Không chọn màu, font, icon, thư viện giao diện.
-- Không sinh HTML wireframe — xem bằng `/preview`.
+- Không viết tay HTML / ảnh wireframe — `/preview`, `/export` tự vẽ từ ASCII. Không đặt khối mô tả vẽ ảnh riêng trong file `.md` (BA chốt 2026-12-23: file chỉ giữ ASCII).

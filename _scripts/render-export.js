@@ -163,7 +163,7 @@ async function main() {
   const name = feature || P.productSlug(P.findSrs());
   const date = today();
   if (!fs.existsSync(OUT_DIR)) fs.mkdirSync(OUT_DIR, { recursive: true });
-  console.log('📦 Xuất PDF ' + (feature ? 'feature ' + feature : 'cả sản phẩm (' + name + ')'));
+  console.log('📦 Xuất PDF ' + (feature ? 'feature ' + feature : 'cấp sản phẩm (' + name + ')'));
   let bad = 0;
   for (const en of [false, true]) {
     const out = path.join(OUT_DIR, date + '-' + name + '-package' + (en ? '.en' : '') + '.pdf');
@@ -183,6 +183,7 @@ async function main() {
     console.log('  → ' + path.relative(P.ROOT, out).replace(/\\/g, '/') + ' · ' + kb + ' KB · ' + pdfPages(out) + ' trang · ' + page.sections.length + ' tài liệu · ' + page.diagrams.length + ' sơ đồ');
     issues.forEach(function (i) { console.log('    ⚠️ ' + i); });
     page.ascii.forEach(function (a) { console.log('    ⚠️ Còn sơ đồ ASCII: ' + a); });
+    P.wfIssues(page);
   }
   if (bad) process.exit(1);
 }

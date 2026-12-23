@@ -1,6 +1,6 @@
 ---
 name: export
-description: Xuất gói tài liệu BA ra file PDF để gửi stakeholder — trình bày như tài liệu in: trang bìa (tên sản phẩm, phạm vi, ngày xuất, phiên bản Bản nháp / Đã duyệt), mục lục có số trang, chương và mục đánh số, đầu trang / chân trang "Trang x / y", sơ đồ vẽ thật, khổ A4, bản Việt + bản Anh. `/export` (không ghi gì) → gói cả sản phẩm; `/export <feature>` → gói riêng feature đó.
+description: Xuất gói tài liệu BA ra file PDF để gửi stakeholder — trình bày như tài liệu in: trang bìa (tên sản phẩm, phạm vi, ngày xuất, phiên bản Bản nháp / Đã duyệt), mục lục có số trang, chương và mục đánh số, đầu trang / chân trang "Trang x / y", sơ đồ vẽ thật, khổ A4, bản Việt + bản Anh. `/export` (không ghi gì) → gói cấp sản phẩm (không gồm tài liệu feature); `/export <feature>` → gói riêng feature đó.
 user-invocable: true
 argument-hint: "[feature — bỏ trống = cả sản phẩm]"
 ---
@@ -19,7 +19,7 @@ Gom tài liệu BA thành **1 file PDF** để in hoặc gửi email cho ngườ
 
 Tài liệu `.md` đã có trong `docs/` — chọn giống `/preview` (cùng một script chọn tài liệu):
 
-- **`/export`** (không ghi gì) → **cả sản phẩm**: project-profile, product-scope, feature-list, SRS đầy đủ, sơ đồ tổng, mọi feature, glossary.
+- **`/export`** (không ghi gì) → **cấp sản phẩm**: project-profile, product-scope, feature-list, SRS đầy đủ, sơ đồ tổng, glossary — **không** gồm tài liệu feature (gửi riêng bằng `/export <feature>`).
 - **`/export <feature>`** → **riêng feature đó**: Discovery → phần SRS của feature → user flow → wireframe → user story → FRD → sơ đồ luồng / trạng thái → test case.
 - Ghi feature bằng slug, tên module hay mã F1–F4 đều được → AI đổi về slug trong `CLAUDE.md`. Không khớp feature nào → **không** tự xuất cả sản phẩm; báo và liệt kê các feature đang có.
 
@@ -36,7 +36,7 @@ Tài liệu `.md` đã có trong `docs/` — chọn giống `/preview` (cùng m�
 ## Trong file PDF có gì
 
 1. **Trang bìa:** tên sản phẩm, tên phạm vi, "Tài liệu phân tích nghiệp vụ", bảng: phạm vi, ngày xuất, số tài liệu, **phiên bản** — "Bản nháp" nếu còn tài liệu `draft`, "Đang xem xét" nếu còn `in-review`, "Đã duyệt" khi mọi tài liệu `approved`. Trạng thái chỉ ghi ở bìa, không gắn nhãn từng tài liệu.
-2. **Mục lục:** mỗi tài liệu là 1 chương (`1.`, `2.`…), các mục `##` bên trong (`1.1`, `1.2`…) kèm số trang, nối bằng dấu chấm; bấm được để nhảy tới. Gói cả sản phẩm có thêm nhóm (Sản phẩm / từng feature).
+2. **Mục lục:** mỗi tài liệu là 1 chương (`1.`, `2.`…), các mục `##` bên trong (`1.1`, `1.2`…) kèm số trang, nối bằng dấu chấm; bấm được để nhảy tới. Gói cấp sản phẩm có nhóm Sản phẩm / Thuật ngữ.
 3. **Đầu trang / chân trang** (trừ bìa): trái trên — tên sản phẩm + phạm vi; phải trên — tên chương đang đọc; trái dưới — ngày xuất; phải dưới — "Trang x / y".
 4. **Nội dung:** mỗi chương sang trang mới, tiêu đề đánh số theo chương (`2.3.1`); bảng xuống dòng nguyên từ, vừa khổ giấy; mã truy vết (FR / BR / MSG…) bấm được.
 5. **Sơ đồ** Mermaid / PlantUML / BPMN vẽ thật, giữ nguyên hình không cắt: cao quá → thu vừa 1 trang; rộng nằm ngang → trang riêng, **xoay 90°** (xoay giấy để đọc), kéo theo tiêu đề / chú thích ngay trước nó; rất dài (vd BPMN) → cắt thành 2–4 trang xoay liên tiếp, chồng nhau một chút, ghi "i / n".
@@ -44,7 +44,7 @@ Tài liệu `.md` đã có trong `docs/` — chọn giống `/preview` (cùng m�
 
 ## Các bước
 
-1. **Xác định phạm vi, kiểm đầu vào.** Không đối số → cả sản phẩm, cần ít nhất SRS hoặc 1 feature có tài liệu. Có đối số → đổi về slug; `docs/{feature}/` phải có tài liệu.
+1. **Xác định phạm vi, kiểm đầu vào.** Không đối số → cấp sản phẩm, cần ít nhất 1 tài liệu trong `docs/_product/`. Có đối số → đổi về slug; `docs/{feature}/` phải có tài liệu.
 2. **Nhắc trạng thái.** Đếm tài liệu chưa `approved` (nhìn frontmatter `status`). Có → nói rõ trong lời xin duyệt: "Gói sẽ có {n} tài liệu còn `draft` / `in-review` — trang bìa ghi rõ trạng thái".
 3. **Xin duyệt ngắn** (theo `working-agreement.md`): "Sẽ xuất `docs/exports/{ngày}-{tên}-package.pdf` + `.en.pdf` từ {n} tài liệu" → chờ `Y`. BA vừa gọi lệnh trong cùng lượt và đã nói rõ phạm vi thì không hỏi lại.
 4. **Chạy script** — không tự viết HTML / PDF:
