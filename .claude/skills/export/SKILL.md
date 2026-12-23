@@ -1,6 +1,6 @@
 ---
 name: export
-description: Xuất gói tài liệu BA ra file PDF để gửi stakeholder — trình bày như tài liệu in: trang bìa (tên sản phẩm, phạm vi, ngày xuất, phiên bản Bản nháp / Đã duyệt), mục lục có số trang, chương và mục đánh số, đầu trang / chân trang "Trang x / y", sơ đồ vẽ thật, khổ A4, bản Việt + bản Anh. `/export` (không ghi gì) → gói cấp sản phẩm (không gồm tài liệu feature); `/export <feature>` → gói riêng feature đó.
+description: Xuất gói tài liệu BA ra file PDF để gửi stakeholder — trình bày như tài liệu in: trang bìa (tên sản phẩm, phạm vi, ngày xuất, phiên bản Bản nháp / Đã duyệt), mục lục có số trang, chương và mục đánh số, đầu trang / chân trang "Trang x / y", sơ đồ vẽ thật, khổ A4, bản Việt + bản Anh. `/export` (không ghi gì) → gói cấp sản phẩm (không gồm tài liệu feature); `/export <feature>` → gói riêng feature đó; thêm tên loại (`/export srs`, `/export <feature> frd testcase`) → chỉ xuất các loại tài liệu đó.
 user-invocable: true
 argument-hint: "[feature — bỏ trống = cả sản phẩm]"
 ---
@@ -23,12 +23,34 @@ Tài liệu `.md` đã có trong `docs/` — chọn giống `/preview` (cùng m�
 - **`/export <feature>`** → **riêng feature đó**: Discovery → phần SRS của feature → user flow → wireframe → user story → FRD → sơ đồ luồng / trạng thái → test case.
 - Ghi feature bằng slug, tên module hay mã F1–F4 đều được → AI đổi về slug trong `CLAUDE.md`. Không khớp feature nào → **không** tự xuất cả sản phẩm; báo và liệt kê các feature đang có.
 
+### Xuất riêng từng loại tài liệu
+
+Gõ thêm tên loại sau lệnh (hoặc sau feature) → chỉ xuất các loại đó, nhiều loại gộp 1 file theo thứ tự quy trình:
+
+| Gõ | Xuất |
+|---|---|
+| `/export srs` | SRS đầy đủ |
+| `/export <feature> srs` | Phần SRS của feature (như trong gói feature) |
+| `/export <feature> frd` | FRD; sơ đồ activity / sequence / state vẽ ngay chỗ FRD trỏ tới |
+| `/export <feature> testcase` | Test case **đủ bước**: file tổng (bỏ ma trận phủ) + mọi file chức năng, giữ ghi chú dữ liệu mẫu |
+| `/export <feature> frd testcase` | Nhiều loại trong 1 file |
+
+| Cấp | Tên loại (tên khác gõ được) |
+|---|---|
+| Sản phẩm | `profile` · `scope` · `feature-list` · `srs` · `usecase` · `bpmn` · `erd` · `glossary` (`thuat-ngu`) |
+| Feature | `discovery` · `userflow` · `wireframe` · `userstory` (`us`, `story`) · `frd` · `activity` · `sequence` · `state` · `testcase` (`tc`, `test`) |
+
+- Loại cấp feature mà không ghi feature → chỉ 1 feature có loại đó thì tự chọn và báo; nhiều feature → script dừng, liệt kê feature có loại đó để BA chọn.
+- BA gõ tiếng Việt / cách gọi khác (vd "test case", "user story", "đặc tả") → AI đổi về tên loại trong bảng trước khi chạy script. Tên sai → script dừng, in danh sách tên đúng.
+- Trang bìa, đầu trang ghi thêm loại: "{Tên feature} — FRD".
+
 ## Đầu ra
 
 | File | Nội dung |
 |---|---|
 | `docs/exports/{YYYY-MM-DD}-{product}-package.pdf` + `.en.pdf` | Gói cả sản phẩm |
 | `docs/exports/{YYYY-MM-DD}-{feature}-package.pdf` + `.en.pdf` | Gói 1 feature |
+| `docs/exports/{YYYY-MM-DD}-{feature \| product}-{loại}.pdf` + `.en.pdf` | Chỉ các loại đã gõ, vd `{ngày}-{feature}-frd.pdf`, `{ngày}-{product}-srs.pdf`, `{ngày}-{feature}-frd-testcase.pdf` |
 
 - Xuất lại trong cùng ngày → ghi đè file cùng tên; khác ngày → file mới, giữ bản cũ để so.
 - `docs/exports/` nằm trong `.gitignore` — không commit (file lớn, sinh lại được). Muốn lưu bản đã chốt thì gắn git tag `docs-vX.Y.Z` (xem `CHANGELOG.md`).
@@ -50,6 +72,7 @@ Tài liệu `.md` đã có trong `docs/` — chọn giống `/preview` (cùng m�
 4. **Chạy script** — không tự viết HTML / PDF:
    - `/export` → `node _scripts/render-export.js`
    - `/export <feature>` → `node _scripts/render-export.js <feature-slug>`
+   - Có loại → `node _scripts/render-export.js [feature-slug] <loại> [loại…]`
    Script dùng Edge hoặc Chrome có sẵn trên máy để vẽ sơ đồ rồi in ra PDF (cần Internet để tải thư viện vẽ sơ đồ và ảnh PlantUML).
 5. **Xử lý cảnh báo:**
    - `⚠️ trang chưa vẽ / dàn trang xong` / `⚠️ … chỗ lỗi` → kiểm Internet, chạy lại 1 lần; vẫn lỗi → mở `/preview` cùng phạm vi để tìm sơ đồ lỗi, sửa qua skill sơ đồ tương ứng.

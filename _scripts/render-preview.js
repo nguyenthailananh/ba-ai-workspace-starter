@@ -14,7 +14,7 @@ const ROOT = path.resolve(__dirname, '..');
 const DOCS = path.join(ROOT, 'docs');
 const MARKED_CDN = 'https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js';
 const PAGED_CDN = 'https://cdn.jsdelivr.net/npm/pagedjs@0.4.3/dist/paged.polyfill.min.js'; // chỉ bản in PDF (/export): dàn trang, đầu / chân trang, số trang
-const SKIP_DIRS = ['_product', '_shared', 'meetings'];
+const SKIP_DIRS = ['_product', '_shared', 'meetings', 'exports'];
 
 const UI = {
   vi: {
