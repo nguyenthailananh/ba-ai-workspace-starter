@@ -71,7 +71,7 @@ Frontmatter mọi tài liệu: `type`, `feature`, `status` (`draft → in-review
 
 **Xuất gửi stakeholder:** `/export` (cấp sản phẩm) hoặc `/export <feature>` xuất PDF khổ A4 — trang bìa, mục lục, nội dung như preview, bản VI + EN (`node _scripts/render-export.js [feature]`, cần Edge hoặc Chrome). `docs/exports/` không commit.
 
-**Wireframe:** file `.md` giữ hình ASCII (khung `┌─┐`, đánh số `(n)`); `/preview`, `/export` tự vẽ ASCII thành hình — khung điện thoại xám, số thành huy hiệu tròn. Kiểm số trên hình khớp bảng phần tử: `node _scripts/render-wireframes.js docs/{feature}/wireframes`.
+**Wireframe:** file `.md` giữ hình ASCII (khung `┌─┐`, đánh số `(n)`); `/preview`, `/export` hiện **ảnh frame Figma** của từng màn (`docs/{feature}/wireframes/img/scr-xx.png`, `/wireframe` tải về sau khi vẽ Figma); màn chưa có ảnh thì vẽ từ ASCII — khung điện thoại xám, số thành huy hiệu tròn. Kiểm số trên hình khớp bảng phần tử: `node _scripts/render-wireframes.js docs/{feature}/wireframes`.
 
 **Test case:** review bằng HTML sinh từ `node _scripts/render-testcases.js docs/{feature}/test/testcases` (bảng lọc được, bấm để mở bước; đồng thời kiểm mã trùng, số bước, câu thông báo khớp SRS).
 

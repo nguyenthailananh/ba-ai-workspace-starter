@@ -230,11 +230,11 @@ function isTree(inner) {
   return lines.length >= 3 && !/[├└]/.test(lines[0]) && lines.slice(1).every(function (l) { return /^[│ \t]*[├└]── /.test(l); });
 }
 
-// Wireframe: hình ASCII (khung ┌─┐) → hình màn hình vẽ sẵn (render-wireframes.js) — file .md giữ ASCII.
+// Wireframe: hình ASCII (khung ┌─┐) → ảnh frame Figma (img/scr-xx.png) nếu có, không thì vẽ từ ASCII (render-wireframes.js) — file .md giữ ASCII.
 // Đồng thời kiểm số (n) trên hình khớp bảng phần tử.
 function wireframeImages(body, src, issues) {
-  W.check(body, path.relative(ROOT, src).replace(/\\/g, '/')).issues.forEach(function (p) { issues.push(p); });
-  return W.replaceBlocks(body);
+  W.check(body, path.relative(ROOT, src).replace(/\\/g, '/'), src).issues.forEach(function (p) { issues.push(p); });
+  return W.replaceBlocks(body, src);
 }
 
 // Khối ``` không ngôn ngữ còn ký tự vẽ khung → sơ đồ ASCII chưa có bản vẽ thật.

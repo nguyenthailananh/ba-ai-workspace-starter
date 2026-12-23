@@ -49,7 +49,7 @@ Mỗi sơ đồ chỉ có 1 bản gốc trong `diagrams/`; tài liệu khác ch�
 |---|---|
 | Khối ```mermaid / plantuml / bpmn``` (file sơ đồ) | Vẽ hình thật |
 | Dòng `> Sơ đồ: [x.html](…/x.html) — mục N` (EN: `> Diagram: … — section N`) | `x.md` **chưa** là một mục trong trang → vẽ sơ đồ của mục `N` (`## N.` hoặc `### N.M`) ngay trên dòng link; không ghi mục → mọi sơ đồ trong file. `x.md` **đã** là một mục trong trang → chỉ giữ link, bấm nhảy tới mục đó (không vẽ lặp) |
-| Wireframe ASCII (khối ```text có khung `┌─┐ … └─┘`, file trong `wireframes/`) | Vẽ thành hình màn hình (`_scripts/render-wireframes.js`): khung điện thoại xám, `(n)` → huy hiệu số tròn, `[ … ]` → nút nền xám. Không tính là sơ đồ ASCII. Số `(n)` lệch bảng phần tử → script in ❌ / ⚠️ dưới dòng file — báo BA, sửa bằng `/wireframe` |
+| Wireframe ASCII (khối ```text có khung `┌─┐ … └─┘`, file trong `wireframes/`) | Hình ASCII đầu tiên của mục `SCR-xx` → **ảnh frame Figma** `wireframes/img/scr-xx.png` nếu có; còn lại vẽ thành hình (`_scripts/render-wireframes.js`): khung điện thoại xám, `(n)` → huy hiệu số tròn, `[ … ]` → nút nền xám. Không tính là sơ đồ ASCII. Số `(n)` lệch bảng phần tử → script in ❌ / ⚠️ dưới dòng file — báo BA, sửa bằng `/wireframe` |
 | Cây (dòng bắt đầu bằng `├──` / `└──`, vd cây chức năng) | **Giữ dạng chữ** — cây là danh sách phân cấp; không tính là sơ đồ ASCII, không báo ⚠️ |
 | Khối ASCII cũ có dòng `> …: [x.html](…)` ngay dưới | Thay bằng sơ đồ thật (tương thích tài liệu cũ) |
 | Khối ASCII không có sơ đồ thật | Script báo ⚠️ — xử lý như dưới |

@@ -1,6 +1,6 @@
 ---
 name: wireframe
-description: Vẽ wireframe low-fi cho một feature, mỗi lượt 1 flow theo user flow đã chốt — mỗi màn hình SCR-xx có hình ASCII khung mobile đánh số phần tử, bảng phần tử (ô, nút, bắt buộc, kiểm tra, trạng thái, điều hướng, lỗi MSG), trạng thái riêng và hộp thông báo hiện đè; câu chữ khớp SRS. File .md giữ ASCII; /preview và /export tự vẽ ASCII thành hình (khung điện thoại xám, số thành huy hiệu tròn). Nếu Figma MCP đã kết nối thì vẽ thêm frame xám lên Figma và ghi link. Ghi vào `docs/{feature}/wireframes/{feature}-flow-{n}.md` + mục lục `{feature}-wireframes.md`. Dùng `/wireframe <feature> [số flow]`.
+description: Vẽ wireframe low-fi cho một feature, mỗi lượt 1 flow theo user flow đã chốt — mỗi màn hình SCR-xx có hình ASCII khung mobile đánh số phần tử, bảng phần tử (ô, nút, bắt buộc, kiểm tra, trạng thái, điều hướng, lỗi MSG), trạng thái riêng và hộp thông báo hiện đè; câu chữ khớp SRS. File .md giữ ASCII; /preview và /export hiện ảnh frame Figma của từng màn (tải về img/scr-xx.png), màn chưa có ảnh thì vẽ từ ASCII. Nếu Figma MCP đã kết nối thì vẽ thêm frame xám lên Figma và ghi link. Ghi vào `docs/{feature}/wireframes/{feature}-flow-{n}.md` + mục lục `{feature}-wireframes.md`. Dùng `/wireframe <feature> [số flow]`.
 user-invocable: true
 argument-hint: "<feature> [số flow]"
 ---
@@ -83,7 +83,7 @@ Khung mobile rộng **40 ký tự** (kể cả viền), dùng ký tự khung `�
 | `══════` | Thanh tab dưới cùng |
 
 Quy tắc:
-- Khung màn: dòng đầu `┌───┐`, dòng cuối `└───┘`, **mọi dòng cùng 40 ký tự** — `/preview`, `/export` nhận khối có khung này là wireframe và vẽ thành hình (script `_scripts/render-wireframes.js`): viền ngoài → khung điện thoại bo góc, `├──┤` → đường kẻ ngang, dòng `═══` → thanh tab, `(n)` → huy hiệu số tròn, `[ … ]` → nút / ô có nền xám, `{o}` → biểu tượng tròn, khung con `┌ ┐ └ ┘ │ ─` → nét liền. Khối không có khung (vd cây, danh sách) giữ dạng chữ.
+- Khung màn: dòng đầu `┌───┐`, dòng cuối `└───┘`, **mọi dòng cùng 40 ký tự** — `/preview`, `/export` nhận khối có khung này là wireframe: hình ASCII **đầu tiên** của mục `SCR-xx` hiện bằng ảnh Figma `img/scr-xx.png` nếu đã tải (mục "Vẽ lên Figma" bước 9); chưa có ảnh, và các hình trạng thái phụ, thì script `_scripts/render-wireframes.js` vẽ từ ASCII: viền ngoài → khung điện thoại bo góc, `├──┤` → đường kẻ ngang, dòng `═══` → thanh tab, `(n)` → huy hiệu số tròn, `[ … ]` → nút / ô có nền xám, `{o}` → biểu tượng tròn, khung con `┌ ┐ └ ┘ │ ─` → nét liền. Khối không có khung (vd cây, danh sách) giữ dạng chữ.
 - Dữ liệu ví dụ **thật, đúng giới hạn SRS** (vd `85.000 đ`, `Ăn uống`, `22/12/2026`), không "Lorem", không "xxx".
 - Câu thông báo trên hình viết đúng từng chữ theo SRS kèm mã: `MSG-01 "Vui lòng nhập số tiền"`.
 - Một màn ≤ 30 dòng ASCII; dài hơn → vẽ phần đầu, ghi `⋮ (cuộn)` rồi phần cuối.
@@ -121,6 +121,7 @@ Quy tắc:
    - Mỗi frame dựng bằng auto-layout dọc (lề 16); thanh tab và nút nổi đặt `ABSOLUTE` ở đáy.
 7. **Tự soi:** vẽ xong, gộp frame vào Section và chụp 1 ảnh cả Section (`screenshot({scale: 0.55})`) trong cùng lệnh `use_figma`. Soi chữ đè, lệch khung, câu thông báo sai chữ; sửa đúng chỗ, không vẽ lại cả flow.
 8. **Ghi link:** link frame = `https://www.figma.com/design/{fileKey}/?node-id={id, đổi ":" thành "-"}`; ghi vào dòng `> Figma:` của từng màn và mục lục.
+9. **Tải ảnh frame về repo** — đây là hình `/preview`, `/export` hiện cho màn đó (BA chốt 2026-12-23). Mỗi màn chỉ tải frame **trạng thái chính** (frame `SCR-xx {Tên màn}`): `download_assets` (`defaultFormat: png`, `defaultScale: 2`, cùng `sessionId`) → lệnh trả link tạm → `curl -f -L -o docs/{feature}/wireframes/img/scr-xx.png "{link}"` ngay (link hết hạn nhanh). Mỗi màn tốn **1 lượt đọc** của gói (Starter ~20 / tháng) — báo BA số lượt sẽ dùng trước khi tải. Sửa frame trên Figma → tải lại ảnh màn đó. Ảnh commit cùng file `.md`; bản EN dùng chung ảnh (nhãn Figma tiếng Việt).
 
 ## Các bước
 
@@ -149,7 +150,7 @@ Tự kiểm (mục dưới), sửa chỗ sai, rồi xin ghi: liệt kê file s�
 
 1. Ghi VI + EN. Bản EN: cùng số mục, cùng ASCII (dịch nhãn theo glossary, giữ nguyên số phần tử), câu thông báo giữ tiếng Việt + cột bản dịch.
    Chạy `node _scripts/render-wireframes.js docs/{feature}/wireframes` — kiểm số `(n)` trên hình khớp bảng phần tử, khung đủ rộng; có ❌ thì sửa và chạy lại. Script in đường dẫn trang xem thử (hình vẽ từ ASCII) — mở để soi trước khi báo xong.
-2. Vẽ Figma nếu có kết nối (mục "Vẽ lên Figma").
+2. Vẽ Figma nếu có kết nối (mục "Vẽ lên Figma"), rồi tải ảnh frame trạng thái chính của từng màn về `img/` (bước 9). Script báo ⚠️ màn nào có link Figma mà chưa có ảnh.
 3. Báo: file đã ghi, số màn / phần tử / trạng thái, Figma đã vẽ hay chưa, `Q-xx` mới.
 4. **Dò lan** theo `SCR`, `MSG`, `FR` sang user story, FRD, test case: chỗ nào lệch (vd FRD ghi trường mà wireframe không có), sửa bằng skill nào. Không tự sửa.
 5. Gợi ý bước tiếp: flow tiếp theo chưa vẽ, hoặc `/user-story {feature}` khi đã vẽ đủ flow.
@@ -170,4 +171,4 @@ Tự kiểm (mục dưới), sửa chỗ sai, rồi xin ghi: liệt kê file s�
 - Không cấp `SCR` mới, không sửa user flow, SRS, FRD — đề xuất, chờ BA.
 - Không viết user story, tiêu chí chấp nhận, test case.
 - Không chọn màu, font, icon, thư viện giao diện.
-- Không viết tay HTML / ảnh wireframe — `/preview`, `/export` tự vẽ từ ASCII. Không đặt khối mô tả vẽ ảnh riêng trong file `.md` (BA chốt 2026-12-23: file chỉ giữ ASCII).
+- Không viết tay HTML / ảnh wireframe — `/preview`, `/export` lấy ảnh Figma đã tải, hoặc tự vẽ từ ASCII. Không đặt khối mô tả vẽ ảnh riêng trong file `.md` (BA chốt 2026-12-23: file chỉ giữ ASCII).

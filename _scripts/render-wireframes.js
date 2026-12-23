@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// Vẽ wireframe ASCII thành hình: khung điện thoại xám, số (n) thành huy hiệu tròn, nút [ … ] có nền, {o} thành biểu tượng tròn.
-// File .md giữ nguyên ASCII (bản gốc duy nhất); /preview và /export gọi module này để hiện hình thay cho khối chữ.
+// Hình màn hình cho /preview, /export thay cho khối wireframe ASCII (file .md giữ nguyên ASCII):
+//   1. Ưu tiên ảnh frame Figma: img/scr-xx.png cạnh file .md (skill /wireframe tải về sau khi vẽ Figma) —
+//      dùng cho hình ASCII ĐẦU TIÊN của mục "## n. SCR-xx …" (trạng thái chính).
+//   2. Chưa có ảnh → vẽ ASCII thành hình: khung điện thoại xám, số (n) thành huy hiệu tròn, nút [ … ] có nền, {o} thành biểu tượng tròn.
 // Dùng:  node _scripts/render-wireframes.js <file.md | thư mục> …
 //        → kiểm số (n) trên hình khớp bảng phần tử ngay dưới, sinh trang xem thử {tên file}.wireframes.html trong thư mục tạm.
 'use strict';
@@ -63,6 +65,7 @@ const CSS =
   '.wfa .x-vf::before{left:50%;width:1.5px;top:0;bottom:0}.wfa .x-vd::before{left:50%;width:1.5px;top:50%;bottom:0}.wfa .x-vu::before{left:50%;width:1.5px;top:0;bottom:50%}' +
   '.wfa .x-hf::after{top:50%;height:1.5px;left:0;right:0}.wfa .x-hr::after{top:50%;height:1.5px;left:50%;right:0}.wfa .x-hl::after{top:50%;height:1.5px;left:0;right:50%}' +
   '.wfa .x-hf::before{display:none}.wfa .bt{background:#e8e8e8;border-radius:4px;box-shadow:0 0 0 1px #c4c4c4}' +
+  '.wfimg{margin:10px 0}.wfimg img{width:375px;max-width:100%;height:auto;border:1px solid #d0d7de;border-radius:8px}' +
   '.wfa .ic{display:inline-block;width:3ch;height:1.6em;vertical-align:top;position:relative}' +
   '.wfa .ic::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#cfcfcf;top:50%;left:50%;transform:translate(-50%,-50%)}';
 
@@ -78,7 +81,7 @@ function tableNums(md, fromIdx) {
   return inTable ? nums : null;
 }
 
-function check(md, rel) {
+function check(md, rel, src) {
   const issues = [];
   let count = 0, m;
   const re = new RegExp(BLOCK_RE.source, 'gm');
@@ -86,6 +89,11 @@ function check(md, rel) {
     if (!isFrame(m[1])) continue;
     count++;
     const at = rel + ':' + md.slice(0, m.index).split('\n').length;
+    const scr = mainScreenOf(md, m.index);
+    if (scr && src && !figmaImage(src, scr)) {
+      const sec = md.slice(md.lastIndexOf('\n## ', m.index), m.index);
+      if (/^>\s*Figma\s*:/m.test(sec)) issues.push(`⚠️ ${at}: ${scr} có frame Figma nhưng chưa tải ảnh img/${scr.toLowerCase()}.png → /preview, /export đang vẽ từ ASCII`);
+    }
     const lens = m[1].replace(/\n+$/, '').split('\n').map(l => l.replace(/\s+$/, '').length);
     if (Math.max.apply(null, lens) !== Math.min.apply(null, lens)) issues.push(`⚠️ ${at}: các dòng của khung không cùng độ rộng → viền hình bị lệch`);
     const nums = []; m[1].replace(/\((\d+)\)/g, (x, d) => { nums.push(Number(d)); return x; });
@@ -103,9 +111,33 @@ function check(md, rel) {
   return { count, issues };
 }
 
-// Thay mọi khối wireframe ASCII trong nội dung Markdown bằng hình (cho /preview, /export)
-function replaceBlocks(body) {
-  return body.replace(new RegExp(BLOCK_RE.source, 'gm'), (all, inner) => isFrame(inner) ? asciiToHtml(inner) : all);
+// Mục "## n. SCR-xx" chứa vị trí idx; trả mã SCR nếu khối ở idx là hình ASCII đầu tiên của mục (trạng thái chính)
+function mainScreenOf(md, idx) {
+  const before = md.slice(0, idx);
+  const h = before.lastIndexOf('\n## ');
+  if (h < 0) return null;
+  const head = before.slice(h + 1).split('\n')[0].match(/^## [\d.]*\s*(SCR-\d+)\b/);
+  if (!head) return null;
+  const firstFrame = new RegExp(BLOCK_RE.source, 'gm');
+  let m;
+  while ((m = firstFrame.exec(before.slice(h)))) if (isFrame(m[1])) return null;
+  return head[1];
+}
+function figmaImage(src, scr) {
+  if (!src || !scr) return null;
+  const p = path.join(path.dirname(src), 'img', scr.toLowerCase() + '.png');
+  return fs.existsSync(p) ? p : null;
+}
+
+// Thay mọi khối wireframe ASCII trong nội dung Markdown bằng hình (cho /preview, /export). src = đường dẫn file .md (để tìm img/).
+function replaceBlocks(body, src) {
+  return body.replace(new RegExp(BLOCK_RE.source, 'gm'), (all, inner, off) => {
+    if (!isFrame(inner)) return all;
+    const scr = mainScreenOf(body, off);
+    const img = figmaImage(src, scr);
+    if (img) return '<div class="wfimg"><img src="data:image/png;base64,' + fs.readFileSync(img).toString('base64') + '" alt="' + esc(scr) + '"></div>';
+    return asciiToHtml(inner);
+  });
 }
 
 function readMd(f) { return fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'); }
@@ -124,7 +156,7 @@ function main() {
     if (!fs.existsSync(f)) { console.log('❌ Không thấy file: ' + f); errs++; return; }
     const rel = path.relative(process.cwd(), f).replace(/\\/g, '/');
     const md = readMd(f);
-    const r = check(md, rel);
+    const r = check(md, rel, f);
     if (!r.count) return;
     screens += r.count;
     console.log('🖼  ' + rel + ' — ' + r.count + ' hình');
@@ -132,7 +164,7 @@ function main() {
     errs += r.issues.filter(i => i.startsWith('❌')).length;
     warns += r.issues.filter(i => i.startsWith('⚠️')).length;
     const blocks = [];
-    md.replace(new RegExp(BLOCK_RE.source, 'gm'), (all, inner) => { if (isFrame(inner)) blocks.push(asciiToHtml(inner)); return all; });
+    replaceBlocks(md, f).replace(/<div class="wf(?:img|a)">.*?<\/div><\/div>|<div class="wfimg">.*?<\/div>/g, x => { blocks.push(x); return x; });
     const out = path.join(os.tmpdir(), path.basename(f, '.md') + '.wireframes.html');
     fs.writeFileSync(out, '<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{padding:20px}.wfa{margin:0 24px 24px 0;display:inline-block;vertical-align:top}' + CSS +
       '</style></head><body>' + blocks.join('') + '</body></html>');
